@@ -38,6 +38,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "1.2.0",
     "@types/bcryptjs": "^2.4.3",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.5",
