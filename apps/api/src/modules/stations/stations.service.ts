@@ -15,11 +15,13 @@ export class StationsService {
   constructor(private readonly repository = stationsRepository) {}
 
   pumps(actor: UserProfile, id: number) {
-    if (!['ADMIN', 'MANAGER'].includes(actor.role))
+    if (!['ADMIN', 'MANAGER', 'CUSTOMER'].includes(actor.role))
       throw new HttpError('Insufficient permissions', 403);
     return this.repository.transaction(async (tx) => {
       const station = await this.repository.pumpLookup(
-        { AND: [{ id }, stationScope(actor)] },
+        actor.role === 'CUSTOMER'
+          ? { id, isActive: true }
+          : { AND: [{ id }, stationScope(actor)] },
         tx,
       );
       if (!station) throw new HttpError('Station not found', 404);

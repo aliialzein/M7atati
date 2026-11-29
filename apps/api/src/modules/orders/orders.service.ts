@@ -230,9 +230,11 @@ export function managerOrderProjection<
     claimedAt?: Date | null;
     assignedEmployeeId?: number | null;
     pumpId?: number | null;
+    fulfillmentType?: string | null;
     currency?: string | null;
     orderedAmountMinor?: number | null;
     payments?: {
+      status?: string;
       currency: string;
       amountMinor: number;
       capturedMinor: number;
@@ -271,10 +273,11 @@ export function managerOrderProjection<
     completedByEmployeeId: completion?.actorUserId ?? null,
     completedByEmployeeName: completion?.actor?.name ?? null,
     completedAt: completion?.createdAt ?? null,
+    paymentStatus: paid ? 'PAID' : (payments?.[0]?.status ?? 'UNCONFIRMED'),
     canAssign:
       order.status === orderStatus.PENDING &&
       order.assignedEmployeeId == null &&
-      !!order.pumpId &&
+      (!!order.pumpId || order.fulfillmentType === 'OUT_OF_STATION') &&
       paid,
   };
 }
@@ -339,6 +342,7 @@ export const employeeOrdersService = {
         id,
         employee.stationId,
         tx,
+        true,
       );
       if (!order) throw new HttpError('Order not found', 404);
       return {
@@ -381,7 +385,7 @@ export const employeeOrdersService = {
           'Order is no longer available or its status changed',
           409,
         );
-      // Active orders are pump reservations (partial unique index). Claim
+      // Active cash orders reserve pumps (partial unique index). Claim
       // preserves that entry; completion releases it atomically with its event.
       const changed = await employeeOrdersRepository[action](
         id,
@@ -496,7 +500,10 @@ export const orderCreationService = {
     const guestToken = context ? undefined : randomBytes(32).toString('hex');
     return orderCreationRepository.transaction(async (tx) => {
       const customerId = await creationCustomer(context, tx);
-      if (input.fulfillmentType === 'PICKUP' && customerId === null)
+      if (
+        ['PICKUP', 'OUT_OF_STATION'].includes(input.fulfillmentType) &&
+        customerId === null
+      )
         throw new HttpError('Customer login is required for pickup', 401);
       await activeStation(input.stationId, tx);
       if (
@@ -549,6 +556,10 @@ export const orderCreationService = {
         quoteId: input.quoteId,
         customerName: input.customerName ?? null,
         customerPhone: input.customerPhone ?? null,
+        pumpId: input.pumpId ?? null,
+        deliveryAddress: input.deliveryAddress ?? null,
+        deliveryInstructions: input.deliveryInstructions ?? null,
+        notes: input.notes ?? null,
       }),
     );
     return orderCreationRepository.transaction(async (tx) => {
@@ -597,6 +608,29 @@ export const orderCreationService = {
       await activeStation(quote.stationId, tx);
       if (quote.expiresAt.getTime() <= Date.now())
         throw new HttpError('Quote has expired', 409);
+      if (quote.fulfillmentType === 'OUT_OF_STATION') {
+        if (customerId === null)
+          throw new HttpError('Customer login is required', 401);
+        if (!input.deliveryAddress || !input.customerPhone || input.pumpId)
+          throw new HttpError(
+            'Delivery requires an address and contact phone, without a pump',
+            400,
+          );
+      } else if (input.deliveryAddress || input.deliveryInstructions) {
+        throw new HttpError(
+          'Delivery details require an out-of-station order',
+          400,
+        );
+      }
+      if (input.pumpId !== undefined) {
+        const pump = await tx.pump.findUnique({ where: { id: input.pumpId } });
+        if (
+          !pump ||
+          pump.stationId !== quote.stationId ||
+          pump.status !== 'IDLE'
+        )
+          throw new HttpError('Pump is unavailable at this station', 409);
+      }
       // A valid quote holds its immutable price until expiry; tariff changes
       // never reprice it silently. Neither price nor totals come from this request.
       const order = await tx.fuelOrder.create({
@@ -610,12 +644,15 @@ export const orderCreationService = {
           source: customerId === null ? 'GUEST' : 'CUSTOMER',
           fulfillmentType: quote.fulfillmentType,
           currency: quote.currency,
-          pumpId: null,
+          pumpId: input.pumpId ?? null,
+          deliveryAddress: input.deliveryAddress,
+          deliveryInstructions: input.deliveryInstructions,
+          notes: input.notes,
           status: orderStatus.AWAITING_PAYMENT,
           unitPriceMinor: quote.unitPriceMinor,
           orderedVolume: quote.quantity,
           orderedAmountMinor: quote.totalMinor,
-          customerName: input.customerName,
+          customerName: input.customerName ?? context?.user.name,
           customerPhone: input.customerPhone,
         },
         select: createdOrderSelect,

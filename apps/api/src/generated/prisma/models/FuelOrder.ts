@@ -60,6 +60,10 @@ export type FuelOrderMinAggregateOutputType = {
   id: number | null
   stationId: number | null
   pumpId: number | null
+  paymentMethod: string | null
+  deliveryAddress: string | null
+  deliveryInstructions: string | null
+  completedAt: Date | null
   currency: string | null
   fulfillmentType: string | null
   quoteId: string | null
@@ -90,6 +94,10 @@ export type FuelOrderMaxAggregateOutputType = {
   id: number | null
   stationId: number | null
   pumpId: number | null
+  paymentMethod: string | null
+  deliveryAddress: string | null
+  deliveryInstructions: string | null
+  completedAt: Date | null
   currency: string | null
   fulfillmentType: string | null
   quoteId: string | null
@@ -120,6 +128,10 @@ export type FuelOrderCountAggregateOutputType = {
   id: number
   stationId: number
   pumpId: number
+  paymentMethod: number
+  deliveryAddress: number
+  deliveryInstructions: number
+  completedAt: number
   currency: number
   fulfillmentType: number
   quoteId: number
@@ -182,6 +194,10 @@ export type FuelOrderMinAggregateInputType = {
   id?: true
   stationId?: true
   pumpId?: true
+  paymentMethod?: true
+  deliveryAddress?: true
+  deliveryInstructions?: true
+  completedAt?: true
   currency?: true
   fulfillmentType?: true
   quoteId?: true
@@ -212,6 +228,10 @@ export type FuelOrderMaxAggregateInputType = {
   id?: true
   stationId?: true
   pumpId?: true
+  paymentMethod?: true
+  deliveryAddress?: true
+  deliveryInstructions?: true
+  completedAt?: true
   currency?: true
   fulfillmentType?: true
   quoteId?: true
@@ -242,6 +262,10 @@ export type FuelOrderCountAggregateInputType = {
   id?: true
   stationId?: true
   pumpId?: true
+  paymentMethod?: true
+  deliveryAddress?: true
+  deliveryInstructions?: true
+  completedAt?: true
   currency?: true
   fulfillmentType?: true
   quoteId?: true
@@ -359,6 +383,10 @@ export type FuelOrderGroupByOutputType = {
   id: number
   stationId: number
   pumpId: number | null
+  paymentMethod: string | null
+  deliveryAddress: string | null
+  deliveryInstructions: string | null
+  completedAt: Date | null
   currency: string | null
   fulfillmentType: string | null
   quoteId: string | null
@@ -412,6 +440,10 @@ export type FuelOrderWhereInput = {
   id?: Prisma.IntFilter<"FuelOrder"> | number
   stationId?: Prisma.IntFilter<"FuelOrder"> | number
   pumpId?: Prisma.IntNullableFilter<"FuelOrder"> | number | null
+  paymentMethod?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
+  deliveryAddress?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
+  deliveryInstructions?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"FuelOrder"> | Date | string | null
   currency?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
   fulfillmentType?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
   quoteId?: Prisma.UuidNullableFilter<"FuelOrder"> | string | null
@@ -452,6 +484,10 @@ export type FuelOrderOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   stationId?: Prisma.SortOrder
   pumpId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrderInput | Prisma.SortOrder
   fulfillmentType?: Prisma.SortOrderInput | Prisma.SortOrder
   quoteId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -497,6 +533,10 @@ export type FuelOrderWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.FuelOrderWhereInput | Prisma.FuelOrderWhereInput[]
   stationId?: Prisma.IntFilter<"FuelOrder"> | number
   pumpId?: Prisma.IntNullableFilter<"FuelOrder"> | number | null
+  paymentMethod?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
+  deliveryAddress?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
+  deliveryInstructions?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"FuelOrder"> | Date | string | null
   currency?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
   fulfillmentType?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
   creationRequestHash?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
@@ -535,6 +575,10 @@ export type FuelOrderOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   stationId?: Prisma.SortOrder
   pumpId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryInstructions?: Prisma.SortOrderInput | Prisma.SortOrder
+  completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrderInput | Prisma.SortOrder
   fulfillmentType?: Prisma.SortOrderInput | Prisma.SortOrder
   quoteId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -573,6 +617,10 @@ export type FuelOrderScalarWhereWithAggregatesInput = {
   id?: Prisma.IntWithAggregatesFilter<"FuelOrder"> | number
   stationId?: Prisma.IntWithAggregatesFilter<"FuelOrder"> | number
   pumpId?: Prisma.IntNullableWithAggregatesFilter<"FuelOrder"> | number | null
+  paymentMethod?: Prisma.StringNullableWithAggregatesFilter<"FuelOrder"> | string | null
+  deliveryAddress?: Prisma.StringNullableWithAggregatesFilter<"FuelOrder"> | string | null
+  deliveryInstructions?: Prisma.StringNullableWithAggregatesFilter<"FuelOrder"> | string | null
+  completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FuelOrder"> | Date | string | null
   currency?: Prisma.StringNullableWithAggregatesFilter<"FuelOrder"> | string | null
   fulfillmentType?: Prisma.StringNullableWithAggregatesFilter<"FuelOrder"> | string | null
   quoteId?: Prisma.UuidNullableWithAggregatesFilter<"FuelOrder"> | string | null
@@ -600,6 +648,10 @@ export type FuelOrderScalarWhereWithAggregatesInput = {
 }
 
 export type FuelOrderCreateInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -635,6 +687,10 @@ export type FuelOrderUncheckedCreateInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -665,6 +721,10 @@ export type FuelOrderUncheckedCreateInput = {
 }
 
 export type FuelOrderUpdateInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -700,6 +760,10 @@ export type FuelOrderUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -733,6 +797,10 @@ export type FuelOrderCreateManyInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -760,6 +828,10 @@ export type FuelOrderCreateManyInput = {
 }
 
 export type FuelOrderUpdateManyMutationInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -785,6 +857,10 @@ export type FuelOrderUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -830,6 +906,10 @@ export type FuelOrderCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   stationId?: Prisma.SortOrder
   pumpId?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  deliveryAddress?: Prisma.SortOrder
+  deliveryInstructions?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   fulfillmentType?: Prisma.SortOrder
   quoteId?: Prisma.SortOrder
@@ -875,6 +955,10 @@ export type FuelOrderMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   stationId?: Prisma.SortOrder
   pumpId?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  deliveryAddress?: Prisma.SortOrder
+  deliveryInstructions?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   fulfillmentType?: Prisma.SortOrder
   quoteId?: Prisma.SortOrder
@@ -905,6 +989,10 @@ export type FuelOrderMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   stationId?: Prisma.SortOrder
   pumpId?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
+  deliveryAddress?: Prisma.SortOrder
+  deliveryInstructions?: Prisma.SortOrder
+  completedAt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   fulfillmentType?: Prisma.SortOrder
   quoteId?: Prisma.SortOrder
@@ -1280,6 +1368,10 @@ export type FuelOrderUpdateOneWithoutCallSessionsNestedInput = {
 }
 
 export type FuelOrderCreateWithoutFuelTypeInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -1314,6 +1406,10 @@ export type FuelOrderUncheckedCreateWithoutFuelTypeInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -1375,6 +1471,10 @@ export type FuelOrderScalarWhereInput = {
   id?: Prisma.IntFilter<"FuelOrder"> | number
   stationId?: Prisma.IntFilter<"FuelOrder"> | number
   pumpId?: Prisma.IntNullableFilter<"FuelOrder"> | number | null
+  paymentMethod?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
+  deliveryAddress?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
+  deliveryInstructions?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
+  completedAt?: Prisma.DateTimeNullableFilter<"FuelOrder"> | Date | string | null
   currency?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
   fulfillmentType?: Prisma.StringNullableFilter<"FuelOrder"> | string | null
   quoteId?: Prisma.UuidNullableFilter<"FuelOrder"> | string | null
@@ -1402,6 +1502,10 @@ export type FuelOrderScalarWhereInput = {
 }
 
 export type FuelOrderCreateWithoutQuoteInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -1436,6 +1540,10 @@ export type FuelOrderUncheckedCreateWithoutQuoteInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -1481,6 +1589,10 @@ export type FuelOrderUpdateToOneWithWhereWithoutQuoteInput = {
 }
 
 export type FuelOrderUpdateWithoutQuoteInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1515,6 +1627,10 @@ export type FuelOrderUncheckedUpdateWithoutQuoteInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1544,6 +1660,10 @@ export type FuelOrderUncheckedUpdateWithoutQuoteInput = {
 }
 
 export type FuelOrderCreateWithoutStationInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -1577,6 +1697,10 @@ export type FuelOrderCreateWithoutStationInput = {
 export type FuelOrderUncheckedCreateWithoutStationInput = {
   id?: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -1633,6 +1757,10 @@ export type FuelOrderUpdateManyWithWhereWithoutStationInput = {
 }
 
 export type FuelOrderCreateWithoutUserInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -1667,6 +1795,10 @@ export type FuelOrderUncheckedCreateWithoutUserInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -1706,6 +1838,10 @@ export type FuelOrderCreateManyUserInputEnvelope = {
 }
 
 export type FuelOrderCreateWithoutCreatorInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -1740,6 +1876,10 @@ export type FuelOrderUncheckedCreateWithoutCreatorInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -1779,6 +1919,10 @@ export type FuelOrderCreateManyCreatorInputEnvelope = {
 }
 
 export type FuelOrderCreateWithoutAssigneeInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -1813,6 +1957,10 @@ export type FuelOrderUncheckedCreateWithoutAssigneeInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -1900,6 +2048,10 @@ export type FuelOrderUpdateManyWithWhereWithoutAssigneeInput = {
 }
 
 export type FuelOrderCreateWithoutPumpInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -1933,6 +2085,10 @@ export type FuelOrderCreateWithoutPumpInput = {
 export type FuelOrderUncheckedCreateWithoutPumpInput = {
   id?: number
   stationId: number
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -1989,6 +2145,10 @@ export type FuelOrderUpdateManyWithWhereWithoutPumpInput = {
 }
 
 export type FuelOrderCreateWithoutEventsInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -2023,6 +2183,10 @@ export type FuelOrderUncheckedCreateWithoutEventsInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -2068,6 +2232,10 @@ export type FuelOrderUpdateToOneWithWhereWithoutEventsInput = {
 }
 
 export type FuelOrderUpdateWithoutEventsInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2102,6 +2270,10 @@ export type FuelOrderUncheckedUpdateWithoutEventsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2131,6 +2303,10 @@ export type FuelOrderUncheckedUpdateWithoutEventsInput = {
 }
 
 export type FuelOrderCreateWithoutPaymentsInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -2165,6 +2341,10 @@ export type FuelOrderUncheckedCreateWithoutPaymentsInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -2210,6 +2390,10 @@ export type FuelOrderUpdateToOneWithWhereWithoutPaymentsInput = {
 }
 
 export type FuelOrderUpdateWithoutPaymentsInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2244,6 +2428,10 @@ export type FuelOrderUncheckedUpdateWithoutPaymentsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2273,6 +2461,10 @@ export type FuelOrderUncheckedUpdateWithoutPaymentsInput = {
 }
 
 export type FuelOrderCreateWithoutCallSessionsInput = {
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   creationKey?: string | null
@@ -2307,6 +2499,10 @@ export type FuelOrderUncheckedCreateWithoutCallSessionsInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -2352,6 +2548,10 @@ export type FuelOrderUpdateToOneWithWhereWithoutCallSessionsInput = {
 }
 
 export type FuelOrderUpdateWithoutCallSessionsInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2386,6 +2586,10 @@ export type FuelOrderUncheckedUpdateWithoutCallSessionsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2418,6 +2622,10 @@ export type FuelOrderCreateManyFuelTypeInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -2444,6 +2652,10 @@ export type FuelOrderCreateManyFuelTypeInput = {
 }
 
 export type FuelOrderUpdateWithoutFuelTypeInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2478,6 +2690,10 @@ export type FuelOrderUncheckedUpdateWithoutFuelTypeInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2510,6 +2726,10 @@ export type FuelOrderUncheckedUpdateManyWithoutFuelTypeInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2538,6 +2758,10 @@ export type FuelOrderUncheckedUpdateManyWithoutFuelTypeInput = {
 export type FuelOrderCreateManyStationInput = {
   id?: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -2565,6 +2789,10 @@ export type FuelOrderCreateManyStationInput = {
 }
 
 export type FuelOrderUpdateWithoutStationInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2598,6 +2826,10 @@ export type FuelOrderUpdateWithoutStationInput = {
 export type FuelOrderUncheckedUpdateWithoutStationInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2630,6 +2862,10 @@ export type FuelOrderUncheckedUpdateWithoutStationInput = {
 export type FuelOrderUncheckedUpdateManyWithoutStationInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2660,6 +2896,10 @@ export type FuelOrderCreateManyUserInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -2689,6 +2929,10 @@ export type FuelOrderCreateManyCreatorInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -2718,6 +2962,10 @@ export type FuelOrderCreateManyAssigneeInput = {
   id?: number
   stationId: number
   pumpId?: number | null
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -2744,6 +2992,10 @@ export type FuelOrderCreateManyAssigneeInput = {
 }
 
 export type FuelOrderUpdateWithoutUserInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2778,6 +3030,10 @@ export type FuelOrderUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2810,6 +3066,10 @@ export type FuelOrderUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2836,6 +3096,10 @@ export type FuelOrderUncheckedUpdateManyWithoutUserInput = {
 }
 
 export type FuelOrderUpdateWithoutCreatorInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2870,6 +3134,10 @@ export type FuelOrderUncheckedUpdateWithoutCreatorInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2902,6 +3170,10 @@ export type FuelOrderUncheckedUpdateManyWithoutCreatorInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2928,6 +3200,10 @@ export type FuelOrderUncheckedUpdateManyWithoutCreatorInput = {
 }
 
 export type FuelOrderUpdateWithoutAssigneeInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2962,6 +3238,10 @@ export type FuelOrderUncheckedUpdateWithoutAssigneeInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2994,6 +3274,10 @@ export type FuelOrderUncheckedUpdateManyWithoutAssigneeInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
   pumpId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3022,6 +3306,10 @@ export type FuelOrderUncheckedUpdateManyWithoutAssigneeInput = {
 export type FuelOrderCreateManyPumpInput = {
   id?: number
   stationId: number
+  paymentMethod?: string | null
+  deliveryAddress?: string | null
+  deliveryInstructions?: string | null
+  completedAt?: Date | string | null
   currency?: string | null
   fulfillmentType?: string | null
   quoteId?: string | null
@@ -3049,6 +3337,10 @@ export type FuelOrderCreateManyPumpInput = {
 }
 
 export type FuelOrderUpdateWithoutPumpInput = {
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   creationKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3082,6 +3374,10 @@ export type FuelOrderUpdateWithoutPumpInput = {
 export type FuelOrderUncheckedUpdateWithoutPumpInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3114,6 +3410,10 @@ export type FuelOrderUncheckedUpdateWithoutPumpInput = {
 export type FuelOrderUncheckedUpdateManyWithoutPumpInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   stationId?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryInstructions?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   currency?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fulfillmentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quoteId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3193,6 +3493,10 @@ export type FuelOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   id?: boolean
   stationId?: boolean
   pumpId?: boolean
+  paymentMethod?: boolean
+  deliveryAddress?: boolean
+  deliveryInstructions?: boolean
+  completedAt?: boolean
   currency?: boolean
   fulfillmentType?: boolean
   quoteId?: boolean
@@ -3234,6 +3538,10 @@ export type FuelOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   stationId?: boolean
   pumpId?: boolean
+  paymentMethod?: boolean
+  deliveryAddress?: boolean
+  deliveryInstructions?: boolean
+  completedAt?: boolean
   currency?: boolean
   fulfillmentType?: boolean
   quoteId?: boolean
@@ -3271,6 +3579,10 @@ export type FuelOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   id?: boolean
   stationId?: boolean
   pumpId?: boolean
+  paymentMethod?: boolean
+  deliveryAddress?: boolean
+  deliveryInstructions?: boolean
+  completedAt?: boolean
   currency?: boolean
   fulfillmentType?: boolean
   quoteId?: boolean
@@ -3308,6 +3620,10 @@ export type FuelOrderSelectScalar = {
   id?: boolean
   stationId?: boolean
   pumpId?: boolean
+  paymentMethod?: boolean
+  deliveryAddress?: boolean
+  deliveryInstructions?: boolean
+  completedAt?: boolean
   currency?: boolean
   fulfillmentType?: boolean
   quoteId?: boolean
@@ -3334,7 +3650,7 @@ export type FuelOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FuelOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "stationId" | "pumpId" | "currency" | "fulfillmentType" | "quoteId" | "creationKey" | "creationRequestHash" | "userId" | "createdBy" | "assignedEmployeeId" | "claimedAt" | "fuelTypeId" | "source" | "status" | "unitPriceMinor" | "orderedVolume" | "orderedAmountMinor" | "dispensedVolume" | "finalMinor" | "customerName" | "customerPhone" | "scheduledFor" | "notes" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["fuelOrder"]>
+export type FuelOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "stationId" | "pumpId" | "paymentMethod" | "deliveryAddress" | "deliveryInstructions" | "completedAt" | "currency" | "fulfillmentType" | "quoteId" | "creationKey" | "creationRequestHash" | "userId" | "createdBy" | "assignedEmployeeId" | "claimedAt" | "fuelTypeId" | "source" | "status" | "unitPriceMinor" | "orderedVolume" | "orderedAmountMinor" | "dispensedVolume" | "finalMinor" | "customerName" | "customerPhone" | "scheduledFor" | "notes" | "expiresAt" | "createdAt" | "updatedAt", ExtArgs["result"]["fuelOrder"]>
 export type FuelOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   station?: boolean | Prisma.StationDefaultArgs<ExtArgs>
   pump?: boolean | Prisma.FuelOrder$pumpArgs<ExtArgs>
@@ -3385,6 +3701,10 @@ export type $FuelOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     id: number
     stationId: number
     pumpId: number | null
+    paymentMethod: string | null
+    deliveryAddress: string | null
+    deliveryInstructions: string | null
+    completedAt: Date | null
     currency: string | null
     fulfillmentType: string | null
     quoteId: string | null
@@ -3845,6 +4165,10 @@ export interface FuelOrderFieldRefs {
   readonly id: Prisma.FieldRef<"FuelOrder", 'Int'>
   readonly stationId: Prisma.FieldRef<"FuelOrder", 'Int'>
   readonly pumpId: Prisma.FieldRef<"FuelOrder", 'Int'>
+  readonly paymentMethod: Prisma.FieldRef<"FuelOrder", 'String'>
+  readonly deliveryAddress: Prisma.FieldRef<"FuelOrder", 'String'>
+  readonly deliveryInstructions: Prisma.FieldRef<"FuelOrder", 'String'>
+  readonly completedAt: Prisma.FieldRef<"FuelOrder", 'DateTime'>
   readonly currency: Prisma.FieldRef<"FuelOrder", 'String'>
   readonly fulfillmentType: Prisma.FieldRef<"FuelOrder", 'String'>
   readonly quoteId: Prisma.FieldRef<"FuelOrder", 'String'>

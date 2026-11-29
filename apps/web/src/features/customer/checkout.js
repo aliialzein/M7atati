@@ -31,15 +31,42 @@ export function quantityError({
 }
 export const quoteExpired = (quote, now = Date.now()) =>
   !quote || Date.parse(quote.expiresAt) <= now;
+
+export function orderDetailsError(input) {
+  if (input.fulfillmentType !== "OUT_OF_STATION") return "";
+  const length = input.deliveryAddress.trim().length;
+  if (length < 5) return "Delivery address must contain at least 5 characters.";
+  if (length > 500)
+    return "Delivery address must contain at most 500 characters.";
+  return "";
+}
+
+// Used by confirmation and the frontend-to-backend contract regressions.
+export function orderCreationDetails(input) {
+  return {
+    ...(input.fulfillmentType === "IN_STATION"
+      ? { pumpId: Number(input.pumpId) }
+      : {
+          deliveryAddress: input.deliveryAddress,
+          customerPhone: input.customerPhone,
+          deliveryInstructions: input.deliveryInstructions,
+        }),
+    notes: input.notes,
+  };
+}
 // In-memory, scoped to the authenticated Customer; contains no authentication
 // secrets. Keep the same payload/key after response loss, including navigation.
 const pending = new Map();
-export function creationAttempt(customerId, quote) {
+export function creationAttempt(customerId, quote, details = {}) {
   const existing = pending.get(customerId);
   if (existing && existing.quote.id === quote.id) return existing;
   const attempt = {
     quote,
-    payload: { quoteId: quote.id, idempotencyKey: crypto.randomUUID() },
+    payload: {
+      ...details,
+      quoteId: quote.id,
+      idempotencyKey: crypto.randomUUID(),
+    },
   };
   pending.set(customerId, attempt);
   try {
@@ -82,4 +109,10 @@ export function clearAttempt(customerId) {
   } catch {
     /* No auth state is stored here. */
   }
+}
+
+export function paymentConfirmed(order) {
+  return (order.payments || []).some(
+    (p) => ["PAID", "CONFIRMED"].includes(p.status) && p.confirmedAt,
+  );
 }

@@ -192,7 +192,7 @@ export default function EmployeeOrders() {
                     `#${order.id}`,
                     order.fuelType.name,
                     `${order.orderedVolume} L`,
-                    order.pump?.number ?? "Unassigned",
+                    order.deliveryAddress || order.pump?.number || "Unassigned",
                     employeeTime(
                       tab === "work" ? order.claimedAt : order.createdAt,
                     ),
@@ -271,8 +271,28 @@ export function EmployeeOrderDetail({ id }) {
                   <dd>{order.orderedVolume} L</dd>
                 </div>
                 <div>
-                  <dt>Pump</dt>
-                  <dd>{order.pump?.number ?? "Unassigned"}</dd>
+                  <dt>Type</dt>
+                  <dd>{humanize(order.fulfillmentType)}</dd>
+                </div>
+                <div>
+                  <dt>Contact</dt>
+                  <dd>
+                    {order.customerName} {order.customerPhone}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Instructions / notes</dt>
+                  <dd>
+                    {order.deliveryInstructions} {order.notes}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Pump / delivery</dt>
+                  <dd>
+                    {order.deliveryAddress ||
+                      order.pump?.number ||
+                      "Unassigned"}
+                  </dd>
                 </div>
                 <div>
                   <dt>Assigned employee</dt>

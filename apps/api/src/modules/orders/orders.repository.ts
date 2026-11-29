@@ -22,6 +22,13 @@ export const queueOrderSelect = {
   status: true,
   createdAt: true,
   orderedVolume: true,
+  fulfillmentType: true,
+  deliveryAddress: true,
+  deliveryInstructions: true,
+  customerName: true,
+  customerPhone: true,
+  notes: true,
+  completedAt: true,
   pump: { select: { id: true, number: true } },
   fuelType: { select: { id: true, name: true, code: true } },
 } satisfies Prisma.FuelOrderSelect;
@@ -145,9 +152,27 @@ export const employeeOrdersRepository = {
     ]);
     return { orders, total };
   },
-  detail(id: number, stationId: number, tx: Prisma.TransactionClient) {
+  detail(
+    id: number,
+    stationId: number,
+    tx: Prisma.TransactionClient,
+    paidOnly = false,
+  ) {
     return tx.fuelOrder.findFirst({
-      where: { id, stationId },
+      where: {
+        id,
+        stationId,
+        ...(paidOnly
+          ? {
+              payments: {
+                some: {
+                  status: { in: ['PAID', 'CONFIRMED'] },
+                  confirmedAt: { not: null },
+                },
+              },
+            }
+          : {}),
+      },
       select: detailOrderSelect,
     });
   },
@@ -163,6 +188,12 @@ export const employeeOrdersRepository = {
         stationId,
         status: employeeOrderTransitions.claim.from,
         assignedEmployeeId: null,
+        payments: {
+          some: {
+            status: { in: ['PAID', 'CONFIRMED'] },
+            confirmedAt: { not: null },
+          },
+        },
       },
       data: {
         assignedEmployeeId: employeeId,
@@ -183,8 +214,17 @@ export const employeeOrdersRepository = {
         stationId,
         status: employeeOrderTransitions.complete.from,
         assignedEmployeeId: employeeId,
+        payments: {
+          some: {
+            status: { in: ['PAID', 'CONFIRMED'] },
+            confirmedAt: { not: null },
+          },
+        },
       },
-      data: { status: employeeOrderTransitions.complete.to },
+      data: {
+        status: employeeOrderTransitions.complete.to,
+        completedAt: new Date(),
+      },
     });
   },
   event(
@@ -210,7 +250,17 @@ export const employeeOrdersRepository = {
     tx: Prisma.TransactionClient,
   ) {
     // Legacy assigned PENDING rows cannot be claimed; do not advertise them as work.
-    const where = { stationId, status: input.status, assignedEmployeeId: null };
+    const where = {
+      stationId,
+      status: input.status,
+      assignedEmployeeId: null,
+      payments: {
+        some: {
+          status: { in: ['PAID', 'CONFIRMED'] },
+          confirmedAt: { not: null },
+        },
+      },
+    };
     const [orders, total] = await Promise.all([
       tx.fuelOrder.findMany({
         where,
@@ -276,6 +326,9 @@ export function ordersWhere(
 const managerOrderSelect = {
   ...workOrderSelect,
   source: true,
+  paymentMethod: true,
+  customerName: true,
+  customerPhone: true,
   currency: true,
   fulfillmentType: true,
   unitPriceMinor: true,
@@ -287,8 +340,9 @@ const managerOrderSelect = {
   assignee: { select: { id: true, name: true } },
   pumpId: true,
   payments: {
-    where: { status: 'CONFIRMED' },
+    orderBy: { id: 'desc' },
     select: {
+      status: true,
       currency: true,
       amountMinor: true,
       capturedMinor: true,
@@ -499,6 +553,14 @@ export const customerOrderSelect = {
   createdAt: true,
   updatedAt: true,
   claimedAt: true,
+  completedAt: true,
+  deliveryAddress: true,
+  deliveryInstructions: true,
+  assignee: { select: { name: true } },
+  payments: {
+    select: { status: true, method: true, confirmedAt: true },
+    orderBy: { id: 'desc' },
+  },
   scheduledFor: true,
   station: { select: { id: true, name: true, address: true } },
   fuelType: { select: { id: true, name: true, code: true } },
@@ -511,6 +573,22 @@ export const customerOrderEventSelect = {
   toStatus: true,
   createdAt: true,
 } satisfies Prisma.OrderEventSelect;
+
+const guestOrderSelect = {
+  id: true,
+  status: true,
+  currency: true,
+  fulfillmentType: true,
+  orderedAmountMinor: true,
+  orderedVolume: true,
+  createdAt: true,
+  updatedAt: true,
+  claimedAt: true,
+  scheduledFor: true,
+  station: customerOrderSelect.station,
+  fuelType: customerOrderSelect.fuelType,
+  pump: customerOrderSelect.pump,
+} satisfies Prisma.FuelOrderSelect;
 
 export const orderTrackingRepository = {
   transaction: employeeOrdersRepository.transaction,
@@ -590,7 +668,7 @@ export const orderTrackingRepository = {
     return tx.fuelOrder.findFirst({
       where: { id, userId: null, source: 'GUEST' },
       select: {
-        ...customerOrderSelect,
+        ...guestOrderSelect,
         quote: { select: { id: true, customerId: true, guestTokenHash: true } },
       },
     });

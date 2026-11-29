@@ -1,14 +1,11 @@
 import { env } from '../../config/env.js';
 export const STRIPE_API_VERSION = '2026-11-18.endive' as const;
 export const STRIPE_SDK_VERSION = '23.2.0';
-// User explicitly declined the required paid-before-pump lifecycle extension.
-// This is a deployment safety gate, not an environment variable to bypass policy.
-export const STRIPE_LIFECYCLE_APPROVED = false;
 export function stripeConfig() {
   const enabled = process.env.STRIPE_ENABLED === 'true',
     secret = process.env.STRIPE_SECRET_KEY ?? '',
     webhook = process.env.STRIPE_WEBHOOK_SECRET ?? '',
-    frontend = process.env.STRIPE_FRONTEND_URL ?? '',
+    frontend = process.env.WEB_APP_URL ?? process.env.STRIPE_FRONTEND_URL ?? '',
     currencies = (process.env.STRIPE_CURRENCIES ?? 'USD')
       .split(',')
       .map((s) => s.trim().toUpperCase());
@@ -42,14 +39,13 @@ export function stripeConfig() {
   };
 }
 export function stripeAvailability() {
+  const available = stripeConfig().configured;
   return {
     cashCurrencies: ['USD', 'LBP'],
     card: {
-      available: false,
-      currencies: [],
-      reason: STRIPE_LIFECYCLE_APPROVED
-        ? 'unavailable'
-        : 'lifecycle_not_approved',
+      available,
+      currencies: available ? ['USD'] : [],
+      reason: available ? null : 'sandbox_not_configured',
     },
   };
 }

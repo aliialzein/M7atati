@@ -10,9 +10,10 @@ export function clearLocalSession() {
 }
 
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, errors = []) {
     super(message);
     this.status = status;
+    this.errors = errors;
   }
 }
 
@@ -41,6 +42,7 @@ async function request(path, { method = "GET", body, signal, binary } = {}) {
     throw new ApiError(
       response.status,
       payload?.message || `Request failed (${response.status}).`,
+      Array.isArray(payload?.errors) ? payload.errors : [],
     );
   }
   if (response.status === 204) return undefined;

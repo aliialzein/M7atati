@@ -329,6 +329,10 @@ model FuelOrder {
   id                  Int       @id @default(autoincrement())
   stationId           Int       @map("station_id")
   pumpId              Int?      @map("pump_id")
+  paymentMethod       String?   @map("payment_method")
+  deliveryAddress     String?   @map("delivery_address")
+  deliveryInstructions String?  @map("delivery_instructions")
+  completedAt         DateTime? @map("completed_at") @db.Timestamptz(3)
   // Nullable additions preserve the unknown meaning of legacy monetary values.
   currency            String?   @db.VarChar(3)
   fulfillmentType     String?   @map("fulfillment_type")
@@ -368,7 +372,7 @@ model FuelOrder {
 
   @@index([stationId, status])
   @@index([assignedEmployeeId, stationId, status])
-  // One PENDING/IN_PROGRESS order per pump is enforced by a partial SQL index.
+  // Cash PENDING/IN_PROGRESS orders exclusively reserve pumps via a partial SQL index.
   @@index([pumpId])
   @@index([userId])
   @@index([fuelTypeId])
@@ -403,6 +407,12 @@ model Payment {
   orderId       Int      @map("order_id")
   method        String
   provider      String?
+  attemptKey    String?  @unique @map("attempt_key") @db.Uuid
+  checkoutSessionId String? @unique @map("checkout_session_id")
+  paymentIntentId String? @unique @map("payment_intent_id")
+  checkoutUrl String? @map("checkout_url")
+  checkoutExpiresAt DateTime? @map("checkout_expires_at") @db.Timestamptz(3)
+  checkoutRequest Json? @map("checkout_request")
   currency      String   @db.VarChar(3)
   amountMinor   Int      @map("amount_minor")
   capturedMinor Int      @default(0) @map("captured_minor")
@@ -414,11 +424,21 @@ model Payment {
   confirmedAt   DateTime? @map("confirmed_at") @db.Timestamptz(3)
   confirmer     User?     @relation("PaymentConfirmer", fields: [confirmedById], references: [id], onDelete: Restrict)
   order         FuelOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  stripeEvents StripeEvent[]
 
   // Partial unique index for confirmed cash payments is defined in the SQL migration.
   @@index([confirmedById])
   @@index([orderId])
   @@map("payments")
+}
+
+model StripeEvent {
+  id String @id
+  paymentId Int @map("payment_id")
+  type String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  @@map("stripe_events")
 }
 
 // --------------------------------------------------

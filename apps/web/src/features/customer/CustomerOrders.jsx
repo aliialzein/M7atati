@@ -1,3 +1,4 @@
+import PaymentCheckout from "./PaymentCheckout.jsx";
 import { useEffect, useRef, useState } from "react";
 import { api, query } from "../../api/client.js";
 import { useResource } from "../../api/hooks.js";
@@ -31,7 +32,7 @@ export default function CustomerOrders() {
   const result = useResource(query("/orders/mine", { status, page, limit }), {
     scope: String(user.id),
   });
-  useCustomerRefresh(result);
+  useCustomerRefresh(result, { poll: true });
   return (
     <>
       <Title
@@ -102,6 +103,7 @@ export default function CustomerOrders() {
                 columns={[
                   "Order",
                   "Station",
+                  "Type / payment",
                   "Fuel",
                   "Quantity",
                   "Total",
@@ -119,6 +121,7 @@ export default function CustomerOrders() {
                   cells: [
                     <Button to={`/orders/${order.id}`}>#{order.id}</Button>,
                     order.station.name,
+                    `${humanize(order.fulfillmentType || "Unknown")} / ${order.payments?.[0]?.status || "Unconfirmed"}`,
                     order.fuelType.name,
                     `${order.orderedVolume} L`,
                     money(order.orderedAmountMinor, order.currency),
@@ -154,6 +157,9 @@ export function CustomerOrderDetail({ id, another }) {
   const pending = useRef(false),
     alive = useRef(true);
   const terminalEvents = useRef("");
+  const recordedOrder = useRef(null);
+  if (recordedOrder.current?.id !== Number(id)) recordedOrder.current = null;
+  if (detail.data?.order) recordedOrder.current = detail.data.order;
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -265,6 +271,14 @@ export function CustomerOrderDetail({ id, another }) {
           )}
         </div>
       )}
+      {recordedOrder.current && (
+        <PaymentCheckout
+          key={id}
+          loading={detail.loading || history.loading}
+          order={recordedOrder.current}
+          refresh={refresh}
+        />
+      )}
       <Resource result={detail}>
         {({ order }) => (
           <>
@@ -279,6 +293,21 @@ export function CustomerOrderDetail({ id, another }) {
                 <div>
                   <dt>Station</dt>
                   <dd>{order.station.name}</dd>
+                </div>
+                <div>
+                  <dt>Order type / delivery</dt>
+                  <dd>
+                    {humanize(order.fulfillmentType)}{" "}
+                    {order.deliveryAddress || ""}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Assigned employee</dt>
+                  <dd>{order.assignee?.name || "Unassigned"}</dd>
+                </div>
+                <div>
+                  <dt>Completed</dt>
+                  <dd>{localTime(order.completedAt)}</dd>
                 </div>
                 <div>
                   <dt>Fuel</dt>
@@ -315,13 +344,6 @@ export function CustomerOrderDetail({ id, another }) {
                   <dd>{localTime(order.claimedAt)}</dd>
                 </div>
               </dl>
-              {order.status === "AWAITING_PAYMENT" && (
-                <p>
-                  Awaiting Payment — cash must be confirmed by authorized
-                  station staff. Creating an order does not confirm payment or
-                  reserve a pump.
-                </p>
-              )}
               {order.status === "IN_PROGRESS" && (
                 <p>
                   Allocated for fulfillment. This software state does not prove
@@ -348,7 +370,7 @@ export function CustomerOrderDetail({ id, another }) {
                 <p className="muted">
                   {order.status === "CANCELLED"
                     ? "This order is cancelled. No new cancellation is needed."
-                    : "Cancellation is available only for authorized, unpaid, unassigned orders awaiting cash confirmation. Paid orders cannot be cancelled here."}
+                    : "Cancellation is available only for authorized, unpaid, unassigned orders awaiting payment confirmation. Paid orders cannot be cancelled here."}
                 </p>
               )}
             </Card>
@@ -403,7 +425,7 @@ export function CustomerOrderDetail({ id, another }) {
               <p>
                 {order.status === "CANCELLED"
                   ? "Cancelled is a terminal branch; this order will not continue toward completion."
-                  : "Lifecycle guide: awaiting cash → pending fulfillment → allocated → completed. This guide does not assert that unrecorded steps occurred."}
+                  : "Lifecycle guide: awaiting payment → pending fulfillment → allocated → completed. This guide does not assert that unrecorded steps occurred."}
               </p>
               <Resource result={history}>
                 {({ events }) => (

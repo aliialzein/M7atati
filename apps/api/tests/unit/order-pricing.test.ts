@@ -79,7 +79,6 @@ it.each([
   'unitPriceMinor',
   'total',
   'totalMinor',
-  'pumpId',
   'userId',
   'status',
   'sellingPriceId',

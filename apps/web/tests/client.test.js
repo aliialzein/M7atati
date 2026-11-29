@@ -12,6 +12,30 @@ import {
 } from "../src/app/access.js";
 
 const manager = { id: 1, role: "MANAGER", permissions: ["orders.read"] };
+test("Order validation errors retain the backend's safe message and field details", async (t) => {
+  const payload = {
+    message: "Delivery address: Must contain at least 5 characters.",
+    errors: [
+      {
+        field: "deliveryAddress",
+        code: "too_small",
+        message: "Delivery address: Must contain at least 5 characters.",
+      },
+    ],
+  };
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json(payload, { status: 400 }),
+  );
+  await assert.rejects(
+    api("/orders", { method: "POST", body: {} }),
+    (error) => {
+      assert.equal(error.status, 400);
+      assert.equal(error.message, payload.message);
+      assert.deepEqual(error.errors, payload.errors);
+      return true;
+    },
+  );
+});
 test("Manager and HR cannot edit or change employee status even with stale users.update", () => {
   for (const role of supportedRoles)
     assert.equal(

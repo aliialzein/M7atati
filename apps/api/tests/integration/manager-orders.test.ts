@@ -342,7 +342,7 @@ describe('persisted Manager listing and detail', () => {
       }),
     ]);
     expect(detail.text + list.text).not.toMatch(
-      /guestToken|creationRequestHash|private-/,
+      /guestToken|creationRequestHash|private-payment|password/,
     );
     permissions = ['orders.read', 'attendance.read', 'reports.read'];
     const analytics = await get({}, base.replace('/orders', '/analytics'));
@@ -372,7 +372,7 @@ describe('persisted Manager listing and detail', () => {
       'name',
     ]);
     expect(response.text).not.toMatch(
-      /private-|password|customerPhone|payments|email/,
+      /private-payment|password|payments|email/,
     );
     expect(db.$transaction).toHaveBeenCalledWith(expect.any(Function), {
       isolationLevel: 'RepeatableRead',
@@ -511,7 +511,7 @@ describe('persisted Manager listing and detail', () => {
     });
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.text).not.toMatch(
-      /private-|password|customerPhone|payments|email/,
+      /private-payment|password|payments|email/,
     );
   });
   it('exposes no Manager mutation endpoint', async () => {

@@ -22,7 +22,7 @@ npm run dev
 
 The seed sets up the default roles and permission assignments. Run it for a new development database. To create the initial administrator, set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the terminal environment and run `npm --prefix apps/api run create-admin`. Remove the password from the environment afterward.
 
-The web application supports ADMIN, HR, MANAGER, EMPLOYEE, SECURITY and CUSTOMER role entry points. Implemented workflows include HR staffing and future shifts, Employee attendance and software fulfillment, and authenticated Customer cash ordering, history and cancellation. Security monitoring remains unavailable. Stripe is disabled and permanent password recovery email requires configuration; Profile password change works independently.
+The web application supports ADMIN, HR, MANAGER, EMPLOYEE, SECURITY and CUSTOMER role entry points. Implemented workflows include HR staffing and future shifts, Employee attendance and software fulfillment, and authenticated Customer in-station/delivery ordering, Stripe sandbox payment, history and existing cancellation. Security monitoring remains unavailable. Stripe sandbox and permanent password recovery email require configuration; Profile password change works independently.
 
 Open [SmartStation](http://127.0.0.1:5173). The Vite proxy forwards `/api` to `http://127.0.0.1:4000`. Run `npm run dev:frontend` and `npm run dev:backend` in separate terminals if needed.
 
@@ -38,7 +38,7 @@ Check the API at [health](http://127.0.0.1:4000/api/health) and [database readin
 
 1. Sign in as an administrator, create a station, create a manager and employee, then assign the manager on the station page.
 2. For a local development database, run `node node_modules/tsx/dist/cli.mjs apps/api/scripts/provision-local-catalog.ts 1` with the new station ID to provision gasoline, diesel, and pumps 1 and 2. Existing pump state is preserved.
-3. Publish an effective selling tariff under **Fuel prices**. Authenticated Customers use the cash-ordering UI; guest API support does not include a guest checkout page. The station manager confirms cash and assigns an available pump. Employees claim and complete software orders through their interface or the authorized API; physical dispensing is not integrated.
+3. Publish an effective selling tariff under **Fuel prices**. Authenticated Customers review an order quote, create an in-station or demonstration delivery order and pay through Stripe sandbox; guest API support does not include a guest checkout page. The existing cash API still allows the station manager to confirm cash with an available pump. Employees claim and complete software orders through their interface or the authorized API; physical dispensing is not integrated.
 4. Managers can view and export attendance and check branch analytics. The CEO can open orders and analytics for any branch from the dashboard.
 
 The optional reference pricing provider uses a server-side `OILAPI_API_KEY`. Checkout uses the selling tariffs stored in PostgreSQL.
@@ -55,3 +55,5 @@ Serve `apps/web/dist` with SPA fallback and forward `/api` to the backend. Start
 ## Private QA history
 
 Final submission files, historical reports and one-off execution tooling are archived locally outside Git. See [the archive guide](apps/api/docs/qa-evidence-archive.md). Permanent regression tests, opt-in database verification, QA seed modules and permission reconciliation scripts remain supported in the application tree. Do not reseed or migrate an existing QA database as part of repository cleanup.
+
+Customer ordering, Stripe sandbox setup, delivery demonstrations, fulfillment rules and test commands: [order/payment workflow](apps/api/docs/stripe-payments.md).

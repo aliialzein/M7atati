@@ -185,16 +185,31 @@ it('returns pending persisted rows oldest-first with safe fields and consistent 
     stationId: 10,
     status: 'PENDING',
     assignedEmployeeId: null,
+    payments: {
+      some: {
+        status: { in: ['PAID', 'CONFIRMED'] },
+        confirmedAt: { not: null },
+      },
+    },
   });
   expect(options.orderBy).toEqual([{ createdAt: 'asc' }, { id: 'asc' }]);
-  expect(Object.keys(options.select).sort()).toEqual([
-    'createdAt',
-    'fuelType',
-    'id',
-    'orderedVolume',
-    'pump',
-    'status',
-  ]);
+  expect(Object.keys(options.select).sort()).toEqual(
+    [
+      'completedAt',
+      'customerName',
+      'customerPhone',
+      'deliveryAddress',
+      'deliveryInstructions',
+      'fulfillmentType',
+      'notes',
+      'createdAt',
+      'fuelType',
+      'id',
+      'orderedVolume',
+      'pump',
+      'status',
+    ].sort(),
+  );
   expect(response.text).not.toMatch(
     /customer|contact|private|Amount|Price|currency|phone|email|notes|payment/,
   );

@@ -1,5 +1,7 @@
 # Employee Stage 3: persistent pending-order queue
 
+> Current update: paid in-station and demonstration delivery workflows, contact/detail projections and executable isolated PostgreSQL tests are documented in [Stripe sandbox and fulfillment](stripe-payments.md). Earlier stage evidence below is historical.
+
 > Post-cleanup tooling status (2026-11-24): PostgreSQL acceptance runners have
 > been intentionally removed. Their scenarios and results below are historical
 > evidence, not currently executable tooling or fresh database acceptance. See

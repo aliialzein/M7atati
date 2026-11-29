@@ -445,7 +445,7 @@ it('keeps guest and list projections unchanged and rejects foreign enriched deta
     (await get('/21', undefined, credential())).body.order,
   ).not.toHaveProperty('unitPriceMinor');
   const list = await get('/mine', 1);
-  expect(list.body.orders[0]).not.toHaveProperty('payments');
+  expect(list.body.orders[0]).toHaveProperty('payments');
   expect(list.body.orders[0]).not.toHaveProperty('canCancel');
 });
 it('returns chronological safe events, with ID breaking timestamp ties', async () => {

@@ -15,6 +15,7 @@ stationsRouter.get(
   '/:id/pumps',
   (req, res, next) => {
     const role = req.auth!.user.role;
+    if (role === 'CUSTOMER') return authorize('orders.create')(req, res, next);
     if (role === 'ADMIN') return authorize('stations.read')(req, res, next);
     if (role === 'MANAGER') return authorize('payments.manage')(req, res, next);
     return next(new HttpError('Insufficient permissions', 403));

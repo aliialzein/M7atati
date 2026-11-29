@@ -1,42 +1,41 @@
 import express, { Router } from 'express';
 import { HttpError } from '../../types/http-error.js';
 import { stripeConfig, stripeAvailability } from './stripe.config.js';
+import { stripeService } from './stripe.service.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
 import { verifyStripeSignature } from './stripe.adapter.js';
 export const paymentAvailabilityRouter = Router();
 paymentAvailabilityRouter.get('/availability', (_req, res) => {
   res.set('Cache-Control', 'no-store').json(stripeAvailability());
 });
-export function stripeWebhookRouter(config = stripeConfig()) {
+export function stripeWebhookRouter(config = stripeConfig(), path = '/stripe') {
   const router = Router();
   router.post(
-    '/stripe',
+    path,
     express.raw({ type: 'application/json', limit: '64kb' }),
-    (req, res, next) => {
+    asyncHandler(async (req, res) => {
       res.set('Cache-Control', 'no-store');
-      try {
-        if (!config.configured)
-          throw new HttpError('Card payments are unavailable', 503);
-        if (
-          !Buffer.isBuffer(req.body) ||
-          typeof req.headers['stripe-signature'] !== 'string'
-        )
-          throw new HttpError('Invalid Stripe webhook', 400);
-        verifyStripeSignature(
-          req.body,
-          req.headers['stripe-signature'],
-          config.webhook,
-        );
-        // Never acknowledge a successful charge without durable financial processing.
-        // Until lifecycle approval, valid events remain retryable; no event is dropped.
-        throw new HttpError(
-          'Payment processing requires an approved order lifecycle',
-          503,
-        );
-      } catch (error) {
-        next(error);
-      }
-    },
+      if (!config.configured)
+        throw new HttpError('Card payments are unavailable', 503);
+      if (
+        !Buffer.isBuffer(req.body) ||
+        typeof req.headers['stripe-signature'] !== 'string'
+      )
+        throw new HttpError('Invalid Stripe webhook', 400);
+      const event = verifyStripeSignature(
+        req.body,
+        req.headers['stripe-signature'],
+        config.webhook,
+      );
+      await stripeService.event(event);
+      res.json({ received: true });
+    }),
   );
   return router;
 }
 export const stripeWebhooksRouter = stripeWebhookRouter();
+
+export const stripePaymentWebhookRouter = stripeWebhookRouter(
+  stripeConfig(),
+  '/stripe/webhook',
+);

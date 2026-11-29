@@ -1,3 +1,4 @@
+import { useCustomerRefresh } from "../../features/customer/useCustomerRefresh.js";
 import { CustomerOrderDetail } from "../../features/customer/CustomerOrders.jsx";
 import { EmployeeOrderDetail } from "../../features/employee/EmployeeOrders.jsx";
 import { employeeScope } from "../../features/employee/useEmployeeResource.js";
@@ -24,6 +25,7 @@ function OrderDetail({ user, station, id }) {
   const url = `${branchPath(user, station.id)}/orders/${id}`;
   const valid = /^[1-9][0-9]{0,9}$/.test(id) && Number(id) <= 2147483647;
   const result = useResource(valid ? url : null);
+  useCustomerRefresh(result, { poll: true });
   const assignment = useAction();
   return (
     <>
@@ -49,6 +51,8 @@ function OrderDetail({ user, station, id }) {
             has(user, "payments.manage") &&
             station.isActive &&
             order.status === "AWAITING_PAYMENT" &&
+            order.paymentMethod !== "CARD" &&
+            order.fulfillmentType !== "OUT_OF_STATION" &&
             order.currency &&
             order.orderedAmountMinor > 0;
           return (
@@ -58,6 +62,31 @@ function OrderDetail({ user, station, id }) {
                 action={<Badge tone="green">{humanize(order.status)}</Badge>}
               >
                 <dl className="details">
+                  <div>
+                    <dt>Type</dt>
+                    <dd>{humanize(order.fulfillmentType)}</dd>
+                  </div>
+                  <div>
+                    <dt>Payment</dt>
+                    <dd>{humanize(order.paymentStatus)}</dd>
+                  </div>
+                  <div>
+                    <dt>Customer</dt>
+                    <dd>
+                      {order.customerName || "Customer"} {order.customerPhone}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Delivery</dt>
+                    <dd>
+                      {order.deliveryAddress || "In station"}{" "}
+                      {order.deliveryInstructions}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Notes</dt>
+                    <dd>{order.notes || "None"}</dd>
+                  </div>
                   <div>
                     <dt>Fuel</dt>
                     <dd>{order.fuelType.name}</dd>

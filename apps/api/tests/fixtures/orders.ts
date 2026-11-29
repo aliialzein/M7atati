@@ -100,38 +100,44 @@ export function selectFields(
   select: Record<string, unknown>,
 ): Record<string, unknown> {
   return Object.fromEntries(
-    Object.entries(select).map(([key, rule]) => {
-      const value = row[key];
-      // Older persisted-row doubles have no joined actor. Model the nullable
-      // relation explicitly; never manufacture a name from the current assignee.
-      if (key === 'actor' && value === undefined) return [key, null];
-      if (rule === true || value === null) return [key, value];
-      const nested = rule as {
-        select: Record<string, unknown>;
-        orderBy?: unknown;
-        where?: Record<string, unknown>;
-      };
-      if (Array.isArray(value)) {
-        const records = (value as Record<string, unknown>[]).filter((entry) =>
-          Object.entries(nested.where || {}).every(
-            ([field, expected]) => entry[field] === expected,
-          ),
-        );
-        if (nested.orderBy)
-          records.sort(
-            (a, b) =>
-              Number(a.createdAt) - Number(b.createdAt) ||
-              Number(a.id) - Number(b.id),
+    Object.entries(select)
+      .filter(([, rule]) => rule !== false)
+      .map(([key, rule]) => {
+        const value = row[key];
+        // Older persisted-row doubles have no joined actor. Model the nullable
+        // relation explicitly; never manufacture a name from the current assignee.
+        if (key === 'actor' && value === undefined) return [key, null];
+        if (rule === true || value === null) return [key, value];
+        const nested = rule as {
+          select: Record<string, unknown>;
+          orderBy?: unknown;
+          where?: Record<string, unknown>;
+        };
+        if (Array.isArray(value)) {
+          const records = (value as Record<string, unknown>[]).filter((entry) =>
+            Object.entries(nested.where || {}).every(([field, expected]) =>
+              typeof expected === 'object' &&
+              expected !== null &&
+              'in' in expected
+                ? (expected.in as unknown[]).includes(entry[field])
+                : entry[field] === expected,
+            ),
           );
+          if (nested.orderBy)
+            records.sort(
+              (a, b) =>
+                Number(a.createdAt) - Number(b.createdAt) ||
+                Number(a.id) - Number(b.id),
+            );
+          return [
+            key,
+            records.map((entry) => selectFields(entry, nested.select)),
+          ];
+        }
         return [
           key,
-          records.map((entry) => selectFields(entry, nested.select)),
+          selectFields(value as Record<string, unknown>, nested.select),
         ];
-      }
-      return [
-        key,
-        selectFields(value as Record<string, unknown>, nested.select),
-      ];
-    }),
+      }),
   );
 }

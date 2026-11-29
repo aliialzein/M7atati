@@ -17,7 +17,7 @@ describe('Prisma PostgreSQL UTC startup', () => {
       connectionString: string;
     };
     expect(new URL(config.connectionString).searchParams.get('options')).toBe(
-      '-c timezone=UTC',
+      '-c search_path=public -c timezone=UTC',
     );
   });
   it.each([

@@ -47,6 +47,11 @@ export type PaymentMinAggregateOutputType = {
   orderId: number | null
   method: string | null
   provider: string | null
+  attemptKey: string | null
+  checkoutSessionId: string | null
+  paymentIntentId: string | null
+  checkoutUrl: string | null
+  checkoutExpiresAt: Date | null
   currency: string | null
   amountMinor: number | null
   capturedMinor: number | null
@@ -62,6 +67,11 @@ export type PaymentMaxAggregateOutputType = {
   orderId: number | null
   method: string | null
   provider: string | null
+  attemptKey: string | null
+  checkoutSessionId: string | null
+  paymentIntentId: string | null
+  checkoutUrl: string | null
+  checkoutExpiresAt: Date | null
   currency: string | null
   amountMinor: number | null
   capturedMinor: number | null
@@ -77,6 +87,12 @@ export type PaymentCountAggregateOutputType = {
   orderId: number
   method: number
   provider: number
+  attemptKey: number
+  checkoutSessionId: number
+  paymentIntentId: number
+  checkoutUrl: number
+  checkoutExpiresAt: number
+  checkoutRequest: number
   currency: number
   amountMinor: number
   capturedMinor: number
@@ -110,6 +126,11 @@ export type PaymentMinAggregateInputType = {
   orderId?: true
   method?: true
   provider?: true
+  attemptKey?: true
+  checkoutSessionId?: true
+  paymentIntentId?: true
+  checkoutUrl?: true
+  checkoutExpiresAt?: true
   currency?: true
   amountMinor?: true
   capturedMinor?: true
@@ -125,6 +146,11 @@ export type PaymentMaxAggregateInputType = {
   orderId?: true
   method?: true
   provider?: true
+  attemptKey?: true
+  checkoutSessionId?: true
+  paymentIntentId?: true
+  checkoutUrl?: true
+  checkoutExpiresAt?: true
   currency?: true
   amountMinor?: true
   capturedMinor?: true
@@ -140,6 +166,12 @@ export type PaymentCountAggregateInputType = {
   orderId?: true
   method?: true
   provider?: true
+  attemptKey?: true
+  checkoutSessionId?: true
+  paymentIntentId?: true
+  checkoutUrl?: true
+  checkoutExpiresAt?: true
+  checkoutRequest?: true
   currency?: true
   amountMinor?: true
   capturedMinor?: true
@@ -242,6 +274,12 @@ export type PaymentGroupByOutputType = {
   orderId: number
   method: string
   provider: string | null
+  attemptKey: string | null
+  checkoutSessionId: string | null
+  paymentIntentId: string | null
+  checkoutUrl: string | null
+  checkoutExpiresAt: Date | null
+  checkoutRequest: runtime.JsonValue | null
   currency: string
   amountMinor: number
   capturedMinor: number
@@ -280,6 +318,12 @@ export type PaymentWhereInput = {
   orderId?: Prisma.IntFilter<"Payment"> | number
   method?: Prisma.StringFilter<"Payment"> | string
   provider?: Prisma.StringNullableFilter<"Payment"> | string | null
+  attemptKey?: Prisma.UuidNullableFilter<"Payment"> | string | null
+  checkoutSessionId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  paymentIntentId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  checkoutUrl?: Prisma.StringNullableFilter<"Payment"> | string | null
+  checkoutExpiresAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  checkoutRequest?: Prisma.JsonNullableFilter<"Payment">
   currency?: Prisma.StringFilter<"Payment"> | string
   amountMinor?: Prisma.IntFilter<"Payment"> | number
   capturedMinor?: Prisma.IntFilter<"Payment"> | number
@@ -290,6 +334,7 @@ export type PaymentWhereInput = {
   confirmedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   confirmer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   order?: Prisma.XOR<Prisma.FuelOrderScalarRelationFilter, Prisma.FuelOrderWhereInput>
+  stripeEvents?: Prisma.StripeEventListRelationFilter
 }
 
 export type PaymentOrderByWithRelationInput = {
@@ -297,6 +342,12 @@ export type PaymentOrderByWithRelationInput = {
   orderId?: Prisma.SortOrder
   method?: Prisma.SortOrder
   provider?: Prisma.SortOrderInput | Prisma.SortOrder
+  attemptKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentIntentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutRequest?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
   capturedMinor?: Prisma.SortOrder
@@ -307,16 +358,23 @@ export type PaymentOrderByWithRelationInput = {
   confirmedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   confirmer?: Prisma.UserOrderByWithRelationInput
   order?: Prisma.FuelOrderOrderByWithRelationInput
+  stripeEvents?: Prisma.StripeEventOrderByRelationAggregateInput
 }
 
 export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  attemptKey?: string
+  checkoutSessionId?: string
+  paymentIntentId?: string
   AND?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   OR?: Prisma.PaymentWhereInput[]
   NOT?: Prisma.PaymentWhereInput | Prisma.PaymentWhereInput[]
   orderId?: Prisma.IntFilter<"Payment"> | number
   method?: Prisma.StringFilter<"Payment"> | string
   provider?: Prisma.StringNullableFilter<"Payment"> | string | null
+  checkoutUrl?: Prisma.StringNullableFilter<"Payment"> | string | null
+  checkoutExpiresAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  checkoutRequest?: Prisma.JsonNullableFilter<"Payment">
   currency?: Prisma.StringFilter<"Payment"> | string
   amountMinor?: Prisma.IntFilter<"Payment"> | number
   capturedMinor?: Prisma.IntFilter<"Payment"> | number
@@ -327,13 +385,20 @@ export type PaymentWhereUniqueInput = Prisma.AtLeast<{
   confirmedAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
   confirmer?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   order?: Prisma.XOR<Prisma.FuelOrderScalarRelationFilter, Prisma.FuelOrderWhereInput>
-}, "id">
+  stripeEvents?: Prisma.StripeEventListRelationFilter
+}, "id" | "attemptKey" | "checkoutSessionId" | "paymentIntentId">
 
 export type PaymentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   orderId?: Prisma.SortOrder
   method?: Prisma.SortOrder
   provider?: Prisma.SortOrderInput | Prisma.SortOrder
+  attemptKey?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  paymentIntentId?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  checkoutRequest?: Prisma.SortOrderInput | Prisma.SortOrder
   currency?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
   capturedMinor?: Prisma.SortOrder
@@ -357,6 +422,12 @@ export type PaymentScalarWhereWithAggregatesInput = {
   orderId?: Prisma.IntWithAggregatesFilter<"Payment"> | number
   method?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   provider?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  attemptKey?: Prisma.UuidNullableWithAggregatesFilter<"Payment"> | string | null
+  checkoutSessionId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  paymentIntentId?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  checkoutUrl?: Prisma.StringNullableWithAggregatesFilter<"Payment"> | string | null
+  checkoutExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Payment"> | Date | string | null
+  checkoutRequest?: Prisma.JsonNullableWithAggregatesFilter<"Payment">
   currency?: Prisma.StringWithAggregatesFilter<"Payment"> | string
   amountMinor?: Prisma.IntWithAggregatesFilter<"Payment"> | number
   capturedMinor?: Prisma.IntWithAggregatesFilter<"Payment"> | number
@@ -370,6 +441,12 @@ export type PaymentScalarWhereWithAggregatesInput = {
 export type PaymentCreateInput = {
   method: string
   provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency: string
   amountMinor: number
   capturedMinor?: number
@@ -379,6 +456,7 @@ export type PaymentCreateInput = {
   confirmedAt?: Date | string | null
   confirmer?: Prisma.UserCreateNestedOneWithoutConfirmedPaymentsInput
   order: Prisma.FuelOrderCreateNestedOneWithoutPaymentsInput
+  stripeEvents?: Prisma.StripeEventCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentUncheckedCreateInput = {
@@ -386,6 +464,12 @@ export type PaymentUncheckedCreateInput = {
   orderId: number
   method: string
   provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency: string
   amountMinor: number
   capturedMinor?: number
@@ -394,11 +478,18 @@ export type PaymentUncheckedCreateInput = {
   updatedAt?: Date | string
   confirmedById?: number | null
   confirmedAt?: Date | string | null
+  stripeEvents?: Prisma.StripeEventUncheckedCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentUpdateInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -408,6 +499,7 @@ export type PaymentUpdateInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmer?: Prisma.UserUpdateOneWithoutConfirmedPaymentsNestedInput
   order?: Prisma.FuelOrderUpdateOneRequiredWithoutPaymentsNestedInput
+  stripeEvents?: Prisma.StripeEventUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateInput = {
@@ -415,6 +507,12 @@ export type PaymentUncheckedUpdateInput = {
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -423,6 +521,7 @@ export type PaymentUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeEvents?: Prisma.StripeEventUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentCreateManyInput = {
@@ -430,6 +529,12 @@ export type PaymentCreateManyInput = {
   orderId: number
   method: string
   provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency: string
   amountMinor: number
   capturedMinor?: number
@@ -443,6 +548,12 @@ export type PaymentCreateManyInput = {
 export type PaymentUpdateManyMutationInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -457,6 +568,12 @@ export type PaymentUncheckedUpdateManyInput = {
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -482,6 +599,12 @@ export type PaymentCountOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   method?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  attemptKey?: Prisma.SortOrder
+  checkoutSessionId?: Prisma.SortOrder
+  paymentIntentId?: Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrder
+  checkoutRequest?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
   capturedMinor?: Prisma.SortOrder
@@ -505,6 +628,11 @@ export type PaymentMaxOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   method?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  attemptKey?: Prisma.SortOrder
+  checkoutSessionId?: Prisma.SortOrder
+  paymentIntentId?: Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
   capturedMinor?: Prisma.SortOrder
@@ -520,6 +648,11 @@ export type PaymentMinOrderByAggregateInput = {
   orderId?: Prisma.SortOrder
   method?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  attemptKey?: Prisma.SortOrder
+  checkoutSessionId?: Prisma.SortOrder
+  paymentIntentId?: Prisma.SortOrder
+  checkoutUrl?: Prisma.SortOrder
+  checkoutExpiresAt?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   amountMinor?: Prisma.SortOrder
   capturedMinor?: Prisma.SortOrder
@@ -536,6 +669,11 @@ export type PaymentSumOrderByAggregateInput = {
   amountMinor?: Prisma.SortOrder
   capturedMinor?: Prisma.SortOrder
   confirmedById?: Prisma.SortOrder
+}
+
+export type PaymentScalarRelationFilter = {
+  is?: Prisma.PaymentWhereInput
+  isNot?: Prisma.PaymentWhereInput
 }
 
 export type PaymentCreateNestedManyWithoutConfirmerInput = {
@@ -622,9 +760,29 @@ export type PaymentUncheckedUpdateManyWithoutOrderNestedInput = {
   deleteMany?: Prisma.PaymentScalarWhereInput | Prisma.PaymentScalarWhereInput[]
 }
 
+export type PaymentCreateNestedOneWithoutStripeEventsInput = {
+  create?: Prisma.XOR<Prisma.PaymentCreateWithoutStripeEventsInput, Prisma.PaymentUncheckedCreateWithoutStripeEventsInput>
+  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutStripeEventsInput
+  connect?: Prisma.PaymentWhereUniqueInput
+}
+
+export type PaymentUpdateOneRequiredWithoutStripeEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.PaymentCreateWithoutStripeEventsInput, Prisma.PaymentUncheckedCreateWithoutStripeEventsInput>
+  connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutStripeEventsInput
+  upsert?: Prisma.PaymentUpsertWithoutStripeEventsInput
+  connect?: Prisma.PaymentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PaymentUpdateToOneWithWhereWithoutStripeEventsInput, Prisma.PaymentUpdateWithoutStripeEventsInput>, Prisma.PaymentUncheckedUpdateWithoutStripeEventsInput>
+}
+
 export type PaymentCreateWithoutConfirmerInput = {
   method: string
   provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency: string
   amountMinor: number
   capturedMinor?: number
@@ -633,6 +791,7 @@ export type PaymentCreateWithoutConfirmerInput = {
   updatedAt?: Date | string
   confirmedAt?: Date | string | null
   order: Prisma.FuelOrderCreateNestedOneWithoutPaymentsInput
+  stripeEvents?: Prisma.StripeEventCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentUncheckedCreateWithoutConfirmerInput = {
@@ -640,6 +799,12 @@ export type PaymentUncheckedCreateWithoutConfirmerInput = {
   orderId: number
   method: string
   provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency: string
   amountMinor: number
   capturedMinor?: number
@@ -647,6 +812,7 @@ export type PaymentUncheckedCreateWithoutConfirmerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   confirmedAt?: Date | string | null
+  stripeEvents?: Prisma.StripeEventUncheckedCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentCreateOrConnectWithoutConfirmerInput = {
@@ -683,6 +849,12 @@ export type PaymentScalarWhereInput = {
   orderId?: Prisma.IntFilter<"Payment"> | number
   method?: Prisma.StringFilter<"Payment"> | string
   provider?: Prisma.StringNullableFilter<"Payment"> | string | null
+  attemptKey?: Prisma.UuidNullableFilter<"Payment"> | string | null
+  checkoutSessionId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  paymentIntentId?: Prisma.StringNullableFilter<"Payment"> | string | null
+  checkoutUrl?: Prisma.StringNullableFilter<"Payment"> | string | null
+  checkoutExpiresAt?: Prisma.DateTimeNullableFilter<"Payment"> | Date | string | null
+  checkoutRequest?: Prisma.JsonNullableFilter<"Payment">
   currency?: Prisma.StringFilter<"Payment"> | string
   amountMinor?: Prisma.IntFilter<"Payment"> | number
   capturedMinor?: Prisma.IntFilter<"Payment"> | number
@@ -696,6 +868,12 @@ export type PaymentScalarWhereInput = {
 export type PaymentCreateWithoutOrderInput = {
   method: string
   provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency: string
   amountMinor: number
   capturedMinor?: number
@@ -704,12 +882,19 @@ export type PaymentCreateWithoutOrderInput = {
   updatedAt?: Date | string
   confirmedAt?: Date | string | null
   confirmer?: Prisma.UserCreateNestedOneWithoutConfirmedPaymentsInput
+  stripeEvents?: Prisma.StripeEventCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentUncheckedCreateWithoutOrderInput = {
   id?: number
   method: string
   provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency: string
   amountMinor: number
   capturedMinor?: number
@@ -718,6 +903,7 @@ export type PaymentUncheckedCreateWithoutOrderInput = {
   updatedAt?: Date | string
   confirmedById?: number | null
   confirmedAt?: Date | string | null
+  stripeEvents?: Prisma.StripeEventUncheckedCreateNestedManyWithoutPaymentInput
 }
 
 export type PaymentCreateOrConnectWithoutOrderInput = {
@@ -746,11 +932,115 @@ export type PaymentUpdateManyWithWhereWithoutOrderInput = {
   data: Prisma.XOR<Prisma.PaymentUpdateManyMutationInput, Prisma.PaymentUncheckedUpdateManyWithoutOrderInput>
 }
 
+export type PaymentCreateWithoutStripeEventsInput = {
+  method: string
+  provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  currency: string
+  amountMinor: number
+  capturedMinor?: number
+  status: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  confirmedAt?: Date | string | null
+  confirmer?: Prisma.UserCreateNestedOneWithoutConfirmedPaymentsInput
+  order: Prisma.FuelOrderCreateNestedOneWithoutPaymentsInput
+}
+
+export type PaymentUncheckedCreateWithoutStripeEventsInput = {
+  id?: number
+  orderId: number
+  method: string
+  provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  currency: string
+  amountMinor: number
+  capturedMinor?: number
+  status: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  confirmedById?: number | null
+  confirmedAt?: Date | string | null
+}
+
+export type PaymentCreateOrConnectWithoutStripeEventsInput = {
+  where: Prisma.PaymentWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaymentCreateWithoutStripeEventsInput, Prisma.PaymentUncheckedCreateWithoutStripeEventsInput>
+}
+
+export type PaymentUpsertWithoutStripeEventsInput = {
+  update: Prisma.XOR<Prisma.PaymentUpdateWithoutStripeEventsInput, Prisma.PaymentUncheckedUpdateWithoutStripeEventsInput>
+  create: Prisma.XOR<Prisma.PaymentCreateWithoutStripeEventsInput, Prisma.PaymentUncheckedCreateWithoutStripeEventsInput>
+  where?: Prisma.PaymentWhereInput
+}
+
+export type PaymentUpdateToOneWithWhereWithoutStripeEventsInput = {
+  where?: Prisma.PaymentWhereInput
+  data: Prisma.XOR<Prisma.PaymentUpdateWithoutStripeEventsInput, Prisma.PaymentUncheckedUpdateWithoutStripeEventsInput>
+}
+
+export type PaymentUpdateWithoutStripeEventsInput = {
+  method?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  confirmer?: Prisma.UserUpdateOneWithoutConfirmedPaymentsNestedInput
+  order?: Prisma.FuelOrderUpdateOneRequiredWithoutPaymentsNestedInput
+}
+
+export type PaymentUncheckedUpdateWithoutStripeEventsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  orderId?: Prisma.IntFieldUpdateOperationsInput | number
+  method?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  confirmedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type PaymentCreateManyConfirmerInput = {
   id?: number
   orderId: number
   method: string
   provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency: string
   amountMinor: number
   capturedMinor?: number
@@ -763,6 +1053,12 @@ export type PaymentCreateManyConfirmerInput = {
 export type PaymentUpdateWithoutConfirmerInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -771,6 +1067,7 @@ export type PaymentUpdateWithoutConfirmerInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   order?: Prisma.FuelOrderUpdateOneRequiredWithoutPaymentsNestedInput
+  stripeEvents?: Prisma.StripeEventUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutConfirmerInput = {
@@ -778,6 +1075,12 @@ export type PaymentUncheckedUpdateWithoutConfirmerInput = {
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -785,6 +1088,7 @@ export type PaymentUncheckedUpdateWithoutConfirmerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeEvents?: Prisma.StripeEventUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateManyWithoutConfirmerInput = {
@@ -792,6 +1096,12 @@ export type PaymentUncheckedUpdateManyWithoutConfirmerInput = {
   orderId?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -805,6 +1115,12 @@ export type PaymentCreateManyOrderInput = {
   id?: number
   method: string
   provider?: string | null
+  attemptKey?: string | null
+  checkoutSessionId?: string | null
+  paymentIntentId?: string | null
+  checkoutUrl?: string | null
+  checkoutExpiresAt?: Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency: string
   amountMinor: number
   capturedMinor?: number
@@ -818,6 +1134,12 @@ export type PaymentCreateManyOrderInput = {
 export type PaymentUpdateWithoutOrderInput = {
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -826,12 +1148,19 @@ export type PaymentUpdateWithoutOrderInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   confirmer?: Prisma.UserUpdateOneWithoutConfirmedPaymentsNestedInput
+  stripeEvents?: Prisma.StripeEventUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateWithoutOrderInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -840,12 +1169,19 @@ export type PaymentUncheckedUpdateWithoutOrderInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   confirmedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeEvents?: Prisma.StripeEventUncheckedUpdateManyWithoutPaymentNestedInput
 }
 
 export type PaymentUncheckedUpdateManyWithoutOrderInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   method?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  attemptKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  paymentIntentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  checkoutExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  checkoutRequest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   amountMinor?: Prisma.IntFieldUpdateOperationsInput | number
   capturedMinor?: Prisma.IntFieldUpdateOperationsInput | number
@@ -856,6 +1192,35 @@ export type PaymentUncheckedUpdateManyWithoutOrderInput = {
   confirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
+
+/**
+ * Count Type PaymentCountOutputType
+ */
+
+export type PaymentCountOutputType = {
+  stripeEvents: number
+}
+
+export type PaymentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  stripeEvents?: boolean | PaymentCountOutputTypeCountStripeEventsArgs
+}
+
+/**
+ * PaymentCountOutputType without action
+ */
+export type PaymentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentCountOutputType
+   */
+  select?: Prisma.PaymentCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PaymentCountOutputType without action
+ */
+export type PaymentCountOutputTypeCountStripeEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StripeEventWhereInput
+}
 
 
 export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -863,6 +1228,12 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   orderId?: boolean
   method?: boolean
   provider?: boolean
+  attemptKey?: boolean
+  checkoutSessionId?: boolean
+  paymentIntentId?: boolean
+  checkoutUrl?: boolean
+  checkoutExpiresAt?: boolean
+  checkoutRequest?: boolean
   currency?: boolean
   amountMinor?: boolean
   capturedMinor?: boolean
@@ -873,6 +1244,8 @@ export type PaymentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   confirmedAt?: boolean
   confirmer?: boolean | Prisma.Payment$confirmerArgs<ExtArgs>
   order?: boolean | Prisma.FuelOrderDefaultArgs<ExtArgs>
+  stripeEvents?: boolean | Prisma.Payment$stripeEventsArgs<ExtArgs>
+  _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["payment"]>
 
 export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -880,6 +1253,12 @@ export type PaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   orderId?: boolean
   method?: boolean
   provider?: boolean
+  attemptKey?: boolean
+  checkoutSessionId?: boolean
+  paymentIntentId?: boolean
+  checkoutUrl?: boolean
+  checkoutExpiresAt?: boolean
+  checkoutRequest?: boolean
   currency?: boolean
   amountMinor?: boolean
   capturedMinor?: boolean
@@ -897,6 +1276,12 @@ export type PaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   orderId?: boolean
   method?: boolean
   provider?: boolean
+  attemptKey?: boolean
+  checkoutSessionId?: boolean
+  paymentIntentId?: boolean
+  checkoutUrl?: boolean
+  checkoutExpiresAt?: boolean
+  checkoutRequest?: boolean
   currency?: boolean
   amountMinor?: boolean
   capturedMinor?: boolean
@@ -914,6 +1299,12 @@ export type PaymentSelectScalar = {
   orderId?: boolean
   method?: boolean
   provider?: boolean
+  attemptKey?: boolean
+  checkoutSessionId?: boolean
+  paymentIntentId?: boolean
+  checkoutUrl?: boolean
+  checkoutExpiresAt?: boolean
+  checkoutRequest?: boolean
   currency?: boolean
   amountMinor?: boolean
   capturedMinor?: boolean
@@ -924,10 +1315,12 @@ export type PaymentSelectScalar = {
   confirmedAt?: boolean
 }
 
-export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "method" | "provider" | "currency" | "amountMinor" | "capturedMinor" | "status" | "createdAt" | "updatedAt" | "confirmedById" | "confirmedAt", ExtArgs["result"]["payment"]>
+export type PaymentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "orderId" | "method" | "provider" | "attemptKey" | "checkoutSessionId" | "paymentIntentId" | "checkoutUrl" | "checkoutExpiresAt" | "checkoutRequest" | "currency" | "amountMinor" | "capturedMinor" | "status" | "createdAt" | "updatedAt" | "confirmedById" | "confirmedAt", ExtArgs["result"]["payment"]>
 export type PaymentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   confirmer?: boolean | Prisma.Payment$confirmerArgs<ExtArgs>
   order?: boolean | Prisma.FuelOrderDefaultArgs<ExtArgs>
+  stripeEvents?: boolean | Prisma.Payment$stripeEventsArgs<ExtArgs>
+  _count?: boolean | Prisma.PaymentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PaymentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   confirmer?: boolean | Prisma.Payment$confirmerArgs<ExtArgs>
@@ -943,12 +1336,19 @@ export type $PaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     confirmer: Prisma.$UserPayload<ExtArgs> | null
     order: Prisma.$FuelOrderPayload<ExtArgs>
+    stripeEvents: Prisma.$StripeEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
     orderId: number
     method: string
     provider: string | null
+    attemptKey: string | null
+    checkoutSessionId: string | null
+    paymentIntentId: string | null
+    checkoutUrl: string | null
+    checkoutExpiresAt: Date | null
+    checkoutRequest: runtime.JsonValue | null
     currency: string
     amountMinor: number
     capturedMinor: number
@@ -1353,6 +1753,7 @@ export interface Prisma__PaymentClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   confirmer<T extends Prisma.Payment$confirmerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$confirmerArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   order<T extends Prisma.FuelOrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FuelOrderDefaultArgs<ExtArgs>>): Prisma.Prisma__FuelOrderClient<runtime.Types.Result.GetResult<Prisma.$FuelOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  stripeEvents<T extends Prisma.Payment$stripeEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Payment$stripeEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StripeEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1386,6 +1787,12 @@ export interface PaymentFieldRefs {
   readonly orderId: Prisma.FieldRef<"Payment", 'Int'>
   readonly method: Prisma.FieldRef<"Payment", 'String'>
   readonly provider: Prisma.FieldRef<"Payment", 'String'>
+  readonly attemptKey: Prisma.FieldRef<"Payment", 'String'>
+  readonly checkoutSessionId: Prisma.FieldRef<"Payment", 'String'>
+  readonly paymentIntentId: Prisma.FieldRef<"Payment", 'String'>
+  readonly checkoutUrl: Prisma.FieldRef<"Payment", 'String'>
+  readonly checkoutExpiresAt: Prisma.FieldRef<"Payment", 'DateTime'>
+  readonly checkoutRequest: Prisma.FieldRef<"Payment", 'Json'>
   readonly currency: Prisma.FieldRef<"Payment", 'String'>
   readonly amountMinor: Prisma.FieldRef<"Payment", 'Int'>
   readonly capturedMinor: Prisma.FieldRef<"Payment", 'Int'>
@@ -1811,6 +2218,30 @@ export type Payment$confirmerArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * Payment.stripeEvents
+ */
+export type Payment$stripeEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StripeEvent
+   */
+  select?: Prisma.StripeEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StripeEvent
+   */
+  omit?: Prisma.StripeEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StripeEventInclude<ExtArgs> | null
+  where?: Prisma.StripeEventWhereInput
+  orderBy?: Prisma.StripeEventOrderByWithRelationInput | Prisma.StripeEventOrderByWithRelationInput[]
+  cursor?: Prisma.StripeEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StripeEventScalarFieldEnum | Prisma.StripeEventScalarFieldEnum[]
 }
 
 /**

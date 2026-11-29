@@ -276,11 +276,13 @@ beforeEach(() => {
                   matches(payment, value.some as Row),
               )
             : !payments.some((payment) => payment.orderId === row.id)
-          : value !== null && typeof value === 'object' && 'in' in value
-            ? (value.in as unknown[]).includes(row[key])
-            : value !== null && typeof value === 'object' && 'gt' in value
-              ? Number(row[key]) > Number(value.gt)
-              : row[key] === value,
+          : value !== null && typeof value === 'object' && 'not' in value
+            ? row[key] !== value.not
+            : value !== null && typeof value === 'object' && 'in' in value
+              ? (value.in as unknown[]).includes(row[key])
+              : value !== null && typeof value === 'object' && 'gt' in value
+                ? Number(row[key]) > Number(value.gt)
+                : row[key] === value,
     );
   db.fuelOrder.findFirst.mockImplementation(async ({ where, select }) => {
     const row = [order, ...otherOrders].find((row) => matches(row, where));
@@ -548,7 +550,7 @@ describe('unpaid cancellation', () => {
       }),
     ]);
     expect(JSON.stringify(result.body)).not.toMatch(
-      /quote|payments|actorUserId|creationRequestHash/,
+      /quote|actorUserId|creationRequestHash/,
     );
     const manager = await get('/manager/stations/10/orders/20');
     expect(manager.body.order.status).toBe('CANCELLED');

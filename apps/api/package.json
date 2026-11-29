@@ -20,7 +20,9 @@
     "provision-employee-attendance-permissions": "tsx scripts/provision-employee-attendance-permissions.ts",
     "provision-employee-shift-permissions": "tsx scripts/provision-employee-shift-permissions.ts",
     "fixture-employee-orders": "tsx scripts/employee-orders-fixture.ts",
-    "provision-transfer-permissions": "tsx scripts/provision-transfer-permissions.ts"
+    "provision-transfer-permissions": "tsx scripts/provision-transfer-permissions.ts",
+    "test:postgres": "tsx tests/database/order-fulfillment.verify.ts --allow-local-qa",
+    "provision-order-permissions": "tsx scripts/provision-order-permissions.ts"
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",

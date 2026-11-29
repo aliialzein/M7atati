@@ -71,6 +71,7 @@ export const ModelName = {
   FuelOrder: 'FuelOrder',
   OrderEvent: 'OrderEvent',
   Payment: 'Payment',
+  StripeEvent: 'StripeEvent',
   CallSession: 'CallSession'
 } as const
 
@@ -312,6 +313,10 @@ export const FuelOrderScalarFieldEnum = {
   id: 'id',
   stationId: 'stationId',
   pumpId: 'pumpId',
+  paymentMethod: 'paymentMethod',
+  deliveryAddress: 'deliveryAddress',
+  deliveryInstructions: 'deliveryInstructions',
+  completedAt: 'completedAt',
   currency: 'currency',
   fulfillmentType: 'fulfillmentType',
   quoteId: 'quoteId',
@@ -360,6 +365,12 @@ export const PaymentScalarFieldEnum = {
   orderId: 'orderId',
   method: 'method',
   provider: 'provider',
+  attemptKey: 'attemptKey',
+  checkoutSessionId: 'checkoutSessionId',
+  paymentIntentId: 'paymentIntentId',
+  checkoutUrl: 'checkoutUrl',
+  checkoutExpiresAt: 'checkoutExpiresAt',
+  checkoutRequest: 'checkoutRequest',
   currency: 'currency',
   amountMinor: 'amountMinor',
   capturedMinor: 'capturedMinor',
@@ -371,6 +382,16 @@ export const PaymentScalarFieldEnum = {
 } as const
 
 export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+export const StripeEventScalarFieldEnum = {
+  id: 'id',
+  paymentId: 'paymentId',
+  type: 'type',
+  createdAt: 'createdAt'
+} as const
+
+export type StripeEventScalarFieldEnum = (typeof StripeEventScalarFieldEnum)[keyof typeof StripeEventScalarFieldEnum]
 
 
 export const CallSessionScalarFieldEnum = {

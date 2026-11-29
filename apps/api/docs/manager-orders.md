@@ -1,5 +1,7 @@
 # Manager persisted orders and cash confirmation
 
+> Current update: paid in-station and demonstration delivery workflows, contact/detail projections and executable isolated PostgreSQL tests are documented in [Stripe sandbox and fulfillment](stripe-payments.md). Earlier stage evidence below is historical.
+
 Current integration contracts are consolidated in the authoritative
 [frontend API guide](frontend-api-guide.md). Earlier demo order IDs, generated
 fixtures and `dataSource: "demo"` are not served by these routes.
@@ -7,7 +9,7 @@ fixtures and `dataSource: "demo"` are not served by these routes.
 All routes require an active authenticated MANAGER. Listing/detail require
 `orders.read`; cash confirmation requires `payments.manage`. ADMIN is not a
 manager bypass. Ownership is `Station.managerId = caller.id`, independent of
-affiliation. Unknown/unmanaged stations and out-of-station orders return 404.
+affiliation. Unknown/unmanaged stations and orders from another station return 404.
 Historical listing/detail remain available on inactive owned stations; new cash
 confirmation requires an active station. Responses use no-store.
 

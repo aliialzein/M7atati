@@ -21,6 +21,8 @@ import {
   creationAttempt,
   pendingAttempt,
   clearAttempt,
+  orderDetailsError,
+  orderCreationDetails,
 } from "./checkout.js";
 
 export default function OrderFuel() {
@@ -38,12 +40,22 @@ export default function OrderFuel() {
     scope: String(user.id),
   });
   const [input, setInput] = useState({
+    fulfillmentType: "IN_STATION",
+    pumpId: "",
+    deliveryAddress: "",
+    customerPhone: "",
+    deliveryInstructions: "",
+    notes: "",
     stationId: "",
     fuelTypeId: "",
     currency: "USD",
     inputMode: "LITERS",
     value: "",
   });
+  const pumps = useResource(
+    input.stationId ? `/stations/${input.stationId}/pumps` : null,
+    { scope: String(user.id) },
+  );
   const [quote, setQuote] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -68,7 +80,7 @@ export default function OrderFuel() {
     setInput((current) => ({
       ...current,
       [key]: value,
-      ...(key === "stationId" ? { fuelTypeId: "", value: "" } : {}),
+      ...(key === "stationId" ? { fuelTypeId: "", value: "", pumpId: "" } : {}),
     }));
     setQuote(null);
     setError("");
@@ -79,6 +91,17 @@ export default function OrderFuel() {
     const invalid = quantityError(input);
     setError(invalid);
     if (invalid) return;
+    if (input.fulfillmentType === "IN_STATION" && !input.pumpId) {
+      setError("Select a pump.");
+      return;
+    }
+    if (
+      input.fulfillmentType === "OUT_OF_STATION" &&
+      (!input.deliveryAddress.trim() || !input.customerPhone.trim())
+    ) {
+      setError("Enter a delivery address and contact phone.");
+      return;
+    }
     const version = revision.current;
     busy.current = true;
     setPending(true);
@@ -87,10 +110,12 @@ export default function OrderFuel() {
       const data = await api("/orders/quotes", {
         method: "POST",
         body: {
-          ...input,
+          currency: input.currency,
+          inputMode: input.inputMode,
+          value: input.value,
           stationId: Number(input.stationId),
           fuelTypeId: Number(input.fuelTypeId),
-          fulfillmentType: "IN_STATION",
+          fulfillmentType: input.fulfillmentType,
         },
       });
       if (alive.current && version === revision.current) {
@@ -109,6 +134,13 @@ export default function OrderFuel() {
   }
   async function confirm(retry = false) {
     if (busy.current) return;
+    if (!retry) {
+      const invalid = orderDetailsError(input);
+      if (invalid) {
+        setError(invalid);
+        return;
+      }
+    }
     if (!retry && quoteExpired(quote)) {
       setError(
         "This quotation has expired. Request and review a new quotation.",
@@ -117,7 +149,7 @@ export default function OrderFuel() {
     }
     const attempt = retry
       ? pendingAttempt(user.id)
-      : creationAttempt(user.id, quote);
+      : creationAttempt(user.id, quote, orderCreationDetails(input));
     if (!attempt) return;
     busy.current = true;
     setPending(true);
@@ -163,6 +195,12 @@ export default function OrderFuel() {
           setParams({});
           setQuote(null);
           setInput({
+            fulfillmentType: "IN_STATION",
+            pumpId: "",
+            deliveryAddress: "",
+            customerPhone: "",
+            deliveryInstructions: "",
+            notes: "",
             stationId: "",
             fuelTypeId: "",
             currency: "USD",
@@ -176,7 +214,7 @@ export default function OrderFuel() {
     <>
       <Title
         title="Order Fuel"
-        description="An in-station order with a reviewed selling-price quotation and cash confirmed by staff."
+        description="Order fuel at a station or request a demonstration delivery. Pay securely through Stripe sandbox."
       />
       {error && (
         <p className="notice error" role="alert">
@@ -198,7 +236,8 @@ export default function OrderFuel() {
       <Card title="Choose your fuel">
         {paymentAvailability.data?.card.available === false && (
           <p className="muted">
-            Payment method: Cash. Card payments are currently unavailable.
+            Stripe sandbox is not configured. Ask your administrator to
+            configure test payments.
           </p>
         )}
         <Resource result={stations}>
@@ -216,6 +255,20 @@ export default function OrderFuel() {
                       onSubmit={requestQuote}
                       noValidate
                     >
+                      <Field label="Order type">
+                        <select
+                          value={input.fulfillmentType}
+                          disabled={pending || uncertain}
+                          onChange={(e) =>
+                            update("fulfillmentType", e.target.value)
+                          }
+                        >
+                          <option value="IN_STATION">In-station</option>
+                          <option value="OUT_OF_STATION">
+                            Out-of-station (demonstration)
+                          </option>
+                        </select>
+                      </Field>
                       <Field label="Station">
                         <select
                           aria-label="Station"
@@ -231,6 +284,74 @@ export default function OrderFuel() {
                             </option>
                           ))}
                         </select>
+                      </Field>
+                      {input.fulfillmentType === "IN_STATION" ? (
+                        <Field label="Pump">
+                          <select
+                            value={input.pumpId}
+                            disabled={pending || uncertain || !input.stationId}
+                            onChange={(e) => update("pumpId", e.target.value)}
+                          >
+                            <option value="">Select pump</option>
+                            {(pumps.data?.pumps || [])
+                              .filter((p) => p.status === "IDLE")
+                              .map((p) => (
+                                <option key={p.id} value={p.id}>
+                                  Pump {p.number}
+                                </option>
+                              ))}
+                          </select>
+                          {pumps.error && (
+                            <p role="alert">{pumps.error.message}</p>
+                          )}
+                        </Field>
+                      ) : (
+                        <>
+                          <Field label="Delivery address">
+                            <input
+                              value={input.deliveryAddress}
+                              minLength={5}
+                              maxLength={500}
+                              onChange={(e) =>
+                                update("deliveryAddress", e.target.value)
+                              }
+                              disabled={pending || uncertain}
+                            />
+                            <small>
+                              Use at least 5 characters for the delivery
+                              address.
+                            </small>
+                          </Field>
+                          <Field label="Contact phone">
+                            <input
+                              type="tel"
+                              value={input.customerPhone}
+                              maxLength={32}
+                              onChange={(e) =>
+                                update("customerPhone", e.target.value)
+                              }
+                              disabled={pending || uncertain}
+                            />
+                          </Field>
+                          <Field label="Delivery instructions">
+                            <textarea
+                              value={input.deliveryInstructions}
+                              maxLength={1000}
+                              onChange={(e) =>
+                                update("deliveryInstructions", e.target.value)
+                              }
+                              disabled={pending || uncertain}
+                            />
+                          </Field>
+                        </>
+                      )}
+                      <Field label="Notes">
+                        <textarea
+                          value={input.notes}
+                          maxLength={1000}
+                          onChange={(e) => update("notes", e.target.value)}
+                          disabled={pending || uncertain}
+                        />
                       </Field>
                       <Field label="Fuel type">
                         <select
@@ -258,9 +379,11 @@ export default function OrderFuel() {
                           value={input.currency}
                           onChange={(e) => update("currency", e.target.value)}
                         >
-                          {currencies.map((c) => (
-                            <option key={c}>{c}</option>
-                          ))}
+                          {currencies
+                            .filter((c) => c === "USD")
+                            .map((c) => (
+                              <option key={c}>{c}</option>
+                            ))}
                         </select>
                       </Field>
                       <Field label="Order by">
@@ -306,8 +429,8 @@ export default function OrderFuel() {
         </Resource>
         <p className="muted">
           Fuel catalog and selling tariffs are provided by the server. Station
-          staff chooses an available pump when confirming cash. No pump is
-          reserved at checkout.
+          data validates your pump or delivery details. Delivery is a software
+          demonstration; card checkout does not operate or reserve a pump.
         </p>
       </Card>
       {quote && !uncertain && (
@@ -352,8 +475,20 @@ export default function OrderFuel() {
               <dd>{localTime(quote.expiresAt)}</dd>
             </div>
             <div>
+              <dt>Order type</dt>
+              <dd>{humanize(input.fulfillmentType)}</dd>
+            </div>
+            <div>
+              <dt>Location</dt>
+              <dd>
+                {input.fulfillmentType === "OUT_OF_STATION"
+                  ? input.deliveryAddress
+                  : `Pump ${pumps.data?.pumps.find((p) => p.id === Number(input.pumpId))?.number ?? input.pumpId}`}
+              </dd>
+            </div>
+            <div>
               <dt>Payment</dt>
-              <dd>Cash — awaiting staff confirmation after order creation</dd>
+              <dd>Stripe sandbox - no real money will be charged</dd>
             </div>
           </dl>
           {quoteExpired(quote, now) && (

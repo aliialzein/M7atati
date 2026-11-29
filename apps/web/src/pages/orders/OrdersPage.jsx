@@ -1,3 +1,4 @@
+import { useCustomerRefresh } from "../../features/customer/useCustomerRefresh.js";
 import CustomerOrders from "../../features/customer/CustomerOrders.jsx";
 import EmployeeOrders from "../../features/employee/EmployeeOrders.jsx";
 import { employeeScope } from "../../features/employee/useEmployeeResource.js";
@@ -62,6 +63,7 @@ function BranchOrders({ user, station }) {
           unassigned: filters.employee === "unassigned" ? "true" : "",
         }),
   );
+  useCustomerRefresh(result, { poll: true });
   function update(key, value) {
     setPage(1);
     setFilters((state) => ({ ...state, [key]: value }));
@@ -165,7 +167,7 @@ function BranchOrders({ user, station }) {
                     >
                       #{row.id}
                     </Button>,
-                    row.fuelType.name,
+                    `${row.fuelType.name} / ${humanize(row.fulfillmentType || "Unknown")} / ${row.paymentStatus || "Unconfirmed"}`,
                     `${row.orderedVolume} L`,
                     money(row.orderedAmountMinor, row.currency),
                     <Badge>{humanize(row.status)}</Badge>,

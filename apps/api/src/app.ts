@@ -31,6 +31,7 @@ import { adminBranchReadsRouter } from './routes/admin-branch-reads.js';
 import {
   paymentAvailabilityRouter,
   stripeWebhooksRouter,
+  stripePaymentWebhookRouter,
 } from './modules/payments/stripe.routes.js';
 
 export const app = express();
@@ -58,6 +59,7 @@ app.use('/api/employee/orders', (_req, res, next) => {
   next();
 });
 app.use('/api/webhooks', stripeWebhooksRouter);
+app.use('/api/payments', stripePaymentWebhookRouter);
 app.use('/api', csrfProtection);
 app.use(express.json({ limit: '16kb' }));
 

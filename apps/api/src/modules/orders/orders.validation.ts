@@ -75,13 +75,22 @@ export const quoteInputSchema = z
     stationId: id,
     fuelTypeId: id,
     currency: currencySchema,
-    fulfillmentType: z.enum(['IN_STATION', 'PICKUP']),
+    fulfillmentType: z.enum(['IN_STATION', 'PICKUP', 'OUT_OF_STATION']),
     inputMode: z.enum(['AMOUNT', 'LITERS']),
     value: decimalInput,
   })
   .strict();
 export const createOrderSchema = z
   .object({
+    pumpId: id.optional(),
+    deliveryAddress: z
+      .string()
+      .trim()
+      .min(5, 'Must contain at least 5 characters.')
+      .max(500, 'Must contain at most 500 characters.')
+      .optional(),
+    deliveryInstructions: z.string().trim().max(1000).optional(),
+    notes: z.string().trim().max(1000).optional(),
     quoteId: uuid,
     idempotencyKey: uuid,
     guestToken: z
@@ -101,6 +110,35 @@ export const createOrderSchema = z
   .strict();
 export type QuoteInput = z.infer<typeof quoteInputSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
+
+// Only expose known request fields and schema messages, never submitted values
+// or the unrecognized-key list (which is client-controlled).
+export function createOrderValidationErrors(error: z.ZodError) {
+  const labels: Record<keyof CreateOrderInput, string> = {
+    quoteId: 'Quote ID',
+    idempotencyKey: 'Request ID',
+    pumpId: 'Pump',
+    deliveryAddress: 'Delivery address',
+    deliveryInstructions: 'Delivery instructions',
+    notes: 'Notes',
+    customerName: 'Customer name',
+    customerPhone: 'Contact phone',
+    guestToken: 'Order access token',
+  };
+  return error.issues.map((issue) => {
+    const key = issue.path[0];
+    const field =
+      typeof key === 'string' && Object.hasOwn(labels, key) ? key : 'request';
+    return {
+      field,
+      code: issue.code,
+      message:
+        issue.code === 'unrecognized_keys'
+          ? 'Unexpected order fields are not allowed.'
+          : `${field === 'request' ? 'Order request' : labels[field as keyof CreateOrderInput]}: ${issue.message}`,
+    };
+  });
+}
 
 // Integers in the same units as the snapshot: USD cents or whole LBP.
 export const cashConfirmationSchema = z

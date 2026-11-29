@@ -1,8 +1,6 @@
 import Stripe from 'stripe';
 import { HttpError } from '../../types/http-error.js';
 import { STRIPE_API_VERSION } from './stripe.config.js';
-// Preparatory contract builder only: no API route calls a provider while the
-// durable lifecycle/attempt design is unapproved. Amounts are stored integer USD cents.
 export function checkoutParameters(
   snapshot: { orderId: number; amountMinor: number; currency: string },
   attemptId: string,

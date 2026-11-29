@@ -1,4 +1,7 @@
-﻿import express from 'express';
+import { stripeService } from '../../src/modules/payments/stripe.service.js';
+import { HttpError } from '../../src/types/http-error.js';
+jest.mock('../../src/database/prisma.js', () => ({ prisma: {} }));
+import express from 'express';
 import request from 'supertest';
 import Stripe from 'stripe';
 import { stripeWebhookRouter } from '../../src/modules/payments/stripe.routes.js';
@@ -23,7 +26,10 @@ app.use(
 app.use(express.json());
 app.post('/ordinary', (req, res) => res.json(req.body));
 app.use(errorHandler);
-it('raw signed provider request reaches verification without browser cookies/CSRF but remains retryable503 until durable processing is approved', async () => {
+it('raw signed provider request reaches processing without cookies/CSRF; unknown attempt is rejected', async () => {
+  jest
+    .spyOn(stripeService, 'event')
+    .mockRejectedValueOnce(new HttpError('Unknown Stripe attempt', 400));
   const body = JSON.stringify({
       id: 'evt_unit',
       api_version: STRIPE_API_VERSION,
@@ -40,8 +46,8 @@ it('raw signed provider request reaches verification without browser cookies/CSR
     .set('Content-Type', 'application/json')
     .set('Stripe-Signature', signature)
     .send(body);
-  expect(r.status).toBe(503);
-  expect(r.body.message).toBe('Internal Server Error');
+  expect(r.status).toBe(400);
+  expect(r.body.message).toBe('Unknown Stripe attempt');
 });
 it('rejects altered or missing signatures with safe400 and no financial acknowledgement', async () => {
   expect(

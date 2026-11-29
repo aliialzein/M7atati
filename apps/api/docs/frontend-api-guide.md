@@ -137,9 +137,9 @@ Query/body/DTO names are fully defined in the following sections.
 
 <!-- endpoints:start -->
 | POST | `/api/auth/change-password` | Authenticated active own account, CSRF | Password change | `{currentPassword,newPassword}` | 200 cleared cookies;400/401/409/429 | Existing recovery table required |
-| GET | `/api/payments/availability` | Public | Capability | — | 200 cash currencies/card unavailable | Lifecycle extension declined |
-| POST | `/api/orders/:orderId/checkout-session` | Customer owner, orders.create/read, CSRF | Card initiation gate | `{}` | 503 owned,401/403/404/400 | No provider call/order mutation |
-| POST | `/api/webhooks/stripe` | Raw provider signature only, scoped CSRF exemption | Stripe gate | Raw signed JSON | 503 unavailable/retryable;400 invalid | No financial acknowledgement until approved lifecycle |
+| GET | `/api/payments/availability` | Public | Capability | None | 200 configured sandbox availability | See stripe-payments.md |
+| POST | `/api/orders/:orderId/checkout-session` | Customer owner, orders.create/read, CSRF | Stripe Checkout | `{}` | 200 URL or processing; 409 state conflict; 503 unconfigured | Durable attempts; see stripe-payments.md |
+| POST | `/api/webhooks/stripe` | Raw provider signature only, scoped CSRF exemption | Stripe sandbox | Raw signed JSON | 200 processed;400 invalid;non-2xx retryable failures | Atomic payment/order confirmation; alias of /api/payments/stripe/webhook |
 | GET | `/api/auth/recovery-status` | Public | None | — | 200 `{available:boolean}` | Configuration only |
 | POST | `/api/auth/forgot-password` | Public, CSRF | Recovery request | `{email}` | Generic200;400/429/503 | See password-recovery.md |
 | POST | `/api/auth/reset-password` | Public, CSRF | Recovery redemption | `{token,password}` | 200;400/429/503 | See password-recovery.md |
@@ -204,6 +204,7 @@ Query/body/DTO names are fully defined in the following sections.
 | GET | `/api/admin/stations/:stationId/analytics` | A, all `stations.read`, `reports.read`, `attendance.read` and `orders.read`; any station | Analytics | — | 200 AnalyticsResult | B,404 |
 | GET | `/api/manager/stations/:stationId/order-employees` | M, `orders.read`, owned station | N | — | 200 `{stationId,employees:[{id,name,eligible}]}` | B,404 |
 | POST | `/api/manager/stations/:stationId/orders/:orderId/assign` | M, `orders.update`, owned active station | N | `{employeeId:number}` | 200 `{dataSource:"database",stationId,order,replayed}` | B,404,409 |
+| POST | `/api/payments/stripe/webhook` | Signed raw Stripe sandbox event; no application authentication or CSRF |
 <!-- endpoints:end -->
 
 ## Exact query and body definitions
@@ -285,12 +286,13 @@ Collections are always arrays; there is no universal `data` envelope.
   AttendanceCurrent: state (`CHECKED_IN`/`CHECKED_OUT`),openRecord(SelfRecord/null),
   assignedStation({id,name,isActive}/null),canCheckIn,canCheckOut.
 - QueueOrder: id,status,createdAt,orderedVolume(decimal string),pump({id,number}/null),
-  fuelType({id,name,code}). WorkOrder adds stationId,assignedEmployeeId,claimedAt,
+  fuelType({id,name,code}),fulfillmentType,deliveryAddress,deliveryInstructions,
+  customerName,customerPhone,notes,completedAt. Only confirmed paid orders enter the queue. WorkOrder adds stationId,assignedEmployeeId,claimedAt,
   updatedAt. EmployeeDetail adds events[{id,actorUserId,actorType,fromStatus,toStatus,createdAt}].
 - ManagerOrder: WorkOrder + source,currency,fulfillmentType,unitPriceMinor,
   orderedAmountMinor,dispensedVolume,finalMinor,scheduledFor,expiresAt,
   assignee({id,name,isActive}/null). ManagerDetail adds events with the employee
-  event fields **plus note**. No customer name/phone, quote secrets or payment rows.
+  event fields **plus note**. Includes customer name/phone, delivery details and paymentStatus for fulfillment; quote secrets and raw payment rows remain private.
 - Quote: id(UUID),stationId,fuelTypeId,sellingPriceId,fulfillmentType,currency,
   unitPriceMinor,unitPrice,quantity(fixed three-decimal string),totalMinor,total,
   inputMode,requestedValue,expiresAt. Guest responses additionally include
@@ -302,7 +304,8 @@ Collections are always arrays; there is no universal `data` envelope.
   createdAt,updatedAt,claimedAt,scheduledFor,station{id,name,address},
   fuelType{id,name,code},pump({id,number}/null). CustomerEvent: id,fromStatus,toStatus,createdAt.
   No staff actor IDs, notes or contact details. History and guest reads keep this
-  base projection. Authenticated owned detail additionally returns the stored
+  guest projection. Authenticated history/detail also include completion/delivery details,
+  assignee name and safe payment status. Authenticated owned detail additionally returns the stored
   unitPriceMinor, state-only canCancel flag, and payments containing only
   method,status,currency,amountMinor,confirmedAt. No payment provider/confirmer
   identifiers are exposed. canCancel requires AWAITING_PAYMENT, no payment,
@@ -660,3 +663,5 @@ fault-injection defect exposed), `m7atati-task08-postgres-harness-fix.log` (comp
 guarded acceptance exit0), and `m7atati-task08-full.json` (final Jest results).
 No tokens, cookies, passwords or connection strings are logged by these verifier
 diagnostics. Nothing was staged or committed.
+
+Current customer/card/delivery lifecycle and updated contracts: [Stripe sandbox and fulfillment](stripe-payments.md). Historical QA evidence below earlier stages is retained as dated evidence.

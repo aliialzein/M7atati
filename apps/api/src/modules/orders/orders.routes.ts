@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { stripeService } from '../payments/stripe.service.js';
 import { rateLimit } from 'express-rate-limit';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
@@ -17,6 +18,7 @@ import { ACCESS_COOKIE } from '../auth/auth.types.js';
 import {
   quoteInputSchema,
   createOrderSchema,
+  createOrderValidationErrors,
   employeeOrdersSchema,
   employeeWorkSchema,
   emptyOrderInput,
@@ -62,10 +64,13 @@ customerOrdersRouter.post(
   '/',
   asyncHandler(async (req, res) => {
     emptyOrderInput.parse(req.query);
-    const result = await orderCreationService.create(
-      req.auth,
-      createOrderSchema.parse(req.body),
-    );
+    const input = createOrderSchema.safeParse(req.body);
+    if (!input.success) {
+      const errors = createOrderValidationErrors(input.error);
+      res.status(400).json({ message: errors[0].message, errors });
+      return;
+    }
+    const result = await orderCreationService.create(req.auth, input.data);
     res.status(result.replayed ? 200 : 201).json(result);
   }),
 );
@@ -73,7 +78,7 @@ customerOrdersRouter.post(
 // Register the literal path before the parameter route.
 customerOrdersRouter.post(
   '/:orderId/checkout-session',
-  asyncHandler(async (req) => {
+  asyncHandler(async (req, res) => {
     if (!req.auth) throw new HttpError('Unauthenticated', 401);
     if (
       req.auth.user.role !== 'CUSTOMER' ||
@@ -87,9 +92,11 @@ customerOrdersRouter.post(
       positiveInteger.parse(req.params.orderId),
       undefined,
     );
-    throw new HttpError(
-      'Card payments are unavailable pending an approved payment lifecycle',
-      503,
+    res.json(
+      await stripeService.checkout(
+        req.auth,
+        positiveInteger.parse(req.params.orderId),
+      ),
     );
   }),
 );

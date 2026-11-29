@@ -121,6 +121,13 @@ it.each([true, false])(
         return station();
       });
     jest.spyOn(orderMocks, 'detail').mockImplementation(async () => ({
+      fulfillmentType: 'IN_STATION',
+      deliveryAddress: null,
+      deliveryInstructions: null,
+      customerName: null,
+      customerPhone: null,
+      notes: null,
+      completedAt: null,
       id: 1,
       stationId: 10,
       status,

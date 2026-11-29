@@ -73,7 +73,7 @@ function call(
 }
 function matches(row: Row, where: Partial<Row>) {
   return Object.entries(where).every(
-    ([key, value]) => row[key as keyof Row] === value,
+    ([key, value]) => key === 'payments' || row[key as keyof Row] === value,
   );
 }
 function selected(row: Row, select: Record<string, unknown>) {
@@ -253,6 +253,12 @@ it('claims atomically with server metadata and a safe attributed event; repeated
     stationId: 10,
     status: 'PENDING',
     assignedEmployeeId: null,
+    payments: {
+      some: {
+        status: { in: ['PAID', 'CONFIRMED'] },
+        confirmedAt: { not: null },
+      },
+    },
   });
   expect((await call('/1/claim', 'post')).body).toEqual(first.body);
   const completed = await call('/1/complete', 'post');
@@ -263,9 +269,9 @@ it('claims atomically with server metadata and a safe attributed event; repeated
   expect(events).toHaveLength(2);
   expect(rows[0].dispensedVolume).toBeNull();
   expect(rows[0].finalMinor).toBeNull();
-  expect(Object.keys(db.fuelOrder.updateMany.mock.calls[1][0].data)).toEqual([
-    'status',
-  ]);
+  expect(
+    Object.keys(db.fuelOrder.updateMany.mock.calls[1][0].data).sort(),
+  ).toEqual(['completedAt', 'status']);
 });
 it('denies a competing claimant, non-assignee completion and invalid transitions', async () => {
   expect((await call('/1/complete', 'post')).status).toBe(409);

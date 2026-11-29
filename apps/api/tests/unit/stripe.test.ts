@@ -7,7 +7,6 @@ import {
   stripeConfig,
   stripeAvailability,
   STRIPE_API_VERSION,
-  STRIPE_LIFECYCLE_APPROVED,
 } from '../../src/modules/payments/stripe.config.js';
 const signing = 'whsec_unit_test_only_not_a_provider_credential';
 function event(extra: object = {}) {
@@ -21,14 +20,13 @@ function event(extra: object = {}) {
     ...extra,
   });
 }
-it('keeps cards unavailable after explicit lifecycle refusal, regardless of configuration', () => {
-  expect(STRIPE_LIFECYCLE_APPROVED).toBe(false);
+it('keeps cards unavailable without sandbox configuration', () => {
   expect(stripeAvailability()).toEqual({
     cashCurrencies: ['USD', 'LBP'],
     card: {
       available: false,
       currencies: [],
-      reason: 'lifecycle_not_approved',
+      reason: 'sandbox_not_configured',
     },
   });
 });

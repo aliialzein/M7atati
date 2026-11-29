@@ -7,3 +7,5 @@ Install dependencies with `npm ci` at the repository root, then configure `apps/
 - [Full-stack setup](../../README.md)
 - [HTTP contracts, roles, and permissions](docs/frontend-api-guide.md)
 - [Backend script inventory](docs/api-scripts-audit.md)
+
+Customer ordering, Stripe sandbox setup, delivery demonstrations, fulfillment rules and test commands: [order/payment workflow](docs/stripe-payments.md).

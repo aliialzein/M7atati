@@ -35,8 +35,7 @@ The General CEO maps to the backend `ADMIN` role and can choose any branch. The 
 All six roles use `/home`, which renders only the authenticated role's content.
 HR has an employee overview and access to the existing directory/assignment tools.
 Employees have current attendance and assigned-order summaries; Customers have recent
-orders. Those entry points do not yet offer complete shift/fulfilment or ordering
-workflows. Security has authenticated profile/station context; live monitoring is
+orders. Customers can create in-station and demonstration delivery orders, use Stripe sandbox Checkout and track fulfillment. Employees claim paid station orders or complete manager-assigned work. See the [payment workflow guide](../api/docs/stripe-payments.md). Security has authenticated profile/station context; live monitoring is
 not integrated. Staff orders, stations and pricing remain role-protected.
 Manager People supports the existing API's active-status filter and Reset;
 Reset clears search/status/page and refreshes without clearing the selected account.

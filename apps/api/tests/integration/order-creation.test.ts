@@ -6,10 +6,59 @@ import { prisma } from '../../src/database/prisma.js';
 import { tokenService } from '../../src/modules/auth/token.service.js';
 import { ACCESS_COOKIE } from '../../src/modules/auth/auth.types.js';
 import { selectFields } from '../fixtures/orders.js';
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createOrderSchema } from '../../src/modules/orders/orders.validation.js';
+import { stripeConfig } from '../../src/modules/payments/stripe.config.js';
+
+// Execute the actual Vite JavaScript helpers/client as native ESM. Jest's API
+// transform is CommonJS; do not copy their serialization into the API tests.
+function frontendCreationRequest(quote: object, input: object) {
+  const checkout = pathToFileURL(
+    resolve(__dirname, '../../../web/src/features/customer/checkout.js'),
+  ).href;
+  const client = pathToFileURL(
+    resolve(__dirname, '../../../web/src/api/client.js'),
+  ).href;
+  return JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        `
+    import { readFileSync } from 'node:fs';
+    import { creationAttempt, orderCreationDetails } from ${JSON.stringify(checkout)};
+    import { api } from ${JSON.stringify(client)};
+    const { quote, input } = JSON.parse(readFileSync(0, 'utf8'));
+    globalThis.fetch = async (path, options) => {
+      process.stdout.write(JSON.stringify({ path, method: options.method,
+        headers: options.headers, credentials: options.credentials, payload: JSON.parse(options.body) }));
+      return Response.json({});
+    };
+    await api('/orders', { method: 'POST', body: creationAttempt(2, quote, orderCreationDetails(input)).payload });
+  `,
+      ],
+      {
+        input: JSON.stringify({ quote, input }),
+        encoding: 'utf8',
+        timeout: 15000,
+      },
+    ),
+  ) as {
+    path: string;
+    method: string;
+    headers: Record<string, string>;
+    credentials: string;
+    payload: Record<string, unknown>;
+  };
+}
 
 jest.mock('../../src/database/prisma.js', () => ({
   prisma: {
     user: { findUnique: jest.fn() },
+    pump: { findUnique: jest.fn() },
     fuelType: { findUnique: jest.fn(), findMany: jest.fn() },
     sellingPrice: {
       create: jest.fn(),
@@ -37,6 +86,7 @@ jest.mock('../../src/utils/logger.js', () => ({
 type Row = Record<string, unknown>;
 const db = prisma as unknown as {
   user: { findUnique: jest.Mock };
+  pump: { findUnique: jest.Mock };
   fuelType: { findUnique: jest.Mock; findMany: jest.Mock };
   sellingPrice: {
     create: jest.Mock;
@@ -217,6 +267,9 @@ beforeEach(() => {
   db.fuelType.findUnique.mockImplementation(async ({ where }) =>
     where.id === 1 ? { id: 1 } : null,
   );
+  db.pump.findUnique.mockImplementation(async ({ where }) =>
+    where.id === 7 ? { id: 7, stationId: 10, status: 'IDLE' } : null,
+  );
   db.sellingPrice.create.mockImplementation(async ({ data, select }) => {
     if (
       prices.some(
@@ -342,6 +395,166 @@ beforeEach(() => {
     const row = { id: events.length + 1, ...data, createdAt: new Date() };
     events.push(row);
     return row;
+  });
+});
+
+describe('frontend quote-to-order contract', () => {
+  beforeEach(() => {
+    jest.replaceProperty(process, 'env', {
+      ...process.env,
+      STRIPE_ENABLED: 'false',
+      STRIPE_SECRET_KEY: '',
+      STRIPE_WEBHOOK_SECRET: '',
+    });
+  });
+  afterEach(() => jest.restoreAllMocks());
+  it('reproduces reported delivery rejection after a successful 12-litre quote', async () => {
+    await sell();
+    const q = await quote(2, {
+      fulfillmentType: 'OUT_OF_STATION',
+      value: '12',
+    });
+    const sent = frontendCreationRequest(q.quote, {
+      fulfillmentType: 'OUT_OF_STATION',
+      deliveryAddress: 'test',
+      customerPhone: '12345678',
+      deliveryInstructions: 'test',
+      notes: 'test',
+    });
+    expect(sent.path).toBe('/api/orders');
+    expect(sent.payload.quoteId).toBe(q.quote.id);
+    const parsed = createOrderSchema.safeParse(sent.payload);
+    expect(parsed.success).toBe(false);
+    if (parsed.success) throw new Error('Expected invalid address');
+    expect(parsed.error.issues).toEqual([
+      expect.objectContaining({
+        path: ['deliveryAddress'],
+        code: 'too_small',
+        minimum: 5,
+      }),
+    ]);
+    const response = await post('/orders', sent.payload, 2);
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      message: 'Delivery address: Must contain at least 5 characters.',
+      errors: [
+        {
+          field: 'deliveryAddress',
+          code: 'too_small',
+          message: 'Delivery address: Must contain at least 5 characters.',
+        },
+      ],
+    });
+    expect(response.text).not.toContain('12345678');
+    expect(db.fuelOrder.create).not.toHaveBeenCalled();
+  });
+
+  it.each(['IN_STATION', 'OUT_OF_STATION'])(
+    'creates an unpaid %s order from the actual frontend/client payload without Stripe credentials',
+    async (fulfillmentType) => {
+      expect(stripeConfig().configured).toBe(false);
+      await sell();
+      const q = await quote(2, { fulfillmentType, value: '12' });
+      const sent = frontendCreationRequest(q.quote, {
+        fulfillmentType,
+        pumpId: '7',
+        deliveryAddress: '12 Test Road',
+        customerPhone: '12345678',
+        deliveryInstructions: 'test',
+        notes: 'test',
+      });
+      expect(sent).toMatchObject({
+        path: '/api/orders',
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Protection': '1',
+        },
+      });
+      expect(sent.payload).toEqual({
+        quoteId: q.quote.id,
+        idempotencyKey: expect.any(String),
+        notes: 'test',
+        ...(fulfillmentType === 'IN_STATION'
+          ? { pumpId: 7 }
+          : {
+              deliveryAddress: '12 Test Road',
+              customerPhone: '12345678',
+              deliveryInstructions: 'test',
+            }),
+      });
+      expect(createOrderSchema.safeParse(sent.payload).success).toBe(true);
+      const response = await post('/orders', sent.payload, 2);
+      expect(response.status).toBe(201);
+      expect(response.body.order).toMatchObject({
+        quoteId: q.quote.id,
+        fulfillmentType,
+        status: 'AWAITING_PAYMENT',
+        orderedAmountMinor: q.quote.totalMinor,
+        pumpId: fulfillmentType === 'IN_STATION' ? 7 : null,
+      });
+      expect(orders[0]).toMatchObject({
+        assignedEmployeeId: null,
+        claimedAt: null,
+      });
+      if (fulfillmentType === 'OUT_OF_STATION')
+        expect(orders[0]).toMatchObject({
+          deliveryAddress: '12 Test Road',
+          customerPhone: '12345678',
+          deliveryInstructions: 'test',
+          notes: 'test',
+        });
+      const retry = await post('/orders', sent.payload, 2);
+      expect(retry.status).toBe(200);
+      expect(retry.body.order.id).toBe(response.body.order.id);
+      expect(orders).toHaveLength(1);
+      expect(events.map((event) => event.toStatus)).toEqual([
+        'AWAITING_PAYMENT',
+      ]);
+    },
+  );
+
+  it.each([
+    [{ quoteId: 'invalid', idempotencyKey: randomUUID() }, 'quoteId'],
+    [{ quoteId: randomUUID() }, 'idempotencyKey'],
+    [{ quoteId: randomUUID(), idempotencyKey: 'invalid' }, 'idempotencyKey'],
+    [
+      { quoteId: randomUUID(), idempotencyKey: randomUUID(), pumpId: '7' },
+      'pumpId',
+    ],
+  ])(
+    'reports invalid request identifiers/types safely: %j',
+    async (body, field) => {
+      const response = await post('/orders', body, 2);
+      expect(response.status).toBe(400);
+      expect(response.body.errors).toEqual([
+        expect.objectContaining({ field, message: expect.any(String) }),
+      ]);
+      expect(db.fuelOrder.create).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects unexpected properties without reflecting submitted keys or values', async () => {
+    const response = await post(
+      '/orders',
+      {
+        quoteId: randomUUID(),
+        idempotencyKey: randomUUID(),
+        PRIVATE_INJECTED_KEY: 'PRIVATE_INJECTED_VALUE',
+      },
+      2,
+    );
+    expect(response.status).toBe(400);
+    expect(response.body.errors).toEqual([
+      {
+        field: 'request',
+        code: 'unrecognized_keys',
+        message: 'Unexpected order fields are not allowed.',
+      },
+    ]);
+    expect(response.text).not.toMatch(/PRIVATE_INJECTED|stack|ZodError/);
+    expect(db.fuelOrder.create).not.toHaveBeenCalled();
   });
 });
 

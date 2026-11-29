@@ -1,5 +1,7 @@
 # Employee Stage 4: claim and complete
 
+> Current update: paid in-station and demonstration delivery workflows, contact/detail projections and executable isolated PostgreSQL tests are documented in [Stripe sandbox and fulfillment](stripe-payments.md). Earlier stage evidence below is historical.
+
 > Post-cleanup tooling status (2026-11-24): PostgreSQL acceptance runners have
 > been intentionally removed. Their scenarios and results below are historical
 > evidence, not currently executable tooling or fresh database acceptance. See
@@ -43,11 +45,10 @@ My work orders extend queue fields with `stationId`, nullable `assignedEmployeeI
 nullable `claimedAt`, and `updatedAt`. Detail and mutation responses use
 `{ dataSource: "database", stationId, order }`, adding `events`, ordered by
 creation time then ID. Event fields are `id`, `actorUserId`, `actorType`,
-`fromStatus`, `toStatus`, `createdAt`. Contact data, event notes, prices, payment
-data and dispensed volumes are never selected. Same-station employees may read
+`fromStatus`, `toStatus`, `createdAt`. Paid fulfillment details include customer name/phone, delivery address, instructions and notes. Raw provider credentials and card data are never selected. Same-station employees may read
 safe order details/history; only the assignee may complete or see it in My work.
 
-Missing/inactive assignments return 409. Unknown and out-of-station IDs both
+Missing/inactive assignments return 409. Unknown and other-station IDs both
 return 404 `{ "message": "Order not found" }`, including retries after transfer.
 Competing claimants, wrong assignees and invalid transitions return 409
 `Order is no longer available or its status changed`. Authentication and

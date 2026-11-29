@@ -8,6 +8,8 @@ import {
   creationAttempt,
   pendingAttempt,
   clearAttempt,
+  orderDetailsError,
+  orderCreationDetails,
 } from "../src/features/customer/checkout.js";
 const registration = {
   name: "QA Customer",
@@ -129,4 +131,76 @@ test("Order retry preserves quote payload/key; a reviewed new quote gets a new k
   ]);
   clearAttempt(123);
   assert.equal(pendingAttempt(123), undefined);
+});
+
+test("A Stripe redirect is not payment proof; only a backend-confirmed payment is successful", async () => {
+  const { paymentConfirmed } =
+    await import("../src/features/customer/checkout.js");
+  assert.equal(
+    paymentConfirmed({ status: "AWAITING_PAYMENT", checkout: "return" }),
+    false,
+  );
+  for (const status of ["PENDING", "FAILED", "EXPIRED"])
+    assert.equal(
+      paymentConfirmed({ payments: [{ status, confirmedAt: null }] }),
+      false,
+    );
+  assert.equal(
+    paymentConfirmed({
+      payments: [{ status: "PAID", confirmedAt: "2026-11-29T12:00:00Z" }],
+    }),
+    true,
+  );
+});
+test("Delivery retry preserves the original address, phone, instructions and idempotency key", () => {
+  const quote = { id: "11111111-1111-4111-8111-111111111111" };
+  const details = {
+    deliveryAddress: "10 Example Street",
+    customerPhone: "+9611234567",
+    deliveryInstructions: "Call",
+  };
+  const attempt = creationAttempt(999, quote, details);
+  assert.equal(attempt.payload.deliveryAddress, details.deliveryAddress);
+  assert.deepEqual(pendingAttempt(999).payload, attempt.payload);
+  clearAttempt(999);
+});
+
+test("Confirmation rejects short or whitespace-padded delivery addresses before creating an attempt", () => {
+  const input = { fulfillmentType: "OUT_OF_STATION", deliveryAddress: "test" };
+  for (const deliveryAddress of ["", "test", " test ", "     "])
+    assert.equal(
+      orderDetailsError({ ...input, deliveryAddress }),
+      "Delivery address must contain at least 5 characters.",
+    );
+  assert.equal(orderDetailsError({ ...input, deliveryAddress: "12345" }), "");
+  assert.equal(
+    orderDetailsError({ ...input, deliveryAddress: "x".repeat(501) }),
+    "Delivery address must contain at most 500 characters.",
+  );
+  assert.equal(
+    orderDetailsError({ fulfillmentType: "IN_STATION", deliveryAddress: "" }),
+    "",
+  );
+});
+
+test("Confirmation sends only the fields for the selected fulfillment type", () => {
+  const input = {
+    fulfillmentType: "IN_STATION",
+    pumpId: "7",
+    deliveryAddress: "12 Test Road",
+    customerPhone: "12345678",
+    deliveryInstructions: "test",
+    notes: "test",
+    totalMinor: 1,
+  };
+  assert.deepEqual(orderCreationDetails(input), { pumpId: 7, notes: "test" });
+  assert.deepEqual(
+    orderCreationDetails({ ...input, fulfillmentType: "OUT_OF_STATION" }),
+    {
+      deliveryAddress: "12 Test Road",
+      customerPhone: "12345678",
+      deliveryInstructions: "test",
+      notes: "test",
+    },
+  );
 });

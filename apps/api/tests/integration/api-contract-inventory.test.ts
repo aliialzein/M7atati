@@ -24,7 +24,11 @@ import {
   managerAttendanceRouter,
 } from '../../src/modules/attendance/attendance.routes.js';
 import { managerAnalyticsRouter } from '../../src/modules/analytics/analytics.routes.js';
-import{paymentAvailabilityRouter,stripeWebhooksRouter}from'../../src/modules/payments/stripe.routes.js';
+import {
+  paymentAvailabilityRouter,
+  stripeWebhooksRouter,
+  stripePaymentWebhookRouter,
+} from '../../src/modules/payments/stripe.routes.js';
 
 jest.mock('../../src/database/prisma.js', () => ({
   prisma: {
@@ -46,8 +50,9 @@ interface Layer {
   route?: { path: string; methods: Record<string, boolean> };
 }
 const mounts: [string, unknown][] = [
-  ['/api/payments',paymentAvailabilityRouter],
-  ['/api/webhooks',stripeWebhooksRouter],
+  ['/api/payments', paymentAvailabilityRouter],
+  ['/api/webhooks', stripeWebhooksRouter],
+  ['/api/payments', stripePaymentWebhookRouter],
   ['/api', healthRouter],
   ['/api/auth', authRouter],
   ['/api/users', usersRouter],
@@ -105,7 +110,7 @@ it('documents exactly every explicit route on every mounted router, including lo
   expect(new Set(actual).size).toBe(actual.length);
   expect(new Set(documented).size).toBe(documented.length);
   expect(documented.sort()).toEqual(actual.sort());
-  expect(actual).toHaveLength(66);
+  expect(actual).toHaveLength(67);
 });
 
 const db = prisma as unknown as {
