@@ -1,11 +1,32 @@
+
 {
-  "name": "smartstation",
+  "name": "smart-fuel-station",
   "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
   "scripts": {
-    "dev": "npm --prefix backend run dev:all",
-    "dev:frontend": "npm --prefix frontend run dev",
-    "dev:backend": "npm --prefix backend run dev",
-    "build": "npm --prefix backend run build && npm --prefix frontend run build",
-    "test": "npm --prefix backend run test && npm --prefix frontend run test"
+    "dev": "concurrently --kill-others-on-fail --names API,WEB \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "npm --prefix apps/api run dev",
+    "dev:frontend": "npm --prefix apps/web run dev",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format:check": "prettier --check ."
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "concurrently": "^9.1.2",
+    "prisma": "^7.10.1"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.9",
+    "pg": "^8.23.1"
   }
 }

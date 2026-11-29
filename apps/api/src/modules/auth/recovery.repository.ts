@@ -1,0 +1,69 @@
+import { randomUUID } from 'node:crypto';
+import { prisma } from '../../database/prisma.js';
+import { HttpError } from '../../types/http-error.js';
+
+const invalid = () =>
+  new HttpError('Invalid or expired recovery link. Request a new link.', 400);
+export interface RecoveryStore {
+  issue(
+    email: string,
+    digest: string,
+    expires: Date,
+    deliver: () => Promise<void>,
+    now: Date,
+  ): Promise<boolean>;
+  redeem(digest: string, passwordHash: string, now: Date): Promise<void>;
+}
+export const recoveryRepository: RecoveryStore = {
+  async issue(email, digest, expires, deliver, now) {
+    return prisma.$transaction(
+      async (tx) => {
+        const users = await tx.$queryRaw<
+          { id: number; is_active: boolean }[]
+        >`SELECT id,is_active FROM users WHERE email=${email} FOR UPDATE`;
+        const user = users[0];
+        if (!user?.is_active) return false;
+        const previous = await tx.$queryRaw<
+          { created_at: Date }[]
+        >`SELECT created_at FROM password_recoveries WHERE user_id=${user.id}`;
+        if (
+          previous[0] &&
+          previous[0].created_at.getTime() > now.getTime() - 60000
+        )
+          return false;
+        const id = randomUUID();
+        await tx.$executeRaw`INSERT INTO password_recoveries(id,user_id,token_hash,created_at,expires_at,consumed_at) VALUES(${id}::uuid,${user.id},${digest},${now},${expires},NULL) ON CONFLICT(user_id) DO UPDATE SET token_hash=EXCLUDED.token_hash,created_at=EXCLUDED.created_at,expires_at=EXCLUDED.expires_at,consumed_at=NULL`;
+        // A delivery failure rolls back replacement, preserving the preceding link.
+        // Bounded relay timeout; never retry sending automatically after ambiguous delivery.
+        await deliver();
+        return true;
+      },
+      { timeout: 10000 },
+    );
+  },
+  async redeem(digest, passwordHash, now) {
+    return prisma.$transaction(async (tx) => {
+      const candidates = await tx.$queryRaw<
+        { user_id: number }[]
+      >`SELECT user_id FROM password_recoveries WHERE token_hash=${digest}`;
+      if (!candidates[0]) throw invalid();
+      const id = candidates[0].user_id;
+      // Same lock order as issuance prevents reset/reissue races and double use.
+      const users = await tx.$queryRaw<
+        { is_active: boolean }[]
+      >`SELECT is_active FROM users WHERE id=${id} FOR UPDATE`;
+      if (!users[0]?.is_active) throw invalid();
+      const consumed =
+        await tx.$executeRaw`UPDATE password_recoveries SET consumed_at=${now} WHERE user_id=${id} AND token_hash=${digest} AND consumed_at IS NULL AND expires_at>clock_timestamp()`;
+      if (consumed !== 1) throw invalid();
+      await tx.user.update({
+        where: { id },
+        data: { passwordHash, tokenVersion: { increment: 1 } },
+      });
+      await tx.refreshSession.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: now },
+      });
+    });
+  },
+};

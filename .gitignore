@@ -5,3 +5,16 @@ coverage/
 .env.*
 !.env.example
 *.log
+
+# Private local QA evidence and one-off tooling (permanent app tests stay tracked).
+/outputs/
+/qa/work/
+/.cleanup-review/
+/apps/api/docs/qa-test-data.md
+playwright-report/
+test-results/
+blob-report/
+playwright/.auth/
+*.tsbuildinfo
+.next/
+.swc/
