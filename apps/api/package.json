@@ -12,6 +12,7 @@
     "start": "node dist/src/server.js",
     "test": "jest --config jest.config.cjs --runInBand",
     "lint": "eslint . --ext .ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "create-admin": "tsx scripts/create-admin.ts",
     "provision-station-permissions": "tsx scripts/provision-station-permissions.ts",
     "provision-pricing-permissions": "tsx scripts/provision-pricing-permissions.ts",
