@@ -5,6 +5,7 @@ import { query } from "../../api/client.js";
 import { BranchDirectory } from "../../features/stations/BranchWorkspace.jsx";
 import { ManagedStation } from "../../features/stations/ManagedStation.jsx";
 import RoleHome from "./RoleHome.jsx";
+import OperationalDashboard from "../../features/stations/OperationalDashboard.jsx";
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -45,21 +46,7 @@ export default function HomePage() {
         )
       ) : (
         <ManagedStation>
-          {(station) => (
-            <Card
-              title={station.name}
-              description="Your assigned branch"
-              action={
-                <Badge tone={station.isActive ? "green" : ""}>
-                  {station.isActive ? "Active" : "Inactive"}
-                </Badge>
-              }
-            >
-              {visible.some(({ path }) => path === "/stations") && (
-                <Button to="/stations">View branch and pumps</Button>
-              )}
-            </Card>
-          )}
+          {(station) => <OperationalDashboard station={station} />}
         </ManagedStation>
       )}
       <div className="card-grid">

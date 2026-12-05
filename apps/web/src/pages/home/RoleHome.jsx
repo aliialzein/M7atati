@@ -1,3 +1,4 @@
+import { has } from "../../app/access.js";
 import { statusLabel } from "../../features/customer/tracking.js";
 import { useCustomerRefresh } from "../../features/customer/useCustomerRefresh.js";
 import EmployeeOverview from "../../features/employee/EmployeeOverview.jsx";
@@ -8,98 +9,131 @@ import { Button, Card, Resource, Table, Title } from "../../components/ui.jsx";
 import { dateTime, humanize } from "../../lib/format.js";
 
 function HrOverview() {
-  const employees = useResource("/users?role=EMPLOYEE&limit=5");
-  const active = useResource("/users?role=EMPLOYEE&isActive=true&limit=1");
-  const inactive = useResource("/users?role=EMPLOYEE&isActive=false&limit=1");
-  const attendance = useResource("/attendance?limit=3");
-  const shifts = useResource("/shifts?limit=3");
+  const { user } = useAuth();
+  const employees = useResource(
+    has(user, "users.read") ? "/users?role=EMPLOYEE&limit=5" : null,
+  );
+  const active = useResource(
+    has(user, "users.read")
+      ? "/users?role=EMPLOYEE&isActive=true&limit=1"
+      : null,
+  );
+  const inactive = useResource(
+    has(user, "users.read")
+      ? "/users?role=EMPLOYEE&isActive=false&limit=1"
+      : null,
+  );
+  const attendance = useResource(
+    has(user, "attendance.read") ? "/attendance?limit=3" : null,
+  );
+  const shifts = useResource(
+    has(user, "shifts.read") ? "/shifts?limit=3" : null,
+  );
   return (
     <>
-      <Card title="Employee overview">
-        <Resource result={employees}>
-          {(data) => (
-            <>
+      {has(user, "users.read") && (
+        <Card title="Employee overview">
+          <Resource result={employees}>
+            {(data) => (
+              <>
+                <p>
+                  {data.pagination.total} employees in your authorized
+                  directory.
+                </p>
+                <Table
+                  columns={["Employee", "Station", "Status"]}
+                  rows={data.users.map((person) => ({
+                    id: person.id,
+                    cells: [
+                      person.name,
+                      person.stationId ?? "Unassigned",
+                      person.isActive ? "Active" : "Inactive",
+                    ],
+                  }))}
+                />
+                <Button to="/people">Open employee directory</Button>
+              </>
+            )}
+          </Resource>
+        </Card>
+      )}
+      {has(user, "users.read") && (
+        <Card title="Employee status">
+          <Resource result={active}>
+            {(d) => <p>{d.pagination.total} active Employees</p>}
+          </Resource>
+          <Resource result={inactive}>
+            {(d) => <p>{d.pagination.total} inactive Employees</p>}
+          </Resource>
+        </Card>
+      )}
+      {(has(user, "attendance.read") || has(user, "shifts.read")) && (
+        <Card title="Work records">
+          <Resource result={attendance}>
+            {(d) => (
               <p>
-                {data.pagination.total} employees in your authorized directory.
+                {d.pagination.total} attendance records; historical station
+                assignments are retained.
               </p>
-              <Table
-                columns={["Employee", "Station", "Status"]}
-                rows={data.users.map((person) => ({
-                  id: person.id,
-                  cells: [
-                    person.name,
-                    person.stationId ?? "Unassigned",
-                    person.isActive ? "Active" : "Inactive",
-                  ],
-                }))}
-              />
-              <Button to="/people">Open employee directory</Button>
-            </>
+            )}
+          </Resource>
+          <Resource result={shifts}>
+            {(d) => <p>{d.pagination.total} scheduled shifts</p>}
+          </Resource>
+          {has(user, "attendance.read") && (
+            <Button to="/attendance">Browse attendance</Button>
           )}
-        </Resource>
-      </Card>
-      <Card title="Employee status">
-        <Resource result={active}>
-          {(d) => <p>{d.pagination.total} active Employees</p>}
-        </Resource>
-        <Resource result={inactive}>
-          {(d) => <p>{d.pagination.total} inactive Employees</p>}
-        </Resource>
-      </Card>
-      <Card title="Work records">
-        <Resource result={attendance}>
-          {(d) => (
-            <p>
-              {d.pagination.total} attendance records; historical station
-              assignments are retained.
-            </p>
+          {has(user, "shifts.read") && (
+            <Button to="/shifts">Open shift schedule</Button>
           )}
-        </Resource>
-        <Resource result={shifts}>
-          {(d) => <p>{d.pagination.total} scheduled shifts</p>}
-        </Resource>
-        <Button to="/attendance">Browse attendance</Button>
-        <Button to="/shifts">Open shift schedule</Button>
-      </Card>
+        </Card>
+      )}
     </>
   );
 }
 function CustomerOverview() {
   const { user } = useAuth();
-  const orders = useResource("/orders/mine?limit=5", {
-    scope: String(user.id),
-  });
+  const orders = useResource(
+    has(user, "orders.read") ? "/orders/mine?limit=5" : null,
+    {
+      scope: String(user.id),
+    },
+  );
   useCustomerRefresh(orders);
   return (
     <>
-      <Card title="Recent orders">
-        <Resource result={orders}>
-          {(data) => (
-            <>
-              <p>{data.pagination.total} orders in your history.</p>
-              <Table
-                columns={["Order", "Status", "Created"]}
-                rows={data.orders.map((order) => ({
-                  id: order.id,
-                  cells: [
-                    <Button to={`/orders/${order.id}`}>#{order.id}</Button>,
-                    statusLabel(order.status),
-                    dateTime(order.createdAt),
-                  ],
-                }))}
-              />
-            </>
-          )}
-        </Resource>
-      </Card>
+      {has(user, "orders.read") && (
+        <Card title="Recent orders">
+          <Resource result={orders}>
+            {(data) => (
+              <>
+                <p>{data.pagination.total} orders in your history.</p>
+                <Table
+                  columns={["Order", "Status", "Created"]}
+                  rows={data.orders.map((order) => ({
+                    id: order.id,
+                    cells: [
+                      <Button to={`/orders/${order.id}`}>#{order.id}</Button>,
+                      statusLabel(order.status),
+                      dateTime(order.createdAt),
+                    ],
+                  }))}
+                />
+              </>
+            )}
+          </Resource>
+        </Card>
+      )}
       <p className="muted">
         View owned order history, recorded progress and eligible unpaid
         cancellations.
       </p>
-      <Button to="/orders">My Orders</Button>
-      <Button to="/order-fuel" primary>
-        Order Fuel
-      </Button>
+      {has(user, "orders.read") && <Button to="/orders">My orders</Button>}
+      {has(user, "orders.create") && (
+        <Button to="/order-fuel" primary>
+          Order Fuel
+        </Button>
+      )}
     </>
   );
 }
@@ -114,14 +148,7 @@ export default function RoleHome() {
   return (
     <>
       <Title title={title} description={`Welcome, ${user.name}`} />
-      <Card title="Your account">
-        <p>
-          {user.name} · {user.email}
-        </p>
-        <p>Role: {humanize(user.role)}</p>
-        <p>Assigned station: {user.stationId ?? "No station assigned"}</p>
-        <Button to="/profile">View profile</Button>
-      </Card>
+
       {user.role === "HR" && <HrOverview />}
       {user.role === "EMPLOYEE" && (
         <EmployeeOverview key={employeeScope(user)} />
@@ -131,11 +158,19 @@ export default function RoleHome() {
         <Card title="Security workspace">
           <p>
             Your authenticated account and station assignment are available
-            above. Live alerts, cameras and device monitoring are not integrated
+            below. Live alerts, cameras and device monitoring are not integrated
             into this dashboard.
           </p>
         </Card>
       )}
+      <Card title="Your account">
+        <p>
+          {user.name} · {user.email}
+        </p>
+        <p>Role: {humanize(user.role)}</p>
+        <p>Assigned station: {user.stationId ?? "No station assigned"}</p>
+        <Button to="/profile">View profile</Button>
+      </Card>
     </>
   );
 }
