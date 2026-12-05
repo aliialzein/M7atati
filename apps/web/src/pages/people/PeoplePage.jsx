@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { focusFormSection } from "../../lib/presentation.js";
+import DirectorySelect from "../../components/DirectorySelect.jsx";
+import { useDirectoryFilters } from "../../lib/useDirectoryFilters.js";
+import { BreadcrumbEntity } from "../../components/Breadcrumbs.jsx";
 import { query } from "../../api/client.js";
 import { useResource } from "../../api/hooks.js";
 import { useAuth } from "../../features/auth/AuthProvider.jsx";
-import { canCreateEmployee } from "../../app/access.js";
+import { canCreateEmployee, supportedRoles, has } from "../../app/access.js";
 import {
   Badge,
   Button,
@@ -21,20 +24,37 @@ import {
 
 export default function PeoplePage() {
   const { user } = useAuth();
-  const [text, setText] = useState("");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("");
-  const [stationId, setStationId] = useState("");
-  const [selected, setSelected] = useState(null);
+  const {
+    params,
+    text,
+    search: changeSearch,
+    change,
+    reset,
+    page,
+    setPage,
+  } = useDirectoryFilters("person");
+  const search = params.get("search") || "",
+    status = params.get("isActive") || "",
+    stationId = params.get("stationId") || "",
+    role = params.get("role") || "";
+  const selection = params.get("person");
+  const selected =
+    /^[1-9][0-9]{0,9}$/.test(selection || "") && Number(selection) <= 2147483647
+      ? selection
+      : null;
+  const setSelected = (value) => change("person", value, false);
   const result = useResource(
     query("/users", {
       search,
       page,
       isActive: status,
-      ...(user.role === "HR" ? { role: "EMPLOYEE", stationId } : {}),
+      role: user.role === "HR" ? "EMPLOYEE" : role,
+      ...(stationId === "unassigned" ? { unassigned: "true" } : { stationId }),
     }),
-    { scope: String(user.id) },
+    {
+      scope: `${user.id}:${user.role}:${user.permissions.join(",")}`,
+      keepPreviousData: true,
+    },
   );
   const detail = useResource(selected ? `/users/${selected}` : null);
   const stationOptions = useResource(
@@ -53,108 +73,146 @@ export default function PeoplePage() {
       <Title
         title="People"
         description="Staff accounts and station assignments."
-      />
-      <Card title="People directory">
-        <form
-          className="filters"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setPage(1);
-            setSearch(text.trim());
-          }}
-        >
-          <Field label="Name or email">
-            <input
-              type="search"
-              value={text}
-              maxLength={128}
-              onChange={(event) => setText(event.target.value)}
-            />
-          </Field>
-          <Button type="submit">Search</Button>
-          {user.role === "HR" && (
-            <Field label="Station filter">
+      >
+        {!selected && canCreateEmployee(user) && (
+          <Button
+            primary
+            disabled={stationOptions.loading || !!stationOptions.error}
+            onClick={() => focusFormSection("create-staff-account")}
+          >
+            Create staff account
+          </Button>
+        )}
+      </Title>
+      {selection && !selected && (
+        <p className="notice error" role="alert">
+          Choose a valid account from the directory.
+        </p>
+      )}
+      {!selected && (
+        <Card title="People directory">
+          <form
+            className="filters"
+            onSubmit={(event) => {
+              event.preventDefault();
+              change("search", text.trim());
+            }}
+          >
+            <Field label="Name, email or user ID">
               <input
-                type="number"
-                min="1"
-                max="2147483647"
-                value={stationId}
-                onChange={(e) => {
-                  setStationId(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="All station IDs"
+                type="search"
+                value={text}
+                maxLength={128}
+                onChange={(event) => changeSearch(event.target.value)}
               />
             </Field>
-          )}
-          {["MANAGER", "HR"].includes(user.role) && (
-            <>
-              <Field label="Status">
+            <Button type="submit">Search</Button>
+            {user.role === "ADMIN" && (
+              <Field label="Role">
                 <select
-                  value={status}
-                  onChange={(event) => {
-                    setStatus(event.target.value);
-                    setPage(1);
-                  }}
+                  value={role}
+                  onChange={(e) => change("role", e.target.value)}
                 >
-                  <option value="">All statuses</option>
-                  <option value="true">Active</option>
-                  <option value="false">Inactive</option>
+                  <option value="">All roles</option>
+                  {supportedRoles.map((r) => (
+                    <option key={r} value={r}>
+                      {humanize(r)}
+                    </option>
+                  ))}
                 </select>
               </Field>
-              <Button
-                onClick={() => {
-                  setText("");
-                  setSearch("");
-                  setStatus("");
-                  setStationId("");
-                  setPage(1);
-                  result.reload();
-                }}
-              >
-                Reset
-              </Button>
-            </>
-          )}
-        </form>
-        <Resource result={result}>
-          {({ users, pagination }) => (
-            <>
-              <Table
-                columns={["Name", "Email", "Role", "Station", "Status"]}
-                rows={users.map((person) => ({
-                  id: person.id,
-                  cells: [
-                    <button
-                      className="text-button"
-                      type="button"
-                      onClick={() => setSelected(person.id)}
-                    >
-                      {person.name}
-                    </button>,
-                    person.email,
-                    humanize(person.role),
-                    person.stationId ?? "—",
-                    <Badge tone={person.isActive ? "green" : ""}>
-                      {person.isActive ? "Active" : "Inactive"}
-                    </Badge>,
-                  ],
-                }))}
+            )}
+            {user.role === "ADMIN" && has(user, "stations.read") ? (
+              <DirectorySelect
+                label="Station"
+                path="/stations"
+                collection="stations"
+                value={stationId}
+                onChange={(v) => change("stationId", v)}
               />
-              <Pagination data={pagination} page={page} setPage={setPage} />
-            </>
-          )}
-        </Resource>
-      </Card>
+            ) : (
+              user.role === "HR" && (
+                <Field label="Station">
+                  <select
+                    value={stationId}
+                    onChange={(e) => change("stationId", e.target.value)}
+                  >
+                    <option value="">All stations</option>
+                    <option value="unassigned">Unassigned station</option>
+                    {stations.map((station) => (
+                      <option key={station.id} value={station.id}>
+                        {station.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )
+            )}
+            <Field label="Account status">
+              <select
+                value={status}
+                onChange={(e) => change("isActive", e.target.value)}
+              >
+                <option value="">All statuses</option>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </Field>
+            <Button onClick={reset}>Reset filters</Button>
+          </form>
+          <Resource result={result}>
+            {({ users, pagination }) => (
+              <>
+                <p role="status">
+                  {pagination.total}{" "}
+                  {search || role || stationId || status
+                    ? "matching users"
+                    : "users"}
+                  {result.refreshing ? " · Updating results…" : ""}
+                </p>
+                <Table
+                  empty={
+                    search || role || stationId || status
+                      ? "No matching users. Try changing or resetting filters."
+                      : "No users are available."
+                  }
+                  columns={["ID", "Name", "Email", "Role", "Station", "Status"]}
+                  rows={users.map((person) => ({
+                    id: person.id,
+                    cells: [
+                      `#${person.id}`,
+                      <button
+                        className="text-button"
+                        type="button"
+                        onClick={() => setSelected(person.id)}
+                      >
+                        {person.name}
+                      </button>,
+                      person.email,
+                      humanize(person.role),
+                      person.stationId ?? "—",
+                      <Badge tone={person.isActive ? "green" : ""}>
+                        {person.isActive ? "Active" : "Inactive"}
+                      </Badge>,
+                    ],
+                  }))}
+                />
+                <Pagination data={pagination} page={page} setPage={setPage} />
+              </>
+            )}
+          </Resource>
+        </Card>
+      )}
       {selected && (
         <Resource result={detail}>
           {({ user: person }) => (
             <>
+              <BreadcrumbEntity kind="person" label={person.name} />
               <Card
                 title="Selected account"
                 action={
                   <Button onClick={() => setSelected(null)}>
-                    Clear selection
+                    Back to people
                   </Button>
                 }
               >
@@ -180,7 +238,7 @@ export default function PeoplePage() {
           )}
         </Resource>
       )}
-      {canCreateEmployee(user) && (
+      {!selected && canCreateEmployee(user) && (
         <Resource result={stationOptions}>
           {() => (
             <AccountForm actor={user} stations={stations} refresh={refresh} />

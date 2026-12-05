@@ -1,25 +1,28 @@
+import ConfirmAction from "../../components/ConfirmAction.jsx";
 import { useState } from "react";
 import { api } from "../../api/client.js";
 import { useAction } from "../../api/hooks.js";
-import { has, canManageEmployee } from "../../app/access.js";
+import { has, canManageEmployee, assignableRoles } from "../../app/access.js";
 import { Badge, Button, Card, Field, Status } from "../../components/ui.jsx";
 import { humanize } from "../../lib/format.js";
 import { registrationError } from "../auth/registration.js";
 
-const staffRoles = ["ADMIN", "MANAGER", "EMPLOYEE", "HR", "SECURITY"];
 const needsStation = (role) => ["EMPLOYEE", "SECURITY"].includes(role);
 const canHaveStation = (role) => role === "MANAGER" || needsStation(role);
 
 export function AccountForm({ actor, person, stations, refresh }) {
   const editing = !!person;
-  const roles = actor.role === "ADMIN" ? staffRoles : ["EMPLOYEE"];
-  const [role, setRole] = useState(person?.role || roles[0]);
+  const roles = assignableRoles(actor, editing ? "update" : "create");
+  const [role, setRole] = useState(person?.role || "EMPLOYEE");
   const [stationId, setStationId] = useState(person?.stationId ?? "");
   const action = useAction();
   const customer = person?.role === "CUSTOMER";
   const [validation, setValidation] = useState("");
   return (
-    <Card title={editing ? `Edit ${person.name}` : "Create staff account"}>
+    <Card
+      id={editing ? undefined : "create-staff-account"}
+      title={editing ? `Edit ${person.name}` : "Create staff account"}
+    >
       <form
         className="form-grid"
         onSubmit={(event) => {
@@ -46,7 +49,7 @@ export function AccountForm({ actor, person, stations, refresh }) {
                 stationId: assignment,
               };
           if (editing && !customer) {
-            if (role !== person.role) body.role = role;
+            if (role && role !== person.role) body.role = role;
             if (assignment !== person.stationId) body.stationId = assignment;
           }
           action.run(
@@ -97,25 +100,43 @@ export function AccountForm({ actor, person, stations, refresh }) {
             </Field>
           </>
         )}
-        {!customer && (
+        {!customer &&
+        (roles.length === 1 ||
+          (person?.role === "ADMIN" && person.id === actor.id)) ? (
           <Field label="Role">
-            <select
-              value={role}
-              onChange={(event) => {
-                setRole(event.target.value);
-                if (!canHaveStation(event.target.value)) setStationId("");
-              }}
-            >
-              {roles.map((value) => (
-                <option value={value} key={value}>
-                  {humanize(value)}
-                </option>
-              ))}
-            </select>
+            <p>{humanize(person?.role || roles[0])} (read only)</p>
           </Field>
+        ) : (
+          !customer && (
+            <Field label="Role">
+              <select
+                value={role === "ADMIN" ? "" : role}
+                onChange={(event) => {
+                  setRole(event.target.value);
+                  if (!canHaveStation(event.target.value)) setStationId("");
+                }}
+              >
+                {person?.role === "ADMIN" && (
+                  <option value="">Keep current Admin role</option>
+                )}
+                {roles.map((value) => (
+                  <option value={value} key={value}>
+                    {humanize(value)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )
         )}
         {!customer && canHaveStation(role) && (
-          <Field label="Station">
+          <Field
+            label="Station"
+            help={
+              needsStation(role) && !stations.length
+                ? "An active station is required. Ask an administrator to add or activate a station."
+                : undefined
+            }
+          >
             <select
               value={stationId}
               required={needsStation(role)}
@@ -141,7 +162,7 @@ export function AccountForm({ actor, person, stations, refresh }) {
           </Field>
         )}
         <div className="actions">
-          <Button primary type="submit" disabled={action.pending}>
+          <Button primary type="submit" pending={action.pending}>
             {editing ? "Save changes" : "Create account"}
           </Button>
         </div>
@@ -245,9 +266,20 @@ export function UserManagement({ actor, person, stations, refresh }) {
             </form>
           )}
           {edit && person.id !== actor.id && (
-            <Button
-              disabled={action.pending}
-              onClick={() =>
+            <ConfirmAction
+              action={action}
+              danger={person.isActive}
+              title={
+                person.isActive
+                  ? `Deactivate ${person.name}?`
+                  : `Activate ${person.name}?`
+              }
+              description={
+                person.isActive
+                  ? "This prevents the account from signing in and revokes its sessions. Existing records remain available."
+                  : "This restores sign-in access under the account?s existing role and station permissions."
+              }
+              onConfirm={() =>
                 action.run(
                   async () => {
                     await api(`/users/${person.id}/status`, {
@@ -263,7 +295,7 @@ export function UserManagement({ actor, person, stations, refresh }) {
               }
             >
               {person.isActive ? "Deactivate account" : "Activate account"}
-            </Button>
+            </ConfirmAction>
           )}
           <Status action={action} />
         </Card>
