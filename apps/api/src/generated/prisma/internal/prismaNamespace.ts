@@ -401,6 +401,7 @@ export const ModelName = {
   FuelPrice: 'FuelPrice',
   FuelPriceRefresh: 'FuelPriceRefresh',
   SellingPrice: 'SellingPrice',
+  PricingPolicy: 'PricingPolicy',
   OrderQuote: 'OrderQuote',
   Station: 'Station',
   User: 'User',
@@ -434,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "fuelType" | "fuelPrice" | "fuelPriceRefresh" | "sellingPrice" | "orderQuote" | "station" | "user" | "role" | "passwordRecovery" | "shift" | "attendanceRecord" | "permission" | "rolePermission" | "refreshSession" | "tank" | "sensorReading" | "pump" | "fuelOrder" | "orderEvent" | "payment" | "stripeEvent" | "callSession"
+    modelProps: "fuelType" | "fuelPrice" | "fuelPriceRefresh" | "sellingPrice" | "pricingPolicy" | "orderQuote" | "station" | "user" | "role" | "passwordRecovery" | "shift" | "attendanceRecord" | "permission" | "rolePermission" | "refreshSession" | "tank" | "sensorReading" | "pump" | "fuelOrder" | "orderEvent" | "payment" | "stripeEvent" | "callSession"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -731,6 +732,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.SellingPriceCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.SellingPriceCountAggregateOutputType> | number
+        }
+      }
+    }
+    PricingPolicy: {
+      payload: Prisma.$PricingPolicyPayload<ExtArgs>
+      fields: Prisma.PricingPolicyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PricingPolicyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PricingPolicyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload>
+        }
+        findFirst: {
+          args: Prisma.PricingPolicyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PricingPolicyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload>
+        }
+        findMany: {
+          args: Prisma.PricingPolicyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload>[]
+        }
+        create: {
+          args: Prisma.PricingPolicyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload>
+        }
+        createMany: {
+          args: Prisma.PricingPolicyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PricingPolicyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload>[]
+        }
+        delete: {
+          args: Prisma.PricingPolicyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload>
+        }
+        update: {
+          args: Prisma.PricingPolicyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload>
+        }
+        deleteMany: {
+          args: Prisma.PricingPolicyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PricingPolicyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PricingPolicyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload>[]
+        }
+        upsert: {
+          args: Prisma.PricingPolicyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PricingPolicyPayload>
+        }
+        aggregate: {
+          args: Prisma.PricingPolicyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePricingPolicy>
+        }
+        groupBy: {
+          args: Prisma.PricingPolicyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PricingPolicyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PricingPolicyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PricingPolicyCountAggregateOutputType> | number
         }
       }
     }
@@ -2145,7 +2220,10 @@ export type FuelPriceScalarFieldEnum = (typeof FuelPriceScalarFieldEnum)[keyof t
 
 export const FuelPriceRefreshScalarFieldEnum = {
   key: 'key',
-  nextAllowedAt: 'nextAllowedAt'
+  nextAllowedAt: 'nextAllowedAt',
+  lastAttemptAt: 'lastAttemptAt',
+  lastSucceededAt: 'lastSucceededAt',
+  status: 'status'
 } as const
 
 export type FuelPriceRefreshScalarFieldEnum = (typeof FuelPriceRefreshScalarFieldEnum)[keyof typeof FuelPriceRefreshScalarFieldEnum]
@@ -2158,10 +2236,30 @@ export const SellingPriceScalarFieldEnum = {
   unitPriceMinor: 'unitPriceMinor',
   effectiveAt: 'effectiveAt',
   createdBy: 'createdBy',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  origin: 'origin',
+  referencePriceId: 'referencePriceId',
+  policyVersion: 'policyVersion'
 } as const
 
 export type SellingPriceScalarFieldEnum = (typeof SellingPriceScalarFieldEnum)[keyof typeof SellingPriceScalarFieldEnum]
+
+
+export const PricingPolicyScalarFieldEnum = {
+  fuelTypeId: 'fuelTypeId',
+  currency: 'currency',
+  mode: 'mode',
+  markupBps: 'markupBps',
+  seriesKey: 'seriesKey',
+  version: 'version',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt',
+  lastReferenceAt: 'lastReferenceAt',
+  lastReferenceId: 'lastReferenceId',
+  lastAppliedVersion: 'lastAppliedVersion'
+} as const
+
+export type PricingPolicyScalarFieldEnum = (typeof PricingPolicyScalarFieldEnum)[keyof typeof PricingPolicyScalarFieldEnum]
 
 
 export const OrderQuoteScalarFieldEnum = {
@@ -2243,7 +2341,9 @@ export const ShiftScalarFieldEnum = {
   stationId: 'stationId',
   startsAt: 'startsAt',
   endsAt: 'endsAt',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  cancelledAt: 'cancelledAt'
 } as const
 
 export type ShiftScalarFieldEnum = (typeof ShiftScalarFieldEnum)[keyof typeof ShiftScalarFieldEnum]
@@ -2717,6 +2817,7 @@ export type GlobalOmitConfig = {
   fuelPrice?: Prisma.FuelPriceOmit
   fuelPriceRefresh?: Prisma.FuelPriceRefreshOmit
   sellingPrice?: Prisma.SellingPriceOmit
+  pricingPolicy?: Prisma.PricingPolicyOmit
   orderQuote?: Prisma.OrderQuoteOmit
   station?: Prisma.StationOmit
   user?: Prisma.UserOmit

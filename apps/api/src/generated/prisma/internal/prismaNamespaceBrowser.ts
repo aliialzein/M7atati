@@ -55,6 +55,7 @@ export const ModelName = {
   FuelPrice: 'FuelPrice',
   FuelPriceRefresh: 'FuelPriceRefresh',
   SellingPrice: 'SellingPrice',
+  PricingPolicy: 'PricingPolicy',
   OrderQuote: 'OrderQuote',
   Station: 'Station',
   User: 'User',
@@ -131,7 +132,10 @@ export type FuelPriceScalarFieldEnum = (typeof FuelPriceScalarFieldEnum)[keyof t
 
 export const FuelPriceRefreshScalarFieldEnum = {
   key: 'key',
-  nextAllowedAt: 'nextAllowedAt'
+  nextAllowedAt: 'nextAllowedAt',
+  lastAttemptAt: 'lastAttemptAt',
+  lastSucceededAt: 'lastSucceededAt',
+  status: 'status'
 } as const
 
 export type FuelPriceRefreshScalarFieldEnum = (typeof FuelPriceRefreshScalarFieldEnum)[keyof typeof FuelPriceRefreshScalarFieldEnum]
@@ -144,10 +148,30 @@ export const SellingPriceScalarFieldEnum = {
   unitPriceMinor: 'unitPriceMinor',
   effectiveAt: 'effectiveAt',
   createdBy: 'createdBy',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  origin: 'origin',
+  referencePriceId: 'referencePriceId',
+  policyVersion: 'policyVersion'
 } as const
 
 export type SellingPriceScalarFieldEnum = (typeof SellingPriceScalarFieldEnum)[keyof typeof SellingPriceScalarFieldEnum]
+
+
+export const PricingPolicyScalarFieldEnum = {
+  fuelTypeId: 'fuelTypeId',
+  currency: 'currency',
+  mode: 'mode',
+  markupBps: 'markupBps',
+  seriesKey: 'seriesKey',
+  version: 'version',
+  updatedBy: 'updatedBy',
+  updatedAt: 'updatedAt',
+  lastReferenceAt: 'lastReferenceAt',
+  lastReferenceId: 'lastReferenceId',
+  lastAppliedVersion: 'lastAppliedVersion'
+} as const
+
+export type PricingPolicyScalarFieldEnum = (typeof PricingPolicyScalarFieldEnum)[keyof typeof PricingPolicyScalarFieldEnum]
 
 
 export const OrderQuoteScalarFieldEnum = {
@@ -229,7 +253,9 @@ export const ShiftScalarFieldEnum = {
   stationId: 'stationId',
   startsAt: 'startsAt',
   endsAt: 'endsAt',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  cancelledAt: 'cancelledAt'
 } as const
 
 export type ShiftScalarFieldEnum = (typeof ShiftScalarFieldEnum)[keyof typeof ShiftScalarFieldEnum]

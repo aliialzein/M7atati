@@ -45,6 +45,8 @@ export type ShiftMinAggregateOutputType = {
   startsAt: Date | null
   endsAt: Date | null
   createdAt: Date | null
+  updatedAt: Date | null
+  cancelledAt: Date | null
 }
 
 export type ShiftMaxAggregateOutputType = {
@@ -54,6 +56,8 @@ export type ShiftMaxAggregateOutputType = {
   startsAt: Date | null
   endsAt: Date | null
   createdAt: Date | null
+  updatedAt: Date | null
+  cancelledAt: Date | null
 }
 
 export type ShiftCountAggregateOutputType = {
@@ -63,6 +67,8 @@ export type ShiftCountAggregateOutputType = {
   startsAt: number
   endsAt: number
   createdAt: number
+  updatedAt: number
+  cancelledAt: number
   _all: number
 }
 
@@ -86,6 +92,8 @@ export type ShiftMinAggregateInputType = {
   startsAt?: true
   endsAt?: true
   createdAt?: true
+  updatedAt?: true
+  cancelledAt?: true
 }
 
 export type ShiftMaxAggregateInputType = {
@@ -95,6 +103,8 @@ export type ShiftMaxAggregateInputType = {
   startsAt?: true
   endsAt?: true
   createdAt?: true
+  updatedAt?: true
+  cancelledAt?: true
 }
 
 export type ShiftCountAggregateInputType = {
@@ -104,6 +114,8 @@ export type ShiftCountAggregateInputType = {
   startsAt?: true
   endsAt?: true
   createdAt?: true
+  updatedAt?: true
+  cancelledAt?: true
   _all?: true
 }
 
@@ -200,6 +212,8 @@ export type ShiftGroupByOutputType = {
   startsAt: Date
   endsAt: Date
   createdAt: Date
+  updatedAt: Date
+  cancelledAt: Date | null
   _count: ShiftCountAggregateOutputType | null
   _avg: ShiftAvgAggregateOutputType | null
   _sum: ShiftSumAggregateOutputType | null
@@ -232,6 +246,8 @@ export type ShiftWhereInput = {
   startsAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
   endsAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Shift"> | Date | string | null
   employee?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   station?: Prisma.XOR<Prisma.StationScalarRelationFilter, Prisma.StationWhereInput>
 }
@@ -243,6 +259,8 @@ export type ShiftOrderByWithRelationInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   employee?: Prisma.UserOrderByWithRelationInput
   station?: Prisma.StationOrderByWithRelationInput
 }
@@ -257,6 +275,8 @@ export type ShiftWhereUniqueInput = Prisma.AtLeast<{
   startsAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
   endsAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Shift"> | Date | string | null
   employee?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   station?: Prisma.XOR<Prisma.StationScalarRelationFilter, Prisma.StationWhereInput>
 }, "id">
@@ -268,6 +288,8 @@ export type ShiftOrderByWithAggregationInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ShiftCountOrderByAggregateInput
   _avg?: Prisma.ShiftAvgOrderByAggregateInput
   _max?: Prisma.ShiftMaxOrderByAggregateInput
@@ -285,12 +307,16 @@ export type ShiftScalarWhereWithAggregatesInput = {
   startsAt?: Prisma.DateTimeWithAggregatesFilter<"Shift"> | Date | string
   endsAt?: Prisma.DateTimeWithAggregatesFilter<"Shift"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Shift"> | Date | string
+  updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Shift"> | Date | string
+  cancelledAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Shift"> | Date | string | null
 }
 
 export type ShiftCreateInput = {
   startsAt: Date | string
   endsAt: Date | string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  cancelledAt?: Date | string | null
   employee: Prisma.UserCreateNestedOneWithoutShiftsInput
   station: Prisma.StationCreateNestedOneWithoutShiftsInput
 }
@@ -302,12 +328,16 @@ export type ShiftUncheckedCreateInput = {
   startsAt: Date | string
   endsAt: Date | string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  cancelledAt?: Date | string | null
 }
 
 export type ShiftUpdateInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employee?: Prisma.UserUpdateOneRequiredWithoutShiftsNestedInput
   station?: Prisma.StationUpdateOneRequiredWithoutShiftsNestedInput
 }
@@ -319,6 +349,8 @@ export type ShiftUncheckedUpdateInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ShiftCreateManyInput = {
@@ -328,12 +360,16 @@ export type ShiftCreateManyInput = {
   startsAt: Date | string
   endsAt: Date | string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  cancelledAt?: Date | string | null
 }
 
 export type ShiftUpdateManyMutationInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ShiftUncheckedUpdateManyInput = {
@@ -343,6 +379,8 @@ export type ShiftUncheckedUpdateManyInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ShiftListRelationFilter = {
@@ -362,6 +400,8 @@ export type ShiftCountOrderByAggregateInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
 }
 
 export type ShiftAvgOrderByAggregateInput = {
@@ -377,6 +417,8 @@ export type ShiftMaxOrderByAggregateInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
 }
 
 export type ShiftMinOrderByAggregateInput = {
@@ -386,6 +428,8 @@ export type ShiftMinOrderByAggregateInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  updatedAt?: Prisma.SortOrder
+  cancelledAt?: Prisma.SortOrder
 }
 
 export type ShiftSumOrderByAggregateInput = {
@@ -482,6 +526,8 @@ export type ShiftCreateWithoutStationInput = {
   startsAt: Date | string
   endsAt: Date | string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  cancelledAt?: Date | string | null
   employee: Prisma.UserCreateNestedOneWithoutShiftsInput
 }
 
@@ -491,6 +537,8 @@ export type ShiftUncheckedCreateWithoutStationInput = {
   startsAt: Date | string
   endsAt: Date | string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  cancelledAt?: Date | string | null
 }
 
 export type ShiftCreateOrConnectWithoutStationInput = {
@@ -529,12 +577,16 @@ export type ShiftScalarWhereInput = {
   startsAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
   endsAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Shift"> | Date | string
+  cancelledAt?: Prisma.DateTimeNullableFilter<"Shift"> | Date | string | null
 }
 
 export type ShiftCreateWithoutEmployeeInput = {
   startsAt: Date | string
   endsAt: Date | string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  cancelledAt?: Date | string | null
   station: Prisma.StationCreateNestedOneWithoutShiftsInput
 }
 
@@ -544,6 +596,8 @@ export type ShiftUncheckedCreateWithoutEmployeeInput = {
   startsAt: Date | string
   endsAt: Date | string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  cancelledAt?: Date | string | null
 }
 
 export type ShiftCreateOrConnectWithoutEmployeeInput = {
@@ -578,12 +632,16 @@ export type ShiftCreateManyStationInput = {
   startsAt: Date | string
   endsAt: Date | string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  cancelledAt?: Date | string | null
 }
 
 export type ShiftUpdateWithoutStationInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   employee?: Prisma.UserUpdateOneRequiredWithoutShiftsNestedInput
 }
 
@@ -593,6 +651,8 @@ export type ShiftUncheckedUpdateWithoutStationInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ShiftUncheckedUpdateManyWithoutStationInput = {
@@ -601,6 +661,8 @@ export type ShiftUncheckedUpdateManyWithoutStationInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ShiftCreateManyEmployeeInput = {
@@ -609,12 +671,16 @@ export type ShiftCreateManyEmployeeInput = {
   startsAt: Date | string
   endsAt: Date | string
   createdAt?: Date | string
+  updatedAt?: Date | string
+  cancelledAt?: Date | string | null
 }
 
 export type ShiftUpdateWithoutEmployeeInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   station?: Prisma.StationUpdateOneRequiredWithoutShiftsNestedInput
 }
 
@@ -624,6 +690,8 @@ export type ShiftUncheckedUpdateWithoutEmployeeInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 export type ShiftUncheckedUpdateManyWithoutEmployeeInput = {
@@ -632,6 +700,8 @@ export type ShiftUncheckedUpdateManyWithoutEmployeeInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  cancelledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
 }
 
 
@@ -643,6 +713,8 @@ export type ShiftSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   startsAt?: boolean
   endsAt?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
+  cancelledAt?: boolean
   employee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   station?: boolean | Prisma.StationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["shift"]>
@@ -654,6 +726,8 @@ export type ShiftSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   startsAt?: boolean
   endsAt?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
+  cancelledAt?: boolean
   employee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   station?: boolean | Prisma.StationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["shift"]>
@@ -665,6 +739,8 @@ export type ShiftSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   startsAt?: boolean
   endsAt?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
+  cancelledAt?: boolean
   employee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   station?: boolean | Prisma.StationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["shift"]>
@@ -676,9 +752,11 @@ export type ShiftSelectScalar = {
   startsAt?: boolean
   endsAt?: boolean
   createdAt?: boolean
+  updatedAt?: boolean
+  cancelledAt?: boolean
 }
 
-export type ShiftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "stationId" | "startsAt" | "endsAt" | "createdAt", ExtArgs["result"]["shift"]>
+export type ShiftOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employeeId" | "stationId" | "startsAt" | "endsAt" | "createdAt" | "updatedAt" | "cancelledAt", ExtArgs["result"]["shift"]>
 export type ShiftInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   employee?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   station?: boolean | Prisma.StationDefaultArgs<ExtArgs>
@@ -705,6 +783,8 @@ export type $ShiftPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     startsAt: Date
     endsAt: Date
     createdAt: Date
+    updatedAt: Date
+    cancelledAt: Date | null
   }, ExtArgs["result"]["shift"]>
   composites: {}
 }
@@ -1136,6 +1216,8 @@ export interface ShiftFieldRefs {
   readonly startsAt: Prisma.FieldRef<"Shift", 'DateTime'>
   readonly endsAt: Prisma.FieldRef<"Shift", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Shift", 'DateTime'>
+  readonly updatedAt: Prisma.FieldRef<"Shift", 'DateTime'>
+  readonly cancelledAt: Prisma.FieldRef<"Shift", 'DateTime'>
 }
     
 

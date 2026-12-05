@@ -27,16 +27,25 @@ export type AggregateFuelPriceRefresh = {
 export type FuelPriceRefreshMinAggregateOutputType = {
   key: string | null
   nextAllowedAt: Date | null
+  lastAttemptAt: Date | null
+  lastSucceededAt: Date | null
+  status: string | null
 }
 
 export type FuelPriceRefreshMaxAggregateOutputType = {
   key: string | null
   nextAllowedAt: Date | null
+  lastAttemptAt: Date | null
+  lastSucceededAt: Date | null
+  status: string | null
 }
 
 export type FuelPriceRefreshCountAggregateOutputType = {
   key: number
   nextAllowedAt: number
+  lastAttemptAt: number
+  lastSucceededAt: number
+  status: number
   _all: number
 }
 
@@ -44,16 +53,25 @@ export type FuelPriceRefreshCountAggregateOutputType = {
 export type FuelPriceRefreshMinAggregateInputType = {
   key?: true
   nextAllowedAt?: true
+  lastAttemptAt?: true
+  lastSucceededAt?: true
+  status?: true
 }
 
 export type FuelPriceRefreshMaxAggregateInputType = {
   key?: true
   nextAllowedAt?: true
+  lastAttemptAt?: true
+  lastSucceededAt?: true
+  status?: true
 }
 
 export type FuelPriceRefreshCountAggregateInputType = {
   key?: true
   nextAllowedAt?: true
+  lastAttemptAt?: true
+  lastSucceededAt?: true
+  status?: true
   _all?: true
 }
 
@@ -132,6 +150,9 @@ export type FuelPriceRefreshGroupByArgs<ExtArgs extends runtime.Types.Extensions
 export type FuelPriceRefreshGroupByOutputType = {
   key: string
   nextAllowedAt: Date
+  lastAttemptAt: Date | null
+  lastSucceededAt: Date | null
+  status: string
   _count: FuelPriceRefreshCountAggregateOutputType | null
   _min: FuelPriceRefreshMinAggregateOutputType | null
   _max: FuelPriceRefreshMaxAggregateOutputType | null
@@ -158,11 +179,17 @@ export type FuelPriceRefreshWhereInput = {
   NOT?: Prisma.FuelPriceRefreshWhereInput | Prisma.FuelPriceRefreshWhereInput[]
   key?: Prisma.StringFilter<"FuelPriceRefresh"> | string
   nextAllowedAt?: Prisma.DateTimeFilter<"FuelPriceRefresh"> | Date | string
+  lastAttemptAt?: Prisma.DateTimeNullableFilter<"FuelPriceRefresh"> | Date | string | null
+  lastSucceededAt?: Prisma.DateTimeNullableFilter<"FuelPriceRefresh"> | Date | string | null
+  status?: Prisma.StringFilter<"FuelPriceRefresh"> | string
 }
 
 export type FuelPriceRefreshOrderByWithRelationInput = {
   key?: Prisma.SortOrder
   nextAllowedAt?: Prisma.SortOrder
+  lastAttemptAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSucceededAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type FuelPriceRefreshWhereUniqueInput = Prisma.AtLeast<{
@@ -171,11 +198,17 @@ export type FuelPriceRefreshWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.FuelPriceRefreshWhereInput[]
   NOT?: Prisma.FuelPriceRefreshWhereInput | Prisma.FuelPriceRefreshWhereInput[]
   nextAllowedAt?: Prisma.DateTimeFilter<"FuelPriceRefresh"> | Date | string
+  lastAttemptAt?: Prisma.DateTimeNullableFilter<"FuelPriceRefresh"> | Date | string | null
+  lastSucceededAt?: Prisma.DateTimeNullableFilter<"FuelPriceRefresh"> | Date | string | null
+  status?: Prisma.StringFilter<"FuelPriceRefresh"> | string
 }, "key">
 
 export type FuelPriceRefreshOrderByWithAggregationInput = {
   key?: Prisma.SortOrder
   nextAllowedAt?: Prisma.SortOrder
+  lastAttemptAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  lastSucceededAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.FuelPriceRefreshCountOrderByAggregateInput
   _max?: Prisma.FuelPriceRefreshMaxOrderByAggregateInput
   _min?: Prisma.FuelPriceRefreshMinOrderByAggregateInput
@@ -187,56 +220,89 @@ export type FuelPriceRefreshScalarWhereWithAggregatesInput = {
   NOT?: Prisma.FuelPriceRefreshScalarWhereWithAggregatesInput | Prisma.FuelPriceRefreshScalarWhereWithAggregatesInput[]
   key?: Prisma.StringWithAggregatesFilter<"FuelPriceRefresh"> | string
   nextAllowedAt?: Prisma.DateTimeWithAggregatesFilter<"FuelPriceRefresh"> | Date | string
+  lastAttemptAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FuelPriceRefresh"> | Date | string | null
+  lastSucceededAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FuelPriceRefresh"> | Date | string | null
+  status?: Prisma.StringWithAggregatesFilter<"FuelPriceRefresh"> | string
 }
 
 export type FuelPriceRefreshCreateInput = {
   key: string
   nextAllowedAt: Date | string
+  lastAttemptAt?: Date | string | null
+  lastSucceededAt?: Date | string | null
+  status?: string
 }
 
 export type FuelPriceRefreshUncheckedCreateInput = {
   key: string
   nextAllowedAt: Date | string
+  lastAttemptAt?: Date | string | null
+  lastSucceededAt?: Date | string | null
+  status?: string
 }
 
 export type FuelPriceRefreshUpdateInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   nextAllowedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSucceededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type FuelPriceRefreshUncheckedUpdateInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   nextAllowedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSucceededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type FuelPriceRefreshCreateManyInput = {
   key: string
   nextAllowedAt: Date | string
+  lastAttemptAt?: Date | string | null
+  lastSucceededAt?: Date | string | null
+  status?: string
 }
 
 export type FuelPriceRefreshUpdateManyMutationInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   nextAllowedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSucceededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type FuelPriceRefreshUncheckedUpdateManyInput = {
   key?: Prisma.StringFieldUpdateOperationsInput | string
   nextAllowedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lastAttemptAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastSucceededAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type FuelPriceRefreshCountOrderByAggregateInput = {
   key?: Prisma.SortOrder
   nextAllowedAt?: Prisma.SortOrder
+  lastAttemptAt?: Prisma.SortOrder
+  lastSucceededAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type FuelPriceRefreshMaxOrderByAggregateInput = {
   key?: Prisma.SortOrder
   nextAllowedAt?: Prisma.SortOrder
+  lastAttemptAt?: Prisma.SortOrder
+  lastSucceededAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type FuelPriceRefreshMinOrderByAggregateInput = {
   key?: Prisma.SortOrder
   nextAllowedAt?: Prisma.SortOrder
+  lastAttemptAt?: Prisma.SortOrder
+  lastSucceededAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 
@@ -244,24 +310,36 @@ export type FuelPriceRefreshMinOrderByAggregateInput = {
 export type FuelPriceRefreshSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   key?: boolean
   nextAllowedAt?: boolean
+  lastAttemptAt?: boolean
+  lastSucceededAt?: boolean
+  status?: boolean
 }, ExtArgs["result"]["fuelPriceRefresh"]>
 
 export type FuelPriceRefreshSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   key?: boolean
   nextAllowedAt?: boolean
+  lastAttemptAt?: boolean
+  lastSucceededAt?: boolean
+  status?: boolean
 }, ExtArgs["result"]["fuelPriceRefresh"]>
 
 export type FuelPriceRefreshSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   key?: boolean
   nextAllowedAt?: boolean
+  lastAttemptAt?: boolean
+  lastSucceededAt?: boolean
+  status?: boolean
 }, ExtArgs["result"]["fuelPriceRefresh"]>
 
 export type FuelPriceRefreshSelectScalar = {
   key?: boolean
   nextAllowedAt?: boolean
+  lastAttemptAt?: boolean
+  lastSucceededAt?: boolean
+  status?: boolean
 }
 
-export type FuelPriceRefreshOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "nextAllowedAt", ExtArgs["result"]["fuelPriceRefresh"]>
+export type FuelPriceRefreshOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"key" | "nextAllowedAt" | "lastAttemptAt" | "lastSucceededAt" | "status", ExtArgs["result"]["fuelPriceRefresh"]>
 
 export type $FuelPriceRefreshPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "FuelPriceRefresh"
@@ -269,6 +347,9 @@ export type $FuelPriceRefreshPayload<ExtArgs extends runtime.Types.Extensions.In
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     key: string
     nextAllowedAt: Date
+    lastAttemptAt: Date | null
+    lastSucceededAt: Date | null
+    status: string
   }, ExtArgs["result"]["fuelPriceRefresh"]>
   composites: {}
 }
@@ -694,6 +775,9 @@ export interface Prisma__FuelPriceRefreshClient<T, Null = never, ExtArgs extends
 export interface FuelPriceRefreshFieldRefs {
   readonly key: Prisma.FieldRef<"FuelPriceRefresh", 'String'>
   readonly nextAllowedAt: Prisma.FieldRef<"FuelPriceRefresh", 'DateTime'>
+  readonly lastAttemptAt: Prisma.FieldRef<"FuelPriceRefresh", 'DateTime'>
+  readonly lastSucceededAt: Prisma.FieldRef<"FuelPriceRefresh", 'DateTime'>
+  readonly status: Prisma.FieldRef<"FuelPriceRefresh", 'String'>
 }
     
 

@@ -31,6 +31,8 @@ export type SellingPriceAvgAggregateOutputType = {
   fuelTypeId: number | null
   unitPriceMinor: number | null
   createdBy: number | null
+  referencePriceId: number | null
+  policyVersion: number | null
 }
 
 export type SellingPriceSumAggregateOutputType = {
@@ -38,6 +40,8 @@ export type SellingPriceSumAggregateOutputType = {
   fuelTypeId: number | null
   unitPriceMinor: number | null
   createdBy: number | null
+  referencePriceId: number | null
+  policyVersion: number | null
 }
 
 export type SellingPriceMinAggregateOutputType = {
@@ -48,6 +52,9 @@ export type SellingPriceMinAggregateOutputType = {
   effectiveAt: Date | null
   createdBy: number | null
   createdAt: Date | null
+  origin: string | null
+  referencePriceId: number | null
+  policyVersion: number | null
 }
 
 export type SellingPriceMaxAggregateOutputType = {
@@ -58,6 +65,9 @@ export type SellingPriceMaxAggregateOutputType = {
   effectiveAt: Date | null
   createdBy: number | null
   createdAt: Date | null
+  origin: string | null
+  referencePriceId: number | null
+  policyVersion: number | null
 }
 
 export type SellingPriceCountAggregateOutputType = {
@@ -68,6 +78,9 @@ export type SellingPriceCountAggregateOutputType = {
   effectiveAt: number
   createdBy: number
   createdAt: number
+  origin: number
+  referencePriceId: number
+  policyVersion: number
   _all: number
 }
 
@@ -77,6 +90,8 @@ export type SellingPriceAvgAggregateInputType = {
   fuelTypeId?: true
   unitPriceMinor?: true
   createdBy?: true
+  referencePriceId?: true
+  policyVersion?: true
 }
 
 export type SellingPriceSumAggregateInputType = {
@@ -84,6 +99,8 @@ export type SellingPriceSumAggregateInputType = {
   fuelTypeId?: true
   unitPriceMinor?: true
   createdBy?: true
+  referencePriceId?: true
+  policyVersion?: true
 }
 
 export type SellingPriceMinAggregateInputType = {
@@ -94,6 +111,9 @@ export type SellingPriceMinAggregateInputType = {
   effectiveAt?: true
   createdBy?: true
   createdAt?: true
+  origin?: true
+  referencePriceId?: true
+  policyVersion?: true
 }
 
 export type SellingPriceMaxAggregateInputType = {
@@ -104,6 +124,9 @@ export type SellingPriceMaxAggregateInputType = {
   effectiveAt?: true
   createdBy?: true
   createdAt?: true
+  origin?: true
+  referencePriceId?: true
+  policyVersion?: true
 }
 
 export type SellingPriceCountAggregateInputType = {
@@ -114,6 +137,9 @@ export type SellingPriceCountAggregateInputType = {
   effectiveAt?: true
   createdBy?: true
   createdAt?: true
+  origin?: true
+  referencePriceId?: true
+  policyVersion?: true
   _all?: true
 }
 
@@ -211,6 +237,9 @@ export type SellingPriceGroupByOutputType = {
   effectiveAt: Date
   createdBy: number
   createdAt: Date
+  origin: string
+  referencePriceId: number | null
+  policyVersion: number | null
   _count: SellingPriceCountAggregateOutputType | null
   _avg: SellingPriceAvgAggregateOutputType | null
   _sum: SellingPriceSumAggregateOutputType | null
@@ -244,9 +273,13 @@ export type SellingPriceWhereInput = {
   effectiveAt?: Prisma.DateTimeFilter<"SellingPrice"> | Date | string
   createdBy?: Prisma.IntFilter<"SellingPrice"> | number
   createdAt?: Prisma.DateTimeFilter<"SellingPrice"> | Date | string
+  origin?: Prisma.StringFilter<"SellingPrice"> | string
+  referencePriceId?: Prisma.IntNullableFilter<"SellingPrice"> | number | null
+  policyVersion?: Prisma.IntNullableFilter<"SellingPrice"> | number | null
   fuelType?: Prisma.XOR<Prisma.FuelTypeScalarRelationFilter, Prisma.FuelTypeWhereInput>
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   quotes?: Prisma.OrderQuoteListRelationFilter
+  referencePrice?: Prisma.XOR<Prisma.FuelPriceNullableScalarRelationFilter, Prisma.FuelPriceWhereInput> | null
 }
 
 export type SellingPriceOrderByWithRelationInput = {
@@ -257,14 +290,19 @@ export type SellingPriceOrderByWithRelationInput = {
   effectiveAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  origin?: Prisma.SortOrder
+  referencePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  policyVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   fuelType?: Prisma.FuelTypeOrderByWithRelationInput
   creator?: Prisma.UserOrderByWithRelationInput
   quotes?: Prisma.OrderQuoteOrderByRelationAggregateInput
+  referencePrice?: Prisma.FuelPriceOrderByWithRelationInput
 }
 
 export type SellingPriceWhereUniqueInput = Prisma.AtLeast<{
   id?: number
   fuelTypeId_currency_effectiveAt?: Prisma.SellingPriceFuelTypeIdCurrencyEffectiveAtCompoundUniqueInput
+  fuelTypeId_currency_referencePriceId_policyVersion?: Prisma.SellingPriceFuelTypeIdCurrencyReferencePriceIdPolicyVersionCompoundUniqueInput
   AND?: Prisma.SellingPriceWhereInput | Prisma.SellingPriceWhereInput[]
   OR?: Prisma.SellingPriceWhereInput[]
   NOT?: Prisma.SellingPriceWhereInput | Prisma.SellingPriceWhereInput[]
@@ -274,10 +312,14 @@ export type SellingPriceWhereUniqueInput = Prisma.AtLeast<{
   effectiveAt?: Prisma.DateTimeFilter<"SellingPrice"> | Date | string
   createdBy?: Prisma.IntFilter<"SellingPrice"> | number
   createdAt?: Prisma.DateTimeFilter<"SellingPrice"> | Date | string
+  origin?: Prisma.StringFilter<"SellingPrice"> | string
+  referencePriceId?: Prisma.IntNullableFilter<"SellingPrice"> | number | null
+  policyVersion?: Prisma.IntNullableFilter<"SellingPrice"> | number | null
   fuelType?: Prisma.XOR<Prisma.FuelTypeScalarRelationFilter, Prisma.FuelTypeWhereInput>
   creator?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   quotes?: Prisma.OrderQuoteListRelationFilter
-}, "id" | "fuelTypeId_currency_effectiveAt">
+  referencePrice?: Prisma.XOR<Prisma.FuelPriceNullableScalarRelationFilter, Prisma.FuelPriceWhereInput> | null
+}, "id" | "fuelTypeId_currency_effectiveAt" | "fuelTypeId_currency_referencePriceId_policyVersion">
 
 export type SellingPriceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -287,6 +329,9 @@ export type SellingPriceOrderByWithAggregationInput = {
   effectiveAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  origin?: Prisma.SortOrder
+  referencePriceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  policyVersion?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.SellingPriceCountOrderByAggregateInput
   _avg?: Prisma.SellingPriceAvgOrderByAggregateInput
   _max?: Prisma.SellingPriceMaxOrderByAggregateInput
@@ -305,6 +350,9 @@ export type SellingPriceScalarWhereWithAggregatesInput = {
   effectiveAt?: Prisma.DateTimeWithAggregatesFilter<"SellingPrice"> | Date | string
   createdBy?: Prisma.IntWithAggregatesFilter<"SellingPrice"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SellingPrice"> | Date | string
+  origin?: Prisma.StringWithAggregatesFilter<"SellingPrice"> | string
+  referencePriceId?: Prisma.IntNullableWithAggregatesFilter<"SellingPrice"> | number | null
+  policyVersion?: Prisma.IntNullableWithAggregatesFilter<"SellingPrice"> | number | null
 }
 
 export type SellingPriceCreateInput = {
@@ -312,9 +360,12 @@ export type SellingPriceCreateInput = {
   unitPriceMinor: number
   effectiveAt: Date | string
   createdAt?: Date | string
+  origin?: string
+  policyVersion?: number | null
   fuelType: Prisma.FuelTypeCreateNestedOneWithoutSellingPricesInput
   creator: Prisma.UserCreateNestedOneWithoutSellingPricesInput
   quotes?: Prisma.OrderQuoteCreateNestedManyWithoutSellingPriceInput
+  referencePrice?: Prisma.FuelPriceCreateNestedOneWithoutSellingPricesInput
 }
 
 export type SellingPriceUncheckedCreateInput = {
@@ -325,6 +376,9 @@ export type SellingPriceUncheckedCreateInput = {
   effectiveAt: Date | string
   createdBy: number
   createdAt?: Date | string
+  origin?: string
+  referencePriceId?: number | null
+  policyVersion?: number | null
   quotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutSellingPriceInput
 }
 
@@ -333,9 +387,12 @@ export type SellingPriceUpdateInput = {
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fuelType?: Prisma.FuelTypeUpdateOneRequiredWithoutSellingPricesNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutSellingPricesNestedInput
   quotes?: Prisma.OrderQuoteUpdateManyWithoutSellingPriceNestedInput
+  referencePrice?: Prisma.FuelPriceUpdateOneWithoutSellingPricesNestedInput
 }
 
 export type SellingPriceUncheckedUpdateInput = {
@@ -346,6 +403,9 @@ export type SellingPriceUncheckedUpdateInput = {
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  referencePriceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutSellingPriceNestedInput
 }
 
@@ -357,6 +417,9 @@ export type SellingPriceCreateManyInput = {
   effectiveAt: Date | string
   createdBy: number
   createdAt?: Date | string
+  origin?: string
+  referencePriceId?: number | null
+  policyVersion?: number | null
 }
 
 export type SellingPriceUpdateManyMutationInput = {
@@ -364,6 +427,8 @@ export type SellingPriceUpdateManyMutationInput = {
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type SellingPriceUncheckedUpdateManyInput = {
@@ -374,6 +439,9 @@ export type SellingPriceUncheckedUpdateManyInput = {
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  referencePriceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type SellingPriceListRelationFilter = {
@@ -392,6 +460,13 @@ export type SellingPriceFuelTypeIdCurrencyEffectiveAtCompoundUniqueInput = {
   effectiveAt: Date | string
 }
 
+export type SellingPriceFuelTypeIdCurrencyReferencePriceIdPolicyVersionCompoundUniqueInput = {
+  fuelTypeId: number
+  currency: string
+  referencePriceId: number
+  policyVersion: number
+}
+
 export type SellingPriceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   fuelTypeId?: Prisma.SortOrder
@@ -400,6 +475,9 @@ export type SellingPriceCountOrderByAggregateInput = {
   effectiveAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  origin?: Prisma.SortOrder
+  referencePriceId?: Prisma.SortOrder
+  policyVersion?: Prisma.SortOrder
 }
 
 export type SellingPriceAvgOrderByAggregateInput = {
@@ -407,6 +485,8 @@ export type SellingPriceAvgOrderByAggregateInput = {
   fuelTypeId?: Prisma.SortOrder
   unitPriceMinor?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
+  referencePriceId?: Prisma.SortOrder
+  policyVersion?: Prisma.SortOrder
 }
 
 export type SellingPriceMaxOrderByAggregateInput = {
@@ -417,6 +497,9 @@ export type SellingPriceMaxOrderByAggregateInput = {
   effectiveAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  origin?: Prisma.SortOrder
+  referencePriceId?: Prisma.SortOrder
+  policyVersion?: Prisma.SortOrder
 }
 
 export type SellingPriceMinOrderByAggregateInput = {
@@ -427,6 +510,9 @@ export type SellingPriceMinOrderByAggregateInput = {
   effectiveAt?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  origin?: Prisma.SortOrder
+  referencePriceId?: Prisma.SortOrder
+  policyVersion?: Prisma.SortOrder
 }
 
 export type SellingPriceSumOrderByAggregateInput = {
@@ -434,6 +520,8 @@ export type SellingPriceSumOrderByAggregateInput = {
   fuelTypeId?: Prisma.SortOrder
   unitPriceMinor?: Prisma.SortOrder
   createdBy?: Prisma.SortOrder
+  referencePriceId?: Prisma.SortOrder
+  policyVersion?: Prisma.SortOrder
 }
 
 export type SellingPriceScalarRelationFilter = {
@@ -480,6 +568,48 @@ export type SellingPriceUncheckedUpdateManyWithoutFuelTypeNestedInput = {
   connect?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
   update?: Prisma.SellingPriceUpdateWithWhereUniqueWithoutFuelTypeInput | Prisma.SellingPriceUpdateWithWhereUniqueWithoutFuelTypeInput[]
   updateMany?: Prisma.SellingPriceUpdateManyWithWhereWithoutFuelTypeInput | Prisma.SellingPriceUpdateManyWithWhereWithoutFuelTypeInput[]
+  deleteMany?: Prisma.SellingPriceScalarWhereInput | Prisma.SellingPriceScalarWhereInput[]
+}
+
+export type SellingPriceCreateNestedManyWithoutReferencePriceInput = {
+  create?: Prisma.XOR<Prisma.SellingPriceCreateWithoutReferencePriceInput, Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput> | Prisma.SellingPriceCreateWithoutReferencePriceInput[] | Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput[]
+  connectOrCreate?: Prisma.SellingPriceCreateOrConnectWithoutReferencePriceInput | Prisma.SellingPriceCreateOrConnectWithoutReferencePriceInput[]
+  createMany?: Prisma.SellingPriceCreateManyReferencePriceInputEnvelope
+  connect?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+}
+
+export type SellingPriceUncheckedCreateNestedManyWithoutReferencePriceInput = {
+  create?: Prisma.XOR<Prisma.SellingPriceCreateWithoutReferencePriceInput, Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput> | Prisma.SellingPriceCreateWithoutReferencePriceInput[] | Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput[]
+  connectOrCreate?: Prisma.SellingPriceCreateOrConnectWithoutReferencePriceInput | Prisma.SellingPriceCreateOrConnectWithoutReferencePriceInput[]
+  createMany?: Prisma.SellingPriceCreateManyReferencePriceInputEnvelope
+  connect?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+}
+
+export type SellingPriceUpdateManyWithoutReferencePriceNestedInput = {
+  create?: Prisma.XOR<Prisma.SellingPriceCreateWithoutReferencePriceInput, Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput> | Prisma.SellingPriceCreateWithoutReferencePriceInput[] | Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput[]
+  connectOrCreate?: Prisma.SellingPriceCreateOrConnectWithoutReferencePriceInput | Prisma.SellingPriceCreateOrConnectWithoutReferencePriceInput[]
+  upsert?: Prisma.SellingPriceUpsertWithWhereUniqueWithoutReferencePriceInput | Prisma.SellingPriceUpsertWithWhereUniqueWithoutReferencePriceInput[]
+  createMany?: Prisma.SellingPriceCreateManyReferencePriceInputEnvelope
+  set?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+  disconnect?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+  delete?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+  connect?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+  update?: Prisma.SellingPriceUpdateWithWhereUniqueWithoutReferencePriceInput | Prisma.SellingPriceUpdateWithWhereUniqueWithoutReferencePriceInput[]
+  updateMany?: Prisma.SellingPriceUpdateManyWithWhereWithoutReferencePriceInput | Prisma.SellingPriceUpdateManyWithWhereWithoutReferencePriceInput[]
+  deleteMany?: Prisma.SellingPriceScalarWhereInput | Prisma.SellingPriceScalarWhereInput[]
+}
+
+export type SellingPriceUncheckedUpdateManyWithoutReferencePriceNestedInput = {
+  create?: Prisma.XOR<Prisma.SellingPriceCreateWithoutReferencePriceInput, Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput> | Prisma.SellingPriceCreateWithoutReferencePriceInput[] | Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput[]
+  connectOrCreate?: Prisma.SellingPriceCreateOrConnectWithoutReferencePriceInput | Prisma.SellingPriceCreateOrConnectWithoutReferencePriceInput[]
+  upsert?: Prisma.SellingPriceUpsertWithWhereUniqueWithoutReferencePriceInput | Prisma.SellingPriceUpsertWithWhereUniqueWithoutReferencePriceInput[]
+  createMany?: Prisma.SellingPriceCreateManyReferencePriceInputEnvelope
+  set?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+  disconnect?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+  delete?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+  connect?: Prisma.SellingPriceWhereUniqueInput | Prisma.SellingPriceWhereUniqueInput[]
+  update?: Prisma.SellingPriceUpdateWithWhereUniqueWithoutReferencePriceInput | Prisma.SellingPriceUpdateWithWhereUniqueWithoutReferencePriceInput[]
+  updateMany?: Prisma.SellingPriceUpdateManyWithWhereWithoutReferencePriceInput | Prisma.SellingPriceUpdateManyWithWhereWithoutReferencePriceInput[]
   deleteMany?: Prisma.SellingPriceScalarWhereInput | Prisma.SellingPriceScalarWhereInput[]
 }
 
@@ -544,8 +674,11 @@ export type SellingPriceCreateWithoutFuelTypeInput = {
   unitPriceMinor: number
   effectiveAt: Date | string
   createdAt?: Date | string
+  origin?: string
+  policyVersion?: number | null
   creator: Prisma.UserCreateNestedOneWithoutSellingPricesInput
   quotes?: Prisma.OrderQuoteCreateNestedManyWithoutSellingPriceInput
+  referencePrice?: Prisma.FuelPriceCreateNestedOneWithoutSellingPricesInput
 }
 
 export type SellingPriceUncheckedCreateWithoutFuelTypeInput = {
@@ -555,6 +688,9 @@ export type SellingPriceUncheckedCreateWithoutFuelTypeInput = {
   effectiveAt: Date | string
   createdBy: number
   createdAt?: Date | string
+  origin?: string
+  referencePriceId?: number | null
+  policyVersion?: number | null
   quotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutSellingPriceInput
 }
 
@@ -595,6 +731,60 @@ export type SellingPriceScalarWhereInput = {
   effectiveAt?: Prisma.DateTimeFilter<"SellingPrice"> | Date | string
   createdBy?: Prisma.IntFilter<"SellingPrice"> | number
   createdAt?: Prisma.DateTimeFilter<"SellingPrice"> | Date | string
+  origin?: Prisma.StringFilter<"SellingPrice"> | string
+  referencePriceId?: Prisma.IntNullableFilter<"SellingPrice"> | number | null
+  policyVersion?: Prisma.IntNullableFilter<"SellingPrice"> | number | null
+}
+
+export type SellingPriceCreateWithoutReferencePriceInput = {
+  currency: string
+  unitPriceMinor: number
+  effectiveAt: Date | string
+  createdAt?: Date | string
+  origin?: string
+  policyVersion?: number | null
+  fuelType: Prisma.FuelTypeCreateNestedOneWithoutSellingPricesInput
+  creator: Prisma.UserCreateNestedOneWithoutSellingPricesInput
+  quotes?: Prisma.OrderQuoteCreateNestedManyWithoutSellingPriceInput
+}
+
+export type SellingPriceUncheckedCreateWithoutReferencePriceInput = {
+  id?: number
+  fuelTypeId: number
+  currency: string
+  unitPriceMinor: number
+  effectiveAt: Date | string
+  createdBy: number
+  createdAt?: Date | string
+  origin?: string
+  policyVersion?: number | null
+  quotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutSellingPriceInput
+}
+
+export type SellingPriceCreateOrConnectWithoutReferencePriceInput = {
+  where: Prisma.SellingPriceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SellingPriceCreateWithoutReferencePriceInput, Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput>
+}
+
+export type SellingPriceCreateManyReferencePriceInputEnvelope = {
+  data: Prisma.SellingPriceCreateManyReferencePriceInput | Prisma.SellingPriceCreateManyReferencePriceInput[]
+  skipDuplicates?: boolean
+}
+
+export type SellingPriceUpsertWithWhereUniqueWithoutReferencePriceInput = {
+  where: Prisma.SellingPriceWhereUniqueInput
+  update: Prisma.XOR<Prisma.SellingPriceUpdateWithoutReferencePriceInput, Prisma.SellingPriceUncheckedUpdateWithoutReferencePriceInput>
+  create: Prisma.XOR<Prisma.SellingPriceCreateWithoutReferencePriceInput, Prisma.SellingPriceUncheckedCreateWithoutReferencePriceInput>
+}
+
+export type SellingPriceUpdateWithWhereUniqueWithoutReferencePriceInput = {
+  where: Prisma.SellingPriceWhereUniqueInput
+  data: Prisma.XOR<Prisma.SellingPriceUpdateWithoutReferencePriceInput, Prisma.SellingPriceUncheckedUpdateWithoutReferencePriceInput>
+}
+
+export type SellingPriceUpdateManyWithWhereWithoutReferencePriceInput = {
+  where: Prisma.SellingPriceScalarWhereInput
+  data: Prisma.XOR<Prisma.SellingPriceUpdateManyMutationInput, Prisma.SellingPriceUncheckedUpdateManyWithoutReferencePriceInput>
 }
 
 export type SellingPriceCreateWithoutQuotesInput = {
@@ -602,8 +792,11 @@ export type SellingPriceCreateWithoutQuotesInput = {
   unitPriceMinor: number
   effectiveAt: Date | string
   createdAt?: Date | string
+  origin?: string
+  policyVersion?: number | null
   fuelType: Prisma.FuelTypeCreateNestedOneWithoutSellingPricesInput
   creator: Prisma.UserCreateNestedOneWithoutSellingPricesInput
+  referencePrice?: Prisma.FuelPriceCreateNestedOneWithoutSellingPricesInput
 }
 
 export type SellingPriceUncheckedCreateWithoutQuotesInput = {
@@ -614,6 +807,9 @@ export type SellingPriceUncheckedCreateWithoutQuotesInput = {
   effectiveAt: Date | string
   createdBy: number
   createdAt?: Date | string
+  origin?: string
+  referencePriceId?: number | null
+  policyVersion?: number | null
 }
 
 export type SellingPriceCreateOrConnectWithoutQuotesInput = {
@@ -637,8 +833,11 @@ export type SellingPriceUpdateWithoutQuotesInput = {
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fuelType?: Prisma.FuelTypeUpdateOneRequiredWithoutSellingPricesNestedInput
   creator?: Prisma.UserUpdateOneRequiredWithoutSellingPricesNestedInput
+  referencePrice?: Prisma.FuelPriceUpdateOneWithoutSellingPricesNestedInput
 }
 
 export type SellingPriceUncheckedUpdateWithoutQuotesInput = {
@@ -649,6 +848,9 @@ export type SellingPriceUncheckedUpdateWithoutQuotesInput = {
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  referencePriceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type SellingPriceCreateWithoutCreatorInput = {
@@ -656,8 +858,11 @@ export type SellingPriceCreateWithoutCreatorInput = {
   unitPriceMinor: number
   effectiveAt: Date | string
   createdAt?: Date | string
+  origin?: string
+  policyVersion?: number | null
   fuelType: Prisma.FuelTypeCreateNestedOneWithoutSellingPricesInput
   quotes?: Prisma.OrderQuoteCreateNestedManyWithoutSellingPriceInput
+  referencePrice?: Prisma.FuelPriceCreateNestedOneWithoutSellingPricesInput
 }
 
 export type SellingPriceUncheckedCreateWithoutCreatorInput = {
@@ -667,6 +872,9 @@ export type SellingPriceUncheckedCreateWithoutCreatorInput = {
   unitPriceMinor: number
   effectiveAt: Date | string
   createdAt?: Date | string
+  origin?: string
+  referencePriceId?: number | null
+  policyVersion?: number | null
   quotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutSellingPriceInput
 }
 
@@ -703,6 +911,9 @@ export type SellingPriceCreateManyFuelTypeInput = {
   effectiveAt: Date | string
   createdBy: number
   createdAt?: Date | string
+  origin?: string
+  referencePriceId?: number | null
+  policyVersion?: number | null
 }
 
 export type SellingPriceUpdateWithoutFuelTypeInput = {
@@ -710,8 +921,11 @@ export type SellingPriceUpdateWithoutFuelTypeInput = {
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   creator?: Prisma.UserUpdateOneRequiredWithoutSellingPricesNestedInput
   quotes?: Prisma.OrderQuoteUpdateManyWithoutSellingPriceNestedInput
+  referencePrice?: Prisma.FuelPriceUpdateOneWithoutSellingPricesNestedInput
 }
 
 export type SellingPriceUncheckedUpdateWithoutFuelTypeInput = {
@@ -721,6 +935,9 @@ export type SellingPriceUncheckedUpdateWithoutFuelTypeInput = {
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  referencePriceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutSellingPriceNestedInput
 }
 
@@ -731,6 +948,58 @@ export type SellingPriceUncheckedUpdateManyWithoutFuelTypeInput = {
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  referencePriceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+}
+
+export type SellingPriceCreateManyReferencePriceInput = {
+  id?: number
+  fuelTypeId: number
+  currency: string
+  unitPriceMinor: number
+  effectiveAt: Date | string
+  createdBy: number
+  createdAt?: Date | string
+  origin?: string
+  policyVersion?: number | null
+}
+
+export type SellingPriceUpdateWithoutReferencePriceInput = {
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fuelType?: Prisma.FuelTypeUpdateOneRequiredWithoutSellingPricesNestedInput
+  creator?: Prisma.UserUpdateOneRequiredWithoutSellingPricesNestedInput
+  quotes?: Prisma.OrderQuoteUpdateManyWithoutSellingPriceNestedInput
+}
+
+export type SellingPriceUncheckedUpdateWithoutReferencePriceInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  fuelTypeId?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  quotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutSellingPriceNestedInput
+}
+
+export type SellingPriceUncheckedUpdateManyWithoutReferencePriceInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  fuelTypeId?: Prisma.IntFieldUpdateOperationsInput | number
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
+  effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type SellingPriceCreateManyCreatorInput = {
@@ -740,6 +1009,9 @@ export type SellingPriceCreateManyCreatorInput = {
   unitPriceMinor: number
   effectiveAt: Date | string
   createdAt?: Date | string
+  origin?: string
+  referencePriceId?: number | null
+  policyVersion?: number | null
 }
 
 export type SellingPriceUpdateWithoutCreatorInput = {
@@ -747,8 +1019,11 @@ export type SellingPriceUpdateWithoutCreatorInput = {
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fuelType?: Prisma.FuelTypeUpdateOneRequiredWithoutSellingPricesNestedInput
   quotes?: Prisma.OrderQuoteUpdateManyWithoutSellingPriceNestedInput
+  referencePrice?: Prisma.FuelPriceUpdateOneWithoutSellingPricesNestedInput
 }
 
 export type SellingPriceUncheckedUpdateWithoutCreatorInput = {
@@ -758,6 +1033,9 @@ export type SellingPriceUncheckedUpdateWithoutCreatorInput = {
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  referencePriceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   quotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutSellingPriceNestedInput
 }
 
@@ -768,6 +1046,9 @@ export type SellingPriceUncheckedUpdateManyWithoutCreatorInput = {
   unitPriceMinor?: Prisma.IntFieldUpdateOperationsInput | number
   effectiveAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  origin?: Prisma.StringFieldUpdateOperationsInput | string
+  referencePriceId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  policyVersion?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 
@@ -809,9 +1090,13 @@ export type SellingPriceSelect<ExtArgs extends runtime.Types.Extensions.Internal
   effectiveAt?: boolean
   createdBy?: boolean
   createdAt?: boolean
+  origin?: boolean
+  referencePriceId?: boolean
+  policyVersion?: boolean
   fuelType?: boolean | Prisma.FuelTypeDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   quotes?: boolean | Prisma.SellingPrice$quotesArgs<ExtArgs>
+  referencePrice?: boolean | Prisma.SellingPrice$referencePriceArgs<ExtArgs>
   _count?: boolean | Prisma.SellingPriceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["sellingPrice"]>
 
@@ -823,8 +1108,12 @@ export type SellingPriceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   effectiveAt?: boolean
   createdBy?: boolean
   createdAt?: boolean
+  origin?: boolean
+  referencePriceId?: boolean
+  policyVersion?: boolean
   fuelType?: boolean | Prisma.FuelTypeDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  referencePrice?: boolean | Prisma.SellingPrice$referencePriceArgs<ExtArgs>
 }, ExtArgs["result"]["sellingPrice"]>
 
 export type SellingPriceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -835,8 +1124,12 @@ export type SellingPriceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   effectiveAt?: boolean
   createdBy?: boolean
   createdAt?: boolean
+  origin?: boolean
+  referencePriceId?: boolean
+  policyVersion?: boolean
   fuelType?: boolean | Prisma.FuelTypeDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  referencePrice?: boolean | Prisma.SellingPrice$referencePriceArgs<ExtArgs>
 }, ExtArgs["result"]["sellingPrice"]>
 
 export type SellingPriceSelectScalar = {
@@ -847,22 +1140,28 @@ export type SellingPriceSelectScalar = {
   effectiveAt?: boolean
   createdBy?: boolean
   createdAt?: boolean
+  origin?: boolean
+  referencePriceId?: boolean
+  policyVersion?: boolean
 }
 
-export type SellingPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fuelTypeId" | "currency" | "unitPriceMinor" | "effectiveAt" | "createdBy" | "createdAt", ExtArgs["result"]["sellingPrice"]>
+export type SellingPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fuelTypeId" | "currency" | "unitPriceMinor" | "effectiveAt" | "createdBy" | "createdAt" | "origin" | "referencePriceId" | "policyVersion", ExtArgs["result"]["sellingPrice"]>
 export type SellingPriceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fuelType?: boolean | Prisma.FuelTypeDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   quotes?: boolean | Prisma.SellingPrice$quotesArgs<ExtArgs>
+  referencePrice?: boolean | Prisma.SellingPrice$referencePriceArgs<ExtArgs>
   _count?: boolean | Prisma.SellingPriceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SellingPriceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fuelType?: boolean | Prisma.FuelTypeDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  referencePrice?: boolean | Prisma.SellingPrice$referencePriceArgs<ExtArgs>
 }
 export type SellingPriceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fuelType?: boolean | Prisma.FuelTypeDefaultArgs<ExtArgs>
   creator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  referencePrice?: boolean | Prisma.SellingPrice$referencePriceArgs<ExtArgs>
 }
 
 export type $SellingPricePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -871,6 +1170,7 @@ export type $SellingPricePayload<ExtArgs extends runtime.Types.Extensions.Intern
     fuelType: Prisma.$FuelTypePayload<ExtArgs>
     creator: Prisma.$UserPayload<ExtArgs>
     quotes: Prisma.$OrderQuotePayload<ExtArgs>[]
+    referencePrice: Prisma.$FuelPricePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -880,6 +1180,9 @@ export type $SellingPricePayload<ExtArgs extends runtime.Types.Extensions.Intern
     effectiveAt: Date
     createdBy: number
     createdAt: Date
+    origin: string
+    referencePriceId: number | null
+    policyVersion: number | null
   }, ExtArgs["result"]["sellingPrice"]>
   composites: {}
 }
@@ -1277,6 +1580,7 @@ export interface Prisma__SellingPriceClient<T, Null = never, ExtArgs extends run
   fuelType<T extends Prisma.FuelTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FuelTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__FuelTypeClient<runtime.Types.Result.GetResult<Prisma.$FuelTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   creator<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   quotes<T extends Prisma.SellingPrice$quotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SellingPrice$quotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderQuotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  referencePrice<T extends Prisma.SellingPrice$referencePriceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SellingPrice$referencePriceArgs<ExtArgs>>): Prisma.Prisma__FuelPriceClient<runtime.Types.Result.GetResult<Prisma.$FuelPricePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1313,6 +1617,9 @@ export interface SellingPriceFieldRefs {
   readonly effectiveAt: Prisma.FieldRef<"SellingPrice", 'DateTime'>
   readonly createdBy: Prisma.FieldRef<"SellingPrice", 'Int'>
   readonly createdAt: Prisma.FieldRef<"SellingPrice", 'DateTime'>
+  readonly origin: Prisma.FieldRef<"SellingPrice", 'String'>
+  readonly referencePriceId: Prisma.FieldRef<"SellingPrice", 'Int'>
+  readonly policyVersion: Prisma.FieldRef<"SellingPrice", 'Int'>
 }
     
 
@@ -1735,6 +2042,25 @@ export type SellingPrice$quotesArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.OrderQuoteScalarFieldEnum | Prisma.OrderQuoteScalarFieldEnum[]
+}
+
+/**
+ * SellingPrice.referencePrice
+ */
+export type SellingPrice$referencePriceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FuelPrice
+   */
+  select?: Prisma.FuelPriceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FuelPrice
+   */
+  omit?: Prisma.FuelPriceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FuelPriceInclude<ExtArgs> | null
+  where?: Prisma.FuelPriceWhereInput
 }
 
 /**

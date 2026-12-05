@@ -20,6 +20,7 @@ model FuelType {
   orders        FuelOrder[]
   sellingPrices SellingPrice[]
   orderQuotes   OrderQuote[]
+  pricingPolicies PricingPolicy[]
 
   @@map("fuel_types")
 }
@@ -51,6 +52,7 @@ model FuelPrice {
   lastSeenAt        DateTime? @map("last_seen_at")
 
   fuelType FuelType @relation(fields: [fuelTypeId], references: [id], onDelete: Restrict)
+  sellingPrices SellingPrice[]
 
   @@unique([provider, market, fuelCode, seriesKey, currency, unit, effectiveAt, price], map: "fuel_prices_quote_identity")
   @@index([fuelTypeId, fetchedAt])
@@ -62,6 +64,9 @@ model FuelPrice {
 model FuelPriceRefresh {
   key           String   @id
   nextAllowedAt DateTime @map("next_allowed_at")
+  lastAttemptAt DateTime? @map("last_attempt_at") @db.Timestamptz(3)
+  lastSucceededAt DateTime? @map("last_succeeded_at") @db.Timestamptz(3)
+  status String @default("NEVER")
 
   @@map("fuel_price_refreshes")
 }
@@ -78,9 +83,34 @@ model SellingPrice {
   fuelType       FuelType     @relation(fields: [fuelTypeId], references: [id], onDelete: Restrict)
   creator        User         @relation(fields: [createdBy], references: [id], onDelete: Restrict)
   quotes         OrderQuote[]
+  origin String @default("MANUAL")
+  referencePriceId Int? @map("reference_price_id")
+  policyVersion Int? @map("policy_version")
+  referencePrice FuelPrice? @relation(fields:[referencePriceId],references:[id],onDelete:Restrict)
 
   @@unique([fuelTypeId, currency, effectiveAt])
+  @@unique([fuelTypeId,currency,referencePriceId,policyVersion],map:"selling_prices_auto_observation_key")
   @@map("selling_prices")
+}
+
+// Global fuel/currency policy, matching the existing selling-tariff scope.
+// Absence of a row means MANUAL; migration does not change any effective price.
+model PricingPolicy {
+  fuelTypeId Int @map("fuel_type_id")
+  currency String @db.VarChar(3)
+  mode String @default("MANUAL")
+  markupBps Int? @map("markup_bps")
+  seriesKey String? @map("series_key") @db.VarChar(256)
+  version Int @default(0)
+  updatedBy Int @map("updated_by")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  lastReferenceAt DateTime? @map("last_reference_at") @db.Date
+  lastReferenceId Int? @map("last_reference_id")
+  lastAppliedVersion Int? @map("last_applied_version")
+  fuelType FuelType @relation(fields:[fuelTypeId],references:[id],onDelete:Restrict)
+  updater User @relation(fields:[updatedBy],references:[id],onDelete:Restrict)
+  @@id([fuelTypeId,currency])
+  @@map("pricing_policies")
 }
 
 model OrderQuote {
@@ -164,6 +194,7 @@ model User {
   sellingPrices       SellingPrice[]
   orderQuotes         OrderQuote[]
   confirmedPayments   Payment[]          @relation("PaymentConfirmer")
+  pricingPolicies PricingPolicy[]
 
   @@index([roleId])
   @@index([stationId])
@@ -205,6 +236,8 @@ model Shift {
   startsAt   DateTime @map("starts_at") @db.Timestamptz(3)
   endsAt     DateTime @map("ends_at") @db.Timestamptz(3)
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(3)
 
   employee User    @relation(fields: [employeeId], references: [id], onDelete: Restrict)
   station  Station @relation(fields: [stationId], references: [id], onDelete: Restrict)

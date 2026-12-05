@@ -381,6 +381,7 @@ export type FuelPriceWhereInput = {
   freshness?: Prisma.StringNullableFilter<"FuelPrice"> | string | null
   lastSeenAt?: Prisma.DateTimeNullableFilter<"FuelPrice"> | Date | string | null
   fuelType?: Prisma.XOR<Prisma.FuelTypeScalarRelationFilter, Prisma.FuelTypeWhereInput>
+  sellingPrices?: Prisma.SellingPriceListRelationFilter
 }
 
 export type FuelPriceOrderByWithRelationInput = {
@@ -408,6 +409,7 @@ export type FuelPriceOrderByWithRelationInput = {
   freshness?: Prisma.SortOrderInput | Prisma.SortOrder
   lastSeenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   fuelType?: Prisma.FuelTypeOrderByWithRelationInput
+  sellingPrices?: Prisma.SellingPriceOrderByRelationAggregateInput
 }
 
 export type FuelPriceWhereUniqueInput = Prisma.AtLeast<{
@@ -439,6 +441,7 @@ export type FuelPriceWhereUniqueInput = Prisma.AtLeast<{
   freshness?: Prisma.StringNullableFilter<"FuelPrice"> | string | null
   lastSeenAt?: Prisma.DateTimeNullableFilter<"FuelPrice"> | Date | string | null
   fuelType?: Prisma.XOR<Prisma.FuelTypeScalarRelationFilter, Prisma.FuelTypeWhereInput>
+  sellingPrices?: Prisma.SellingPriceListRelationFilter
 }, "id" | "provider_market_fuelCode_seriesKey_currency_unit_effectiveAt_price">
 
 export type FuelPriceOrderByWithAggregationInput = {
@@ -524,6 +527,7 @@ export type FuelPriceCreateInput = {
   freshness?: string | null
   lastSeenAt?: Date | string | null
   fuelType: Prisma.FuelTypeCreateNestedOneWithoutPricesInput
+  sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutReferencePriceInput
 }
 
 export type FuelPriceUncheckedCreateInput = {
@@ -550,6 +554,7 @@ export type FuelPriceUncheckedCreateInput = {
   interval?: string | null
   freshness?: string | null
   lastSeenAt?: Date | string | null
+  sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutReferencePriceInput
 }
 
 export type FuelPriceUpdateInput = {
@@ -575,6 +580,7 @@ export type FuelPriceUpdateInput = {
   freshness?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   fuelType?: Prisma.FuelTypeUpdateOneRequiredWithoutPricesNestedInput
+  sellingPrices?: Prisma.SellingPriceUpdateManyWithoutReferencePriceNestedInput
 }
 
 export type FuelPriceUncheckedUpdateInput = {
@@ -601,6 +607,7 @@ export type FuelPriceUncheckedUpdateInput = {
   interval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freshness?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutReferencePriceNestedInput
 }
 
 export type FuelPriceCreateManyInput = {
@@ -796,6 +803,11 @@ export type FuelPriceSumOrderByAggregateInput = {
   conversionDivisor?: Prisma.SortOrder
 }
 
+export type FuelPriceNullableScalarRelationFilter = {
+  is?: Prisma.FuelPriceWhereInput | null
+  isNot?: Prisma.FuelPriceWhereInput | null
+}
+
 export type FuelPriceCreateNestedManyWithoutFuelTypeInput = {
   create?: Prisma.XOR<Prisma.FuelPriceCreateWithoutFuelTypeInput, Prisma.FuelPriceUncheckedCreateWithoutFuelTypeInput> | Prisma.FuelPriceCreateWithoutFuelTypeInput[] | Prisma.FuelPriceUncheckedCreateWithoutFuelTypeInput[]
   connectOrCreate?: Prisma.FuelPriceCreateOrConnectWithoutFuelTypeInput | Prisma.FuelPriceCreateOrConnectWithoutFuelTypeInput[]
@@ -866,6 +878,22 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
 }
 
+export type FuelPriceCreateNestedOneWithoutSellingPricesInput = {
+  create?: Prisma.XOR<Prisma.FuelPriceCreateWithoutSellingPricesInput, Prisma.FuelPriceUncheckedCreateWithoutSellingPricesInput>
+  connectOrCreate?: Prisma.FuelPriceCreateOrConnectWithoutSellingPricesInput
+  connect?: Prisma.FuelPriceWhereUniqueInput
+}
+
+export type FuelPriceUpdateOneWithoutSellingPricesNestedInput = {
+  create?: Prisma.XOR<Prisma.FuelPriceCreateWithoutSellingPricesInput, Prisma.FuelPriceUncheckedCreateWithoutSellingPricesInput>
+  connectOrCreate?: Prisma.FuelPriceCreateOrConnectWithoutSellingPricesInput
+  upsert?: Prisma.FuelPriceUpsertWithoutSellingPricesInput
+  disconnect?: Prisma.FuelPriceWhereInput | boolean
+  delete?: Prisma.FuelPriceWhereInput | boolean
+  connect?: Prisma.FuelPriceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FuelPriceUpdateToOneWithWhereWithoutSellingPricesInput, Prisma.FuelPriceUpdateWithoutSellingPricesInput>, Prisma.FuelPriceUncheckedUpdateWithoutSellingPricesInput>
+}
+
 export type FuelPriceCreateWithoutFuelTypeInput = {
   priceMinor?: number | null
   currency: string
@@ -888,6 +916,7 @@ export type FuelPriceCreateWithoutFuelTypeInput = {
   interval?: string | null
   freshness?: string | null
   lastSeenAt?: Date | string | null
+  sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutReferencePriceInput
 }
 
 export type FuelPriceUncheckedCreateWithoutFuelTypeInput = {
@@ -913,6 +942,7 @@ export type FuelPriceUncheckedCreateWithoutFuelTypeInput = {
   interval?: string | null
   freshness?: string | null
   lastSeenAt?: Date | string | null
+  sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutReferencePriceInput
 }
 
 export type FuelPriceCreateOrConnectWithoutFuelTypeInput = {
@@ -970,6 +1000,124 @@ export type FuelPriceScalarWhereInput = {
   lastSeenAt?: Prisma.DateTimeNullableFilter<"FuelPrice"> | Date | string | null
 }
 
+export type FuelPriceCreateWithoutSellingPricesInput = {
+  priceMinor?: number | null
+  currency: string
+  source?: string | null
+  fetchedAt?: Date | string
+  provenance?: string
+  provider?: string | null
+  market?: string | null
+  fuelCode?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  providerFuelCode?: string | null
+  providerPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  providerUnit?: string | null
+  conversionDivisor?: number | null
+  unit?: string | null
+  effectiveAt?: Date | string | null
+  seriesKey?: string | null
+  providerSeriesId?: string | null
+  kind?: string | null
+  interval?: string | null
+  freshness?: string | null
+  lastSeenAt?: Date | string | null
+  fuelType: Prisma.FuelTypeCreateNestedOneWithoutPricesInput
+}
+
+export type FuelPriceUncheckedCreateWithoutSellingPricesInput = {
+  id?: number
+  fuelTypeId: number
+  priceMinor?: number | null
+  currency: string
+  source?: string | null
+  fetchedAt?: Date | string
+  provenance?: string
+  provider?: string | null
+  market?: string | null
+  fuelCode?: string | null
+  price?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  providerFuelCode?: string | null
+  providerPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  providerUnit?: string | null
+  conversionDivisor?: number | null
+  unit?: string | null
+  effectiveAt?: Date | string | null
+  seriesKey?: string | null
+  providerSeriesId?: string | null
+  kind?: string | null
+  interval?: string | null
+  freshness?: string | null
+  lastSeenAt?: Date | string | null
+}
+
+export type FuelPriceCreateOrConnectWithoutSellingPricesInput = {
+  where: Prisma.FuelPriceWhereUniqueInput
+  create: Prisma.XOR<Prisma.FuelPriceCreateWithoutSellingPricesInput, Prisma.FuelPriceUncheckedCreateWithoutSellingPricesInput>
+}
+
+export type FuelPriceUpsertWithoutSellingPricesInput = {
+  update: Prisma.XOR<Prisma.FuelPriceUpdateWithoutSellingPricesInput, Prisma.FuelPriceUncheckedUpdateWithoutSellingPricesInput>
+  create: Prisma.XOR<Prisma.FuelPriceCreateWithoutSellingPricesInput, Prisma.FuelPriceUncheckedCreateWithoutSellingPricesInput>
+  where?: Prisma.FuelPriceWhereInput
+}
+
+export type FuelPriceUpdateToOneWithWhereWithoutSellingPricesInput = {
+  where?: Prisma.FuelPriceWhereInput
+  data: Prisma.XOR<Prisma.FuelPriceUpdateWithoutSellingPricesInput, Prisma.FuelPriceUncheckedUpdateWithoutSellingPricesInput>
+}
+
+export type FuelPriceUpdateWithoutSellingPricesInput = {
+  priceMinor?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fetchedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provenance?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  market?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fuelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  providerFuelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  providerUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversionDivisor?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  freshness?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  fuelType?: Prisma.FuelTypeUpdateOneRequiredWithoutPricesNestedInput
+}
+
+export type FuelPriceUncheckedUpdateWithoutSellingPricesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  fuelTypeId?: Prisma.IntFieldUpdateOperationsInput | number
+  priceMinor?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fetchedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  provenance?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  market?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fuelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  price?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  providerFuelCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  providerUnit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  conversionDivisor?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  effectiveAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  seriesKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerSeriesId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  interval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  freshness?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+}
+
 export type FuelPriceCreateManyFuelTypeInput = {
   id?: number
   priceMinor?: number | null
@@ -1017,6 +1165,7 @@ export type FuelPriceUpdateWithoutFuelTypeInput = {
   interval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freshness?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellingPrices?: Prisma.SellingPriceUpdateManyWithoutReferencePriceNestedInput
 }
 
 export type FuelPriceUncheckedUpdateWithoutFuelTypeInput = {
@@ -1042,6 +1191,7 @@ export type FuelPriceUncheckedUpdateWithoutFuelTypeInput = {
   interval?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   freshness?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastSeenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutReferencePriceNestedInput
 }
 
 export type FuelPriceUncheckedUpdateManyWithoutFuelTypeInput = {
@@ -1070,6 +1220,35 @@ export type FuelPriceUncheckedUpdateManyWithoutFuelTypeInput = {
 }
 
 
+/**
+ * Count Type FuelPriceCountOutputType
+ */
+
+export type FuelPriceCountOutputType = {
+  sellingPrices: number
+}
+
+export type FuelPriceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  sellingPrices?: boolean | FuelPriceCountOutputTypeCountSellingPricesArgs
+}
+
+/**
+ * FuelPriceCountOutputType without action
+ */
+export type FuelPriceCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FuelPriceCountOutputType
+   */
+  select?: Prisma.FuelPriceCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * FuelPriceCountOutputType without action
+ */
+export type FuelPriceCountOutputTypeCountSellingPricesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SellingPriceWhereInput
+}
+
 
 export type FuelPriceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1096,6 +1275,8 @@ export type FuelPriceSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   freshness?: boolean
   lastSeenAt?: boolean
   fuelType?: boolean | Prisma.FuelTypeDefaultArgs<ExtArgs>
+  sellingPrices?: boolean | Prisma.FuelPrice$sellingPricesArgs<ExtArgs>
+  _count?: boolean | Prisma.FuelPriceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fuelPrice"]>
 
 export type FuelPriceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1181,6 +1362,8 @@ export type FuelPriceSelectScalar = {
 export type FuelPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fuelTypeId" | "priceMinor" | "currency" | "source" | "fetchedAt" | "provenance" | "provider" | "market" | "fuelCode" | "price" | "providerFuelCode" | "providerPrice" | "providerUnit" | "conversionDivisor" | "unit" | "effectiveAt" | "seriesKey" | "providerSeriesId" | "kind" | "interval" | "freshness" | "lastSeenAt", ExtArgs["result"]["fuelPrice"]>
 export type FuelPriceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fuelType?: boolean | Prisma.FuelTypeDefaultArgs<ExtArgs>
+  sellingPrices?: boolean | Prisma.FuelPrice$sellingPricesArgs<ExtArgs>
+  _count?: boolean | Prisma.FuelPriceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FuelPriceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   fuelType?: boolean | Prisma.FuelTypeDefaultArgs<ExtArgs>
@@ -1193,6 +1376,7 @@ export type $FuelPricePayload<ExtArgs extends runtime.Types.Extensions.InternalA
   name: "FuelPrice"
   objects: {
     fuelType: Prisma.$FuelTypePayload<ExtArgs>
+    sellingPrices: Prisma.$SellingPricePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1613,6 +1797,7 @@ readonly fields: FuelPriceFieldRefs;
 export interface Prisma__FuelPriceClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   fuelType<T extends Prisma.FuelTypeDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FuelTypeDefaultArgs<ExtArgs>>): Prisma.Prisma__FuelTypeClient<runtime.Types.Result.GetResult<Prisma.$FuelTypePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  sellingPrices<T extends Prisma.FuelPrice$sellingPricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FuelPrice$sellingPricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SellingPricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2063,6 +2248,30 @@ export type FuelPriceDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many FuelPrices to delete.
    */
   limit?: number
+}
+
+/**
+ * FuelPrice.sellingPrices
+ */
+export type FuelPrice$sellingPricesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SellingPrice
+   */
+  select?: Prisma.SellingPriceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SellingPrice
+   */
+  omit?: Prisma.SellingPriceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SellingPriceInclude<ExtArgs> | null
+  where?: Prisma.SellingPriceWhereInput
+  orderBy?: Prisma.SellingPriceOrderByWithRelationInput | Prisma.SellingPriceOrderByWithRelationInput[]
+  cursor?: Prisma.SellingPriceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SellingPriceScalarFieldEnum | Prisma.SellingPriceScalarFieldEnum[]
 }
 
 /**

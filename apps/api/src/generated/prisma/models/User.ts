@@ -283,6 +283,7 @@ export type UserWhereInput = {
   sellingPrices?: Prisma.SellingPriceListRelationFilter
   orderQuotes?: Prisma.OrderQuoteListRelationFilter
   confirmedPayments?: Prisma.PaymentListRelationFilter
+  pricingPolicies?: Prisma.PricingPolicyListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -311,6 +312,7 @@ export type UserOrderByWithRelationInput = {
   sellingPrices?: Prisma.SellingPriceOrderByRelationAggregateInput
   orderQuotes?: Prisma.OrderQuoteOrderByRelationAggregateInput
   confirmedPayments?: Prisma.PaymentOrderByRelationAggregateInput
+  pricingPolicies?: Prisma.PricingPolicyOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -342,6 +344,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   sellingPrices?: Prisma.SellingPriceListRelationFilter
   orderQuotes?: Prisma.OrderQuoteListRelationFilter
   confirmedPayments?: Prisma.PaymentListRelationFilter
+  pricingPolicies?: Prisma.PricingPolicyListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -401,6 +404,7 @@ export type UserCreateInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -427,6 +431,7 @@ export type UserUncheckedCreateInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUpdateInput = {
@@ -452,6 +457,7 @@ export type UserUpdateInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -478,6 +484,7 @@ export type UserUncheckedUpdateInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -601,6 +608,20 @@ export type UserUpdateOneRequiredWithoutSellingPricesNestedInput = {
   upsert?: Prisma.UserUpsertWithoutSellingPricesInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSellingPricesInput, Prisma.UserUpdateWithoutSellingPricesInput>, Prisma.UserUncheckedUpdateWithoutSellingPricesInput>
+}
+
+export type UserCreateNestedOneWithoutPricingPoliciesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPricingPoliciesInput, Prisma.UserUncheckedCreateWithoutPricingPoliciesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPricingPoliciesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPricingPoliciesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPricingPoliciesInput, Prisma.UserUncheckedCreateWithoutPricingPoliciesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPricingPoliciesInput
+  upsert?: Prisma.UserUpsertWithoutPricingPoliciesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPricingPoliciesInput, Prisma.UserUpdateWithoutPricingPoliciesInput>, Prisma.UserUncheckedUpdateWithoutPricingPoliciesInput>
 }
 
 export type UserCreateNestedOneWithoutOrderQuotesInput = {
@@ -893,6 +914,7 @@ export type UserCreateWithoutSellingPricesInput = {
   attendance?: Prisma.AttendanceRecordCreateNestedManyWithoutEmployeeInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutSellingPricesInput = {
@@ -918,6 +940,7 @@ export type UserUncheckedCreateWithoutSellingPricesInput = {
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutEmployeeInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutSellingPricesInput = {
@@ -958,6 +981,7 @@ export type UserUpdateWithoutSellingPricesInput = {
   attendance?: Prisma.AttendanceRecordUpdateManyWithoutEmployeeNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSellingPricesInput = {
@@ -981,6 +1005,125 @@ export type UserUncheckedUpdateWithoutSellingPricesInput = {
   passwordRecovery?: Prisma.PasswordRecoveryUncheckedUpdateOneWithoutUserNestedInput
   shifts?: Prisma.ShiftUncheckedUpdateManyWithoutEmployeeNestedInput
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
+  confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
+}
+
+export type UserCreateWithoutPricingPoliciesInput = {
+  name: string
+  email: string
+  passwordHash: string
+  isActive?: boolean
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  role: Prisma.RoleCreateNestedOneWithoutUsersInput
+  station?: Prisma.StationCreateNestedOneWithoutUsersInput
+  managedStation?: Prisma.StationCreateNestedOneWithoutManagerInput
+  customerOrders?: Prisma.FuelOrderCreateNestedManyWithoutUserInput
+  createdOrders?: Prisma.FuelOrderCreateNestedManyWithoutCreatorInput
+  assignedOrders?: Prisma.FuelOrderCreateNestedManyWithoutAssigneeInput
+  orderEvents?: Prisma.OrderEventCreateNestedManyWithoutActorInput
+  handledCallSessions?: Prisma.CallSessionCreateNestedManyWithoutHandoffUserInput
+  refreshSessions?: Prisma.RefreshSessionCreateNestedManyWithoutUserInput
+  passwordRecovery?: Prisma.PasswordRecoveryCreateNestedOneWithoutUserInput
+  shifts?: Prisma.ShiftCreateNestedManyWithoutEmployeeInput
+  attendance?: Prisma.AttendanceRecordCreateNestedManyWithoutEmployeeInput
+  sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
+  orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
+  confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+}
+
+export type UserUncheckedCreateWithoutPricingPoliciesInput = {
+  id?: number
+  name: string
+  email: string
+  passwordHash: string
+  isActive?: boolean
+  tokenVersion?: number
+  roleId: number
+  stationId?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  managedStation?: Prisma.StationUncheckedCreateNestedOneWithoutManagerInput
+  customerOrders?: Prisma.FuelOrderUncheckedCreateNestedManyWithoutUserInput
+  createdOrders?: Prisma.FuelOrderUncheckedCreateNestedManyWithoutCreatorInput
+  assignedOrders?: Prisma.FuelOrderUncheckedCreateNestedManyWithoutAssigneeInput
+  orderEvents?: Prisma.OrderEventUncheckedCreateNestedManyWithoutActorInput
+  handledCallSessions?: Prisma.CallSessionUncheckedCreateNestedManyWithoutHandoffUserInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedCreateNestedManyWithoutUserInput
+  passwordRecovery?: Prisma.PasswordRecoveryUncheckedCreateNestedOneWithoutUserInput
+  shifts?: Prisma.ShiftUncheckedCreateNestedManyWithoutEmployeeInput
+  attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutEmployeeInput
+  sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
+  orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
+  confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+}
+
+export type UserCreateOrConnectWithoutPricingPoliciesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPricingPoliciesInput, Prisma.UserUncheckedCreateWithoutPricingPoliciesInput>
+}
+
+export type UserUpsertWithoutPricingPoliciesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPricingPoliciesInput, Prisma.UserUncheckedUpdateWithoutPricingPoliciesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPricingPoliciesInput, Prisma.UserUncheckedCreateWithoutPricingPoliciesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPricingPoliciesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPricingPoliciesInput, Prisma.UserUncheckedUpdateWithoutPricingPoliciesInput>
+}
+
+export type UserUpdateWithoutPricingPoliciesInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  role?: Prisma.RoleUpdateOneRequiredWithoutUsersNestedInput
+  station?: Prisma.StationUpdateOneWithoutUsersNestedInput
+  managedStation?: Prisma.StationUpdateOneWithoutManagerNestedInput
+  customerOrders?: Prisma.FuelOrderUpdateManyWithoutUserNestedInput
+  createdOrders?: Prisma.FuelOrderUpdateManyWithoutCreatorNestedInput
+  assignedOrders?: Prisma.FuelOrderUpdateManyWithoutAssigneeNestedInput
+  orderEvents?: Prisma.OrderEventUpdateManyWithoutActorNestedInput
+  handledCallSessions?: Prisma.CallSessionUpdateManyWithoutHandoffUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUpdateManyWithoutUserNestedInput
+  passwordRecovery?: Prisma.PasswordRecoveryUpdateOneWithoutUserNestedInput
+  shifts?: Prisma.ShiftUpdateManyWithoutEmployeeNestedInput
+  attendance?: Prisma.AttendanceRecordUpdateManyWithoutEmployeeNestedInput
+  sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
+  orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
+  confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPricingPoliciesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  roleId?: Prisma.IntFieldUpdateOperationsInput | number
+  stationId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  managedStation?: Prisma.StationUncheckedUpdateOneWithoutManagerNestedInput
+  customerOrders?: Prisma.FuelOrderUncheckedUpdateManyWithoutUserNestedInput
+  createdOrders?: Prisma.FuelOrderUncheckedUpdateManyWithoutCreatorNestedInput
+  assignedOrders?: Prisma.FuelOrderUncheckedUpdateManyWithoutAssigneeNestedInput
+  orderEvents?: Prisma.OrderEventUncheckedUpdateManyWithoutActorNestedInput
+  handledCallSessions?: Prisma.CallSessionUncheckedUpdateManyWithoutHandoffUserNestedInput
+  refreshSessions?: Prisma.RefreshSessionUncheckedUpdateManyWithoutUserNestedInput
+  passwordRecovery?: Prisma.PasswordRecoveryUncheckedUpdateOneWithoutUserNestedInput
+  shifts?: Prisma.ShiftUncheckedUpdateManyWithoutEmployeeNestedInput
+  attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutEmployeeNestedInput
+  sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
 }
@@ -1007,6 +1150,7 @@ export type UserCreateWithoutOrderQuotesInput = {
   attendance?: Prisma.AttendanceRecordCreateNestedManyWithoutEmployeeInput
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutOrderQuotesInput = {
@@ -1032,6 +1176,7 @@ export type UserUncheckedCreateWithoutOrderQuotesInput = {
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutEmployeeInput
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutOrderQuotesInput = {
@@ -1072,6 +1217,7 @@ export type UserUpdateWithoutOrderQuotesInput = {
   attendance?: Prisma.AttendanceRecordUpdateManyWithoutEmployeeNestedInput
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrderQuotesInput = {
@@ -1097,6 +1243,7 @@ export type UserUncheckedUpdateWithoutOrderQuotesInput = {
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateWithoutManagedStationInput = {
@@ -1121,6 +1268,7 @@ export type UserCreateWithoutManagedStationInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutManagedStationInput = {
@@ -1146,6 +1294,7 @@ export type UserUncheckedCreateWithoutManagedStationInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutManagedStationInput = {
@@ -1175,6 +1324,7 @@ export type UserCreateWithoutStationInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutStationInput = {
@@ -1200,6 +1350,7 @@ export type UserUncheckedCreateWithoutStationInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutStationInput = {
@@ -1245,6 +1396,7 @@ export type UserUpdateWithoutManagedStationInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManagedStationInput = {
@@ -1270,6 +1422,7 @@ export type UserUncheckedUpdateWithoutManagedStationInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutStationInput = {
@@ -1326,6 +1479,7 @@ export type UserCreateWithoutRoleInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutRoleInput = {
@@ -1351,6 +1505,7 @@ export type UserUncheckedCreateWithoutRoleInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutRoleInput = {
@@ -1401,6 +1556,7 @@ export type UserCreateWithoutPasswordRecoveryInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutPasswordRecoveryInput = {
@@ -1426,6 +1582,7 @@ export type UserUncheckedCreateWithoutPasswordRecoveryInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutPasswordRecoveryInput = {
@@ -1466,6 +1623,7 @@ export type UserUpdateWithoutPasswordRecoveryInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordRecoveryInput = {
@@ -1491,6 +1649,7 @@ export type UserUncheckedUpdateWithoutPasswordRecoveryInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateWithoutShiftsInput = {
@@ -1515,6 +1674,7 @@ export type UserCreateWithoutShiftsInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutShiftsInput = {
@@ -1540,6 +1700,7 @@ export type UserUncheckedCreateWithoutShiftsInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutShiftsInput = {
@@ -1580,6 +1741,7 @@ export type UserUpdateWithoutShiftsInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShiftsInput = {
@@ -1605,6 +1767,7 @@ export type UserUncheckedUpdateWithoutShiftsInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateWithoutAttendanceInput = {
@@ -1629,6 +1792,7 @@ export type UserCreateWithoutAttendanceInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutAttendanceInput = {
@@ -1654,6 +1818,7 @@ export type UserUncheckedCreateWithoutAttendanceInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutAttendanceInput = {
@@ -1694,6 +1859,7 @@ export type UserUpdateWithoutAttendanceInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttendanceInput = {
@@ -1719,6 +1885,7 @@ export type UserUncheckedUpdateWithoutAttendanceInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateWithoutRefreshSessionsInput = {
@@ -1743,6 +1910,7 @@ export type UserCreateWithoutRefreshSessionsInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutRefreshSessionsInput = {
@@ -1768,6 +1936,7 @@ export type UserUncheckedCreateWithoutRefreshSessionsInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutRefreshSessionsInput = {
@@ -1808,6 +1977,7 @@ export type UserUpdateWithoutRefreshSessionsInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
@@ -1833,6 +2003,7 @@ export type UserUncheckedUpdateWithoutRefreshSessionsInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateWithoutCustomerOrdersInput = {
@@ -1857,6 +2028,7 @@ export type UserCreateWithoutCustomerOrdersInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutCustomerOrdersInput = {
@@ -1882,6 +2054,7 @@ export type UserUncheckedCreateWithoutCustomerOrdersInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutCustomerOrdersInput = {
@@ -1911,6 +2084,7 @@ export type UserCreateWithoutCreatedOrdersInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutCreatedOrdersInput = {
@@ -1936,6 +2110,7 @@ export type UserUncheckedCreateWithoutCreatedOrdersInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutCreatedOrdersInput = {
@@ -1965,6 +2140,7 @@ export type UserCreateWithoutAssignedOrdersInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutAssignedOrdersInput = {
@@ -1990,6 +2166,7 @@ export type UserUncheckedCreateWithoutAssignedOrdersInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutAssignedOrdersInput = {
@@ -2030,6 +2207,7 @@ export type UserUpdateWithoutCustomerOrdersInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCustomerOrdersInput = {
@@ -2055,6 +2233,7 @@ export type UserUncheckedUpdateWithoutCustomerOrdersInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUpsertWithoutCreatedOrdersInput = {
@@ -2090,6 +2269,7 @@ export type UserUpdateWithoutCreatedOrdersInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCreatedOrdersInput = {
@@ -2115,6 +2295,7 @@ export type UserUncheckedUpdateWithoutCreatedOrdersInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUpsertWithoutAssignedOrdersInput = {
@@ -2150,6 +2331,7 @@ export type UserUpdateWithoutAssignedOrdersInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignedOrdersInput = {
@@ -2175,6 +2357,7 @@ export type UserUncheckedUpdateWithoutAssignedOrdersInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateWithoutOrderEventsInput = {
@@ -2199,6 +2382,7 @@ export type UserCreateWithoutOrderEventsInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutOrderEventsInput = {
@@ -2224,6 +2408,7 @@ export type UserUncheckedCreateWithoutOrderEventsInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutOrderEventsInput = {
@@ -2264,6 +2449,7 @@ export type UserUpdateWithoutOrderEventsInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrderEventsInput = {
@@ -2289,6 +2475,7 @@ export type UserUncheckedUpdateWithoutOrderEventsInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateWithoutConfirmedPaymentsInput = {
@@ -2313,6 +2500,7 @@ export type UserCreateWithoutConfirmedPaymentsInput = {
   attendance?: Prisma.AttendanceRecordCreateNestedManyWithoutEmployeeInput
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutConfirmedPaymentsInput = {
@@ -2338,6 +2526,7 @@ export type UserUncheckedCreateWithoutConfirmedPaymentsInput = {
   attendance?: Prisma.AttendanceRecordUncheckedCreateNestedManyWithoutEmployeeInput
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutConfirmedPaymentsInput = {
@@ -2378,6 +2567,7 @@ export type UserUpdateWithoutConfirmedPaymentsInput = {
   attendance?: Prisma.AttendanceRecordUpdateManyWithoutEmployeeNestedInput
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConfirmedPaymentsInput = {
@@ -2403,6 +2593,7 @@ export type UserUncheckedUpdateWithoutConfirmedPaymentsInput = {
   attendance?: Prisma.AttendanceRecordUncheckedUpdateManyWithoutEmployeeNestedInput
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateWithoutHandledCallSessionsInput = {
@@ -2427,6 +2618,7 @@ export type UserCreateWithoutHandledCallSessionsInput = {
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserUncheckedCreateWithoutHandledCallSessionsInput = {
@@ -2452,6 +2644,7 @@ export type UserUncheckedCreateWithoutHandledCallSessionsInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutCreatorInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutCustomerInput
   confirmedPayments?: Prisma.PaymentUncheckedCreateNestedManyWithoutConfirmerInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutUpdaterInput
 }
 
 export type UserCreateOrConnectWithoutHandledCallSessionsInput = {
@@ -2492,6 +2685,7 @@ export type UserUpdateWithoutHandledCallSessionsInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHandledCallSessionsInput = {
@@ -2517,6 +2711,7 @@ export type UserUncheckedUpdateWithoutHandledCallSessionsInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserCreateManyStationInput = {
@@ -2553,6 +2748,7 @@ export type UserUpdateWithoutStationInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStationInput = {
@@ -2578,6 +2774,7 @@ export type UserUncheckedUpdateWithoutStationInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutStationInput = {
@@ -2626,6 +2823,7 @@ export type UserUpdateWithoutRoleInput = {
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoleInput = {
@@ -2651,6 +2849,7 @@ export type UserUncheckedUpdateWithoutRoleInput = {
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutCreatorNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutCustomerNestedInput
   confirmedPayments?: Prisma.PaymentUncheckedUpdateManyWithoutConfirmerNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutUpdaterNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutRoleInput = {
@@ -2682,6 +2881,7 @@ export type UserCountOutputType = {
   sellingPrices: number
   orderQuotes: number
   confirmedPayments: number
+  pricingPolicies: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2696,6 +2896,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   sellingPrices?: boolean | UserCountOutputTypeCountSellingPricesArgs
   orderQuotes?: boolean | UserCountOutputTypeCountOrderQuotesArgs
   confirmedPayments?: boolean | UserCountOutputTypeCountConfirmedPaymentsArgs
+  pricingPolicies?: boolean | UserCountOutputTypeCountPricingPoliciesArgs
 }
 
 /**
@@ -2785,6 +2986,13 @@ export type UserCountOutputTypeCountConfirmedPaymentsArgs<ExtArgs extends runtim
   where?: Prisma.PaymentWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPricingPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PricingPolicyWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2812,6 +3020,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   sellingPrices?: boolean | Prisma.User$sellingPricesArgs<ExtArgs>
   orderQuotes?: boolean | Prisma.User$orderQuotesArgs<ExtArgs>
   confirmedPayments?: boolean | Prisma.User$confirmedPaymentsArgs<ExtArgs>
+  pricingPolicies?: boolean | Prisma.User$pricingPoliciesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2875,6 +3084,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   sellingPrices?: boolean | Prisma.User$sellingPricesArgs<ExtArgs>
   orderQuotes?: boolean | Prisma.User$orderQuotesArgs<ExtArgs>
   confirmedPayments?: boolean | Prisma.User$confirmedPaymentsArgs<ExtArgs>
+  pricingPolicies?: boolean | Prisma.User$pricingPoliciesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2904,6 +3114,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     sellingPrices: Prisma.$SellingPricePayload<ExtArgs>[]
     orderQuotes: Prisma.$OrderQuotePayload<ExtArgs>[]
     confirmedPayments: Prisma.$PaymentPayload<ExtArgs>[]
+    pricingPolicies: Prisma.$PricingPolicyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -3325,6 +3536,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   sellingPrices<T extends Prisma.User$sellingPricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$sellingPricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SellingPricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderQuotes<T extends Prisma.User$orderQuotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$orderQuotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderQuotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   confirmedPayments<T extends Prisma.User$confirmedPaymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$confirmedPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pricingPolicies<T extends Prisma.User$pricingPoliciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pricingPoliciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PricingPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4083,6 +4295,30 @@ export type User$confirmedPaymentsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+}
+
+/**
+ * User.pricingPolicies
+ */
+export type User$pricingPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PricingPolicy
+   */
+  select?: Prisma.PricingPolicySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PricingPolicy
+   */
+  omit?: Prisma.PricingPolicyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PricingPolicyInclude<ExtArgs> | null
+  where?: Prisma.PricingPolicyWhereInput
+  orderBy?: Prisma.PricingPolicyOrderByWithRelationInput | Prisma.PricingPolicyOrderByWithRelationInput[]
+  cursor?: Prisma.PricingPolicyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PricingPolicyScalarFieldEnum | Prisma.PricingPolicyScalarFieldEnum[]
 }
 
 /**

@@ -205,6 +205,7 @@ export type FuelTypeWhereInput = {
   orders?: Prisma.FuelOrderListRelationFilter
   sellingPrices?: Prisma.SellingPriceListRelationFilter
   orderQuotes?: Prisma.OrderQuoteListRelationFilter
+  pricingPolicies?: Prisma.PricingPolicyListRelationFilter
 }
 
 export type FuelTypeOrderByWithRelationInput = {
@@ -216,6 +217,7 @@ export type FuelTypeOrderByWithRelationInput = {
   orders?: Prisma.FuelOrderOrderByRelationAggregateInput
   sellingPrices?: Prisma.SellingPriceOrderByRelationAggregateInput
   orderQuotes?: Prisma.OrderQuoteOrderByRelationAggregateInput
+  pricingPolicies?: Prisma.PricingPolicyOrderByRelationAggregateInput
 }
 
 export type FuelTypeWhereUniqueInput = Prisma.AtLeast<{
@@ -230,6 +232,7 @@ export type FuelTypeWhereUniqueInput = Prisma.AtLeast<{
   orders?: Prisma.FuelOrderListRelationFilter
   sellingPrices?: Prisma.SellingPriceListRelationFilter
   orderQuotes?: Prisma.OrderQuoteListRelationFilter
+  pricingPolicies?: Prisma.PricingPolicyListRelationFilter
 }, "id" | "code">
 
 export type FuelTypeOrderByWithAggregationInput = {
@@ -260,6 +263,7 @@ export type FuelTypeCreateInput = {
   orders?: Prisma.FuelOrderCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeUncheckedCreateInput = {
@@ -271,6 +275,7 @@ export type FuelTypeUncheckedCreateInput = {
   orders?: Prisma.FuelOrderUncheckedCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeUpdateInput = {
@@ -281,6 +286,7 @@ export type FuelTypeUpdateInput = {
   orders?: Prisma.FuelOrderUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeUncheckedUpdateInput = {
@@ -292,6 +298,7 @@ export type FuelTypeUncheckedUpdateInput = {
   orders?: Prisma.FuelOrderUncheckedUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeCreateManyInput = {
@@ -382,6 +389,20 @@ export type FuelTypeUpdateOneRequiredWithoutSellingPricesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.FuelTypeUpdateToOneWithWhereWithoutSellingPricesInput, Prisma.FuelTypeUpdateWithoutSellingPricesInput>, Prisma.FuelTypeUncheckedUpdateWithoutSellingPricesInput>
 }
 
+export type FuelTypeCreateNestedOneWithoutPricingPoliciesInput = {
+  create?: Prisma.XOR<Prisma.FuelTypeCreateWithoutPricingPoliciesInput, Prisma.FuelTypeUncheckedCreateWithoutPricingPoliciesInput>
+  connectOrCreate?: Prisma.FuelTypeCreateOrConnectWithoutPricingPoliciesInput
+  connect?: Prisma.FuelTypeWhereUniqueInput
+}
+
+export type FuelTypeUpdateOneRequiredWithoutPricingPoliciesNestedInput = {
+  create?: Prisma.XOR<Prisma.FuelTypeCreateWithoutPricingPoliciesInput, Prisma.FuelTypeUncheckedCreateWithoutPricingPoliciesInput>
+  connectOrCreate?: Prisma.FuelTypeCreateOrConnectWithoutPricingPoliciesInput
+  upsert?: Prisma.FuelTypeUpsertWithoutPricingPoliciesInput
+  connect?: Prisma.FuelTypeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.FuelTypeUpdateToOneWithWhereWithoutPricingPoliciesInput, Prisma.FuelTypeUpdateWithoutPricingPoliciesInput>, Prisma.FuelTypeUncheckedUpdateWithoutPricingPoliciesInput>
+}
+
 export type FuelTypeCreateNestedOneWithoutOrderQuotesInput = {
   create?: Prisma.XOR<Prisma.FuelTypeCreateWithoutOrderQuotesInput, Prisma.FuelTypeUncheckedCreateWithoutOrderQuotesInput>
   connectOrCreate?: Prisma.FuelTypeCreateOrConnectWithoutOrderQuotesInput
@@ -431,6 +452,7 @@ export type FuelTypeCreateWithoutPricesInput = {
   orders?: Prisma.FuelOrderCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeUncheckedCreateWithoutPricesInput = {
@@ -441,6 +463,7 @@ export type FuelTypeUncheckedCreateWithoutPricesInput = {
   orders?: Prisma.FuelOrderUncheckedCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeCreateOrConnectWithoutPricesInput = {
@@ -466,6 +489,7 @@ export type FuelTypeUpdateWithoutPricesInput = {
   orders?: Prisma.FuelOrderUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeUncheckedUpdateWithoutPricesInput = {
@@ -476,6 +500,7 @@ export type FuelTypeUncheckedUpdateWithoutPricesInput = {
   orders?: Prisma.FuelOrderUncheckedUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeCreateWithoutSellingPricesInput = {
@@ -485,6 +510,7 @@ export type FuelTypeCreateWithoutSellingPricesInput = {
   tanks?: Prisma.TankCreateNestedManyWithoutFuelTypeInput
   orders?: Prisma.FuelOrderCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeUncheckedCreateWithoutSellingPricesInput = {
@@ -495,6 +521,7 @@ export type FuelTypeUncheckedCreateWithoutSellingPricesInput = {
   tanks?: Prisma.TankUncheckedCreateNestedManyWithoutFuelTypeInput
   orders?: Prisma.FuelOrderUncheckedCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeCreateOrConnectWithoutSellingPricesInput = {
@@ -520,6 +547,7 @@ export type FuelTypeUpdateWithoutSellingPricesInput = {
   tanks?: Prisma.TankUpdateManyWithoutFuelTypeNestedInput
   orders?: Prisma.FuelOrderUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeUncheckedUpdateWithoutSellingPricesInput = {
@@ -530,6 +558,65 @@ export type FuelTypeUncheckedUpdateWithoutSellingPricesInput = {
   tanks?: Prisma.TankUncheckedUpdateManyWithoutFuelTypeNestedInput
   orders?: Prisma.FuelOrderUncheckedUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutFuelTypeNestedInput
+}
+
+export type FuelTypeCreateWithoutPricingPoliciesInput = {
+  name: string
+  code: string
+  prices?: Prisma.FuelPriceCreateNestedManyWithoutFuelTypeInput
+  tanks?: Prisma.TankCreateNestedManyWithoutFuelTypeInput
+  orders?: Prisma.FuelOrderCreateNestedManyWithoutFuelTypeInput
+  sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutFuelTypeInput
+  orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutFuelTypeInput
+}
+
+export type FuelTypeUncheckedCreateWithoutPricingPoliciesInput = {
+  id?: number
+  name: string
+  code: string
+  prices?: Prisma.FuelPriceUncheckedCreateNestedManyWithoutFuelTypeInput
+  tanks?: Prisma.TankUncheckedCreateNestedManyWithoutFuelTypeInput
+  orders?: Prisma.FuelOrderUncheckedCreateNestedManyWithoutFuelTypeInput
+  sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutFuelTypeInput
+  orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutFuelTypeInput
+}
+
+export type FuelTypeCreateOrConnectWithoutPricingPoliciesInput = {
+  where: Prisma.FuelTypeWhereUniqueInput
+  create: Prisma.XOR<Prisma.FuelTypeCreateWithoutPricingPoliciesInput, Prisma.FuelTypeUncheckedCreateWithoutPricingPoliciesInput>
+}
+
+export type FuelTypeUpsertWithoutPricingPoliciesInput = {
+  update: Prisma.XOR<Prisma.FuelTypeUpdateWithoutPricingPoliciesInput, Prisma.FuelTypeUncheckedUpdateWithoutPricingPoliciesInput>
+  create: Prisma.XOR<Prisma.FuelTypeCreateWithoutPricingPoliciesInput, Prisma.FuelTypeUncheckedCreateWithoutPricingPoliciesInput>
+  where?: Prisma.FuelTypeWhereInput
+}
+
+export type FuelTypeUpdateToOneWithWhereWithoutPricingPoliciesInput = {
+  where?: Prisma.FuelTypeWhereInput
+  data: Prisma.XOR<Prisma.FuelTypeUpdateWithoutPricingPoliciesInput, Prisma.FuelTypeUncheckedUpdateWithoutPricingPoliciesInput>
+}
+
+export type FuelTypeUpdateWithoutPricingPoliciesInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  prices?: Prisma.FuelPriceUpdateManyWithoutFuelTypeNestedInput
+  tanks?: Prisma.TankUpdateManyWithoutFuelTypeNestedInput
+  orders?: Prisma.FuelOrderUpdateManyWithoutFuelTypeNestedInput
+  sellingPrices?: Prisma.SellingPriceUpdateManyWithoutFuelTypeNestedInput
+  orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutFuelTypeNestedInput
+}
+
+export type FuelTypeUncheckedUpdateWithoutPricingPoliciesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  prices?: Prisma.FuelPriceUncheckedUpdateManyWithoutFuelTypeNestedInput
+  tanks?: Prisma.TankUncheckedUpdateManyWithoutFuelTypeNestedInput
+  orders?: Prisma.FuelOrderUncheckedUpdateManyWithoutFuelTypeNestedInput
+  sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutFuelTypeNestedInput
+  orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeCreateWithoutOrderQuotesInput = {
@@ -539,6 +626,7 @@ export type FuelTypeCreateWithoutOrderQuotesInput = {
   tanks?: Prisma.TankCreateNestedManyWithoutFuelTypeInput
   orders?: Prisma.FuelOrderCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeUncheckedCreateWithoutOrderQuotesInput = {
@@ -549,6 +637,7 @@ export type FuelTypeUncheckedCreateWithoutOrderQuotesInput = {
   tanks?: Prisma.TankUncheckedCreateNestedManyWithoutFuelTypeInput
   orders?: Prisma.FuelOrderUncheckedCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeCreateOrConnectWithoutOrderQuotesInput = {
@@ -574,6 +663,7 @@ export type FuelTypeUpdateWithoutOrderQuotesInput = {
   tanks?: Prisma.TankUpdateManyWithoutFuelTypeNestedInput
   orders?: Prisma.FuelOrderUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeUncheckedUpdateWithoutOrderQuotesInput = {
@@ -584,6 +674,7 @@ export type FuelTypeUncheckedUpdateWithoutOrderQuotesInput = {
   tanks?: Prisma.TankUncheckedUpdateManyWithoutFuelTypeNestedInput
   orders?: Prisma.FuelOrderUncheckedUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeCreateWithoutTanksInput = {
@@ -593,6 +684,7 @@ export type FuelTypeCreateWithoutTanksInput = {
   orders?: Prisma.FuelOrderCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeUncheckedCreateWithoutTanksInput = {
@@ -603,6 +695,7 @@ export type FuelTypeUncheckedCreateWithoutTanksInput = {
   orders?: Prisma.FuelOrderUncheckedCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeCreateOrConnectWithoutTanksInput = {
@@ -628,6 +721,7 @@ export type FuelTypeUpdateWithoutTanksInput = {
   orders?: Prisma.FuelOrderUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeUncheckedUpdateWithoutTanksInput = {
@@ -638,6 +732,7 @@ export type FuelTypeUncheckedUpdateWithoutTanksInput = {
   orders?: Prisma.FuelOrderUncheckedUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeCreateWithoutOrdersInput = {
@@ -647,6 +742,7 @@ export type FuelTypeCreateWithoutOrdersInput = {
   tanks?: Prisma.TankCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeUncheckedCreateWithoutOrdersInput = {
@@ -657,6 +753,7 @@ export type FuelTypeUncheckedCreateWithoutOrdersInput = {
   tanks?: Prisma.TankUncheckedCreateNestedManyWithoutFuelTypeInput
   sellingPrices?: Prisma.SellingPriceUncheckedCreateNestedManyWithoutFuelTypeInput
   orderQuotes?: Prisma.OrderQuoteUncheckedCreateNestedManyWithoutFuelTypeInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedCreateNestedManyWithoutFuelTypeInput
 }
 
 export type FuelTypeCreateOrConnectWithoutOrdersInput = {
@@ -682,6 +779,7 @@ export type FuelTypeUpdateWithoutOrdersInput = {
   tanks?: Prisma.TankUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUpdateManyWithoutFuelTypeNestedInput
 }
 
 export type FuelTypeUncheckedUpdateWithoutOrdersInput = {
@@ -692,6 +790,7 @@ export type FuelTypeUncheckedUpdateWithoutOrdersInput = {
   tanks?: Prisma.TankUncheckedUpdateManyWithoutFuelTypeNestedInput
   sellingPrices?: Prisma.SellingPriceUncheckedUpdateManyWithoutFuelTypeNestedInput
   orderQuotes?: Prisma.OrderQuoteUncheckedUpdateManyWithoutFuelTypeNestedInput
+  pricingPolicies?: Prisma.PricingPolicyUncheckedUpdateManyWithoutFuelTypeNestedInput
 }
 
 
@@ -705,6 +804,7 @@ export type FuelTypeCountOutputType = {
   orders: number
   sellingPrices: number
   orderQuotes: number
+  pricingPolicies: number
 }
 
 export type FuelTypeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -713,6 +813,7 @@ export type FuelTypeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   orders?: boolean | FuelTypeCountOutputTypeCountOrdersArgs
   sellingPrices?: boolean | FuelTypeCountOutputTypeCountSellingPricesArgs
   orderQuotes?: boolean | FuelTypeCountOutputTypeCountOrderQuotesArgs
+  pricingPolicies?: boolean | FuelTypeCountOutputTypeCountPricingPoliciesArgs
 }
 
 /**
@@ -760,6 +861,13 @@ export type FuelTypeCountOutputTypeCountOrderQuotesArgs<ExtArgs extends runtime.
   where?: Prisma.OrderQuoteWhereInput
 }
 
+/**
+ * FuelTypeCountOutputType without action
+ */
+export type FuelTypeCountOutputTypeCountPricingPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PricingPolicyWhereInput
+}
+
 
 export type FuelTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -770,6 +878,7 @@ export type FuelTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   orders?: boolean | Prisma.FuelType$ordersArgs<ExtArgs>
   sellingPrices?: boolean | Prisma.FuelType$sellingPricesArgs<ExtArgs>
   orderQuotes?: boolean | Prisma.FuelType$orderQuotesArgs<ExtArgs>
+  pricingPolicies?: boolean | Prisma.FuelType$pricingPoliciesArgs<ExtArgs>
   _count?: boolean | Prisma.FuelTypeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["fuelType"]>
 
@@ -798,6 +907,7 @@ export type FuelTypeInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   orders?: boolean | Prisma.FuelType$ordersArgs<ExtArgs>
   sellingPrices?: boolean | Prisma.FuelType$sellingPricesArgs<ExtArgs>
   orderQuotes?: boolean | Prisma.FuelType$orderQuotesArgs<ExtArgs>
+  pricingPolicies?: boolean | Prisma.FuelType$pricingPoliciesArgs<ExtArgs>
   _count?: boolean | Prisma.FuelTypeCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type FuelTypeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -811,6 +921,7 @@ export type $FuelTypePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     orders: Prisma.$FuelOrderPayload<ExtArgs>[]
     sellingPrices: Prisma.$SellingPricePayload<ExtArgs>[]
     orderQuotes: Prisma.$OrderQuotePayload<ExtArgs>[]
+    pricingPolicies: Prisma.$PricingPolicyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1215,6 +1326,7 @@ export interface Prisma__FuelTypeClient<T, Null = never, ExtArgs extends runtime
   orders<T extends Prisma.FuelType$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FuelType$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FuelOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sellingPrices<T extends Prisma.FuelType$sellingPricesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FuelType$sellingPricesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SellingPricePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   orderQuotes<T extends Prisma.FuelType$orderQuotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FuelType$orderQuotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderQuotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pricingPolicies<T extends Prisma.FuelType$pricingPoliciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FuelType$pricingPoliciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PricingPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1757,6 +1869,30 @@ export type FuelType$orderQuotesArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.OrderQuoteScalarFieldEnum | Prisma.OrderQuoteScalarFieldEnum[]
+}
+
+/**
+ * FuelType.pricingPolicies
+ */
+export type FuelType$pricingPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PricingPolicy
+   */
+  select?: Prisma.PricingPolicySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PricingPolicy
+   */
+  omit?: Prisma.PricingPolicyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PricingPolicyInclude<ExtArgs> | null
+  where?: Prisma.PricingPolicyWhereInput
+  orderBy?: Prisma.PricingPolicyOrderByWithRelationInput | Prisma.PricingPolicyOrderByWithRelationInput[]
+  cursor?: Prisma.PricingPolicyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PricingPolicyScalarFieldEnum | Prisma.PricingPolicyScalarFieldEnum[]
 }
 
 /**
