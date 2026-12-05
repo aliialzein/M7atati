@@ -1,5 +1,13 @@
 # Customer orders, Stripe sandbox and fulfillment
 
+## Current verification — 3–4 December 2026
+
+See the [order/payment lifecycle audit](order-payment-lifecycle-audit.md) for the current root cause, affected-order findings, regression results and actual sandbox acceptance. The historical verification sections below describe earlier work; their earlier “not executed” hosted-payment status has now been superseded by real isolated sandbox payments and fulfillment checks.
+
+The reproduced checkout503 came from an API process denied outbound Stripe access (`StripeConnectionError` / `EACCES`). A mismatched active CLI signing secret was also corrected locally. Run the API and listener with provider access, use the listener-specific secret in the ignored backend `.env`, then restart the API. Neither a test-key prefix nor `/availability` proves external connectivity.
+
+New immutable Checkout requests use a24-hour expiry aligned with the existing23-hour idempotency-recovery guard. Legacy Session-less requests rejected for an old expiry return409 for support reconciliation; they are never silently reset. Original orders86052/86053 were inspected read-only and remain unchanged; their distinct recovery requirements are documented in the audit. No refund or financial policy was invented.
+
 ## Discovery and scope
 
 The repository was clean on `main` before this implementation. The backend is Express/TypeScript/Prisma 7/PostgreSQL; the frontend is **React/Vite JavaScript**, not Next.js/TypeScript. Its architecture, shared components, role navigation and existing API client were retained. No framework migration was attempted.
@@ -24,41 +32,53 @@ Discovery queried existing rows before migration: 48 orders and 30 explicitly co
 
 Existing paths are preserved instead of adding a duplicate /customer order system. Browser writes require existing cookies, trusted Origin and X-CSRF-Protection: 1. GET responses are no-store.
 
-| Method | Path | Behavior |
-| --- | --- | --- |
-| GET | /api/stations/picker | Active station catalog |
-| GET | /api/stations/:id/pumps | Existing endpoint now also permits CUSTOMER/orders.create for an active station |
-| GET | /api/fuel-types | Existing fuel catalog |
-| GET | /api/fuel-prices/selling | Existing effective selling tariff API |
-| POST | /api/orders/quotes | Backend quantity and price snapshot |
-| POST | /api/orders | Idempotent unpaid order creation |
-| GET | /api/orders/mine | Authenticated customer's paginated history, payment state and assignee name |
-| GET | /api/orders/:orderId | Owned detail and safe payment records |
-| GET | /api/orders/:orderId/events | Owned chronological lifecycle history |
-| POST | /api/orders/:orderId/checkout-session | Create/reuse Stripe Checkout for the owner |
-| POST | /api/payments/stripe/webhook | Signed raw Stripe event; no JWT or CSRF |
-| POST | /api/webhooks/stripe | Preserved webhook alias |
-| GET | /api/payments/availability | Safe sandbox availability; no secrets |
-| GET | /api/manager/stations/:stationId/orders | Existing paginated real database orders |
-| GET | /api/manager/stations/:stationId/orders/:orderId | Scoped fulfillment details and payment state |
-| GET | /api/manager/stations/:stationId/order-employees | Eligible/historical employee choices |
-| POST | /api/manager/stations/:stationId/orders/:orderId/assign | Body: {"employeeId": 123} |
-| GET | /api/employee/orders?status=PENDING | Paid, unassigned, same-station pending queue |
-| GET | /api/employee/orders/mine | Currently assigned in-progress work |
-| GET | /api/employee/orders/:orderId | Paid station order detail |
-| POST | /api/employee/orders/:orderId/claim | Empty body; atomic self-assignment |
-| POST | /api/employee/orders/:orderId/complete | Empty body; assigned employee only |
+| Method | Path                                                    | Behavior                                                                        |
+| ------ | ------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| GET    | /api/stations/picker                                    | Active station catalog                                                          |
+| GET    | /api/stations/:id/pumps                                 | Existing endpoint now also permits CUSTOMER/orders.create for an active station |
+| GET    | /api/fuel-types                                         | Existing fuel catalog                                                           |
+| GET    | /api/fuel-prices/selling                                | Existing effective selling tariff API                                           |
+| POST   | /api/orders/quotes                                      | Backend quantity and price snapshot                                             |
+| POST   | /api/orders                                             | Idempotent unpaid order creation                                                |
+| GET    | /api/orders/mine                                        | Authenticated customer's paginated history, payment state and assignee name     |
+| GET    | /api/orders/:orderId                                    | Owned detail and safe payment records                                           |
+| GET    | /api/orders/:orderId/events                             | Owned chronological lifecycle history                                           |
+| POST   | /api/orders/:orderId/checkout-session                   | Create/reuse Stripe Checkout for the owner                                      |
+| POST   | /api/payments/stripe/webhook                            | Signed raw Stripe event; no JWT or CSRF                                         |
+| POST   | /api/webhooks/stripe                                    | Preserved webhook alias                                                         |
+| GET    | /api/payments/availability                              | Safe sandbox availability; no secrets                                           |
+| GET    | /api/manager/stations/:stationId/orders                 | Existing paginated real database orders                                         |
+| GET    | /api/manager/stations/:stationId/orders/:orderId        | Scoped fulfillment details and payment state                                    |
+| GET    | /api/manager/stations/:stationId/order-employees        | Eligible/historical employee choices                                            |
+| POST   | /api/manager/stations/:stationId/orders/:orderId/assign | Body: {"employeeId": 123}                                                       |
+| GET    | /api/employee/orders?status=PENDING                     | Paid, unassigned, same-station pending queue                                    |
+| GET    | /api/employee/orders/mine                               | Currently assigned in-progress work                                             |
+| GET    | /api/employee/orders/:orderId                           | Paid station order detail                                                       |
+| POST   | /api/employee/orders/:orderId/claim                     | Empty body; atomic self-assignment                                              |
+| POST   | /api/employee/orders/:orderId/complete                  | Empty body; assigned employee only                                              |
 
 Quote example (IDs are actual catalog IDs, not fixed fixture requirements):
 
 ```json
-{"stationId":1,"fuelTypeId":1,"currency":"USD","fulfillmentType":"IN_STATION","inputMode":"LITERS","value":"10.000"}
+{
+  "stationId": 1,
+  "fuelTypeId": 1,
+  "currency": "USD",
+  "fulfillmentType": "IN_STATION",
+  "inputMode": "LITERS",
+  "value": "10.000"
+}
 ```
 
 Response includes `quote.id`, `quantity`, `unitPriceMinor`, `totalMinor`, formatted unit price/total and a ten-minute expiresAt. Create using this quote and a new UUID idempotency key:
 
 ```json
-{"quoteId":"returned-uuid","idempotencyKey":"client-generated-uuid","pumpId":1,"notes":"Optional customer note"}
+{
+  "quoteId": "returned-uuid",
+  "idempotencyKey": "client-generated-uuid",
+  "pumpId": 1,
+  "notes": "Optional customer note"
+}
 ```
 
 For delivery, quote with `fulfillmentType: "OUT_OF_STATION"`; create with deliveryAddress, customerPhone and optional deliveryInstructions instead of pumpId. Creation returns `{order, replayed}` with HTTP 201 (new) or 200 (same request). Reusing the key with changed details returns 409. Invalid input returns 400, inaccessible resources 404, allocation/state conflicts 409.
@@ -156,16 +176,16 @@ Real hosted Checkout with merchant credentials, browser layout/interaction accep
 
 Verification executed on 29 November 2026:
 
-| Check | Result |
-| --- | --- |
-| Prisma schema validation / client generation | PASS |
-| Both non-destructive migrations / additive permission provisioning | PASS, applied locally |
-| API TypeScript / ESLint / production build | PASS |
-| Jest unit and HTTP integration suites | **1,353 passed, 0 failed; 48 suites** |
-| Isolated PostgreSQL workflow/concurrency tests | **16 passed, 0 failed** |
-| Frontend node:test | **41 passed, 0 failed** |
-| Frontend Vite production build | PASS |
-| Standalone frontend TypeScript / lint | Not configured in the existing JavaScript workspace |
+| Check                                                              | Result                                                           |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Prisma schema validation / client generation                       | PASS                                                             |
+| Both non-destructive migrations / additive permission provisioning | PASS, applied locally                                            |
+| API TypeScript / ESLint / production build                         | PASS                                                             |
+| Jest unit and HTTP integration suites                              | **1,353 passed, 0 failed; 48 suites**                            |
+| Isolated PostgreSQL workflow/concurrency tests                     | **16 passed, 0 failed**                                          |
+| Frontend node:test                                                 | **41 passed, 0 failed**                                          |
+| Frontend Vite production build                                     | PASS                                                             |
+| Standalone frontend TypeScript / lint                              | Not configured in the existing JavaScript workspace              |
 | Hosted Stripe / browser acceptance with actual sandbox credentials | Not executed; external test keys and webhook forwarding required |
 
 After verification, aggregate application data still has the original 48 orders and 30 confirmed cash payments with the same statuses/currencies/types. No isolated test schemas remain. No application credentials were changed, no Stripe account contacted, and no Git commit/push performed.

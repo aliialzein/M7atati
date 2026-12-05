@@ -1,5 +1,7 @@
 # User and access management
 
+> Current Admin/HR follow-up (5 December 2026): see [the focused management audit](admin-hr-management-audit.md) for the current role-assignment restrictions, directory filters, persistent pricing policy and executable PostgreSQL/browser checks. It supersedes older capability/tooling statements below.
+
 > Post-cleanup tooling status (2026-11-24): PostgreSQL acceptance runners have
 > been intentionally removed. Their scenarios and results below are historical
 > evidence, not currently executable tooling or fresh database acceptance. See
@@ -81,12 +83,12 @@ establish real PostgreSQL concurrency acceptance.
 
 User-management scope is specific to the requested operation:
 
-| Actor                        | User-management scope                                                   |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| ADMIN                        | All users and stations, subject to integrity rules                      |
+| Actor                        | User-management scope                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------- |
+| ADMIN                        | All users and stations, subject to integrity rules                                |
 | MANAGER                      | Read-only EMPLOYEE users assigned to stations managed through `Station.managerId` |
-| HR                           | Create/read EMPLOYEE accounts globally; dedicated transfers only        |
-| EMPLOYEE, SECURITY, CUSTOMER | No user-management scope                                                |
+| HR                           | Create/read EMPLOYEE accounts globally; dedicated transfers only                  |
+| EMPLOYEE, SECURITY, CUSTOMER | No user-management scope                                                          |
 
 HR Stage 1 reuses the seeded `users.read` and `users.create` grants for GET list,
 GET detail, and POST only. HR can create only EMPLOYEE accounts, with a required
@@ -143,8 +145,9 @@ zero totalPages. Pagination occurs in PostgreSQL.
 Create accepts only `name`, `email`, `password`, `role`, and optional `stationId`.
 It reuses public registration's normalization and password requirements, plus
 the shared bcrypt hashing service. CUSTOMER creation is rejected here; public
-registration remains exclusively `/api/auth/register`. Only ADMIN can create
-ADMIN, MANAGER, HR, and SECURITY accounts. HR can create only EMPLOYEE;
+registration remains exclusively `/api/auth/register`. ADMIN may create MANAGER, EMPLOYEE, HR and SECURITY accounts.
+Ordinary management endpoints reject ADMIN assignment with403; controlled bootstrap
+provisioning is separate. HR can create only EMPLOYEE;
 Managers cannot create, edit, transfer, activate or deactivate users, even with
 stale users.create/users.update grants. Station-scoped employee reads remain. HR can select any active
 station. The existing active-station picker contract is unchanged.
@@ -243,7 +246,7 @@ it is still pending, and use its generated client.
 The removed PostgreSQL verifier historically exercised rollback and controlled
 concurrency on an isolated target without changing development application data:
 
-*Historical runner commands removed: the referenced PostgreSQL tooling is no longer available.*
+_Historical runner commands removed: the referenced PostgreSQL tooling is no longer available._
 
 ## Status, sessions, and concurrency
 

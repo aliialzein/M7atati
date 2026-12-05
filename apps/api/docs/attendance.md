@@ -1,11 +1,10 @@
 # HR Stage 2: shift and attendance reads
 
-> Post-cleanup tooling status (2026-11-24): PostgreSQL acceptance runners have
-> been intentionally removed. Their scenarios and results below are historical
-> evidence, not currently executable tooling or fresh database acceptance. See
-> [the current scripts inventory](api-scripts-audit.md). The developer reports
-> that the five disposable acceptance databases were deleted; this review does
-> not connect to PostgreSQL.
+> Current behavior: global attendance uses historical Beirut date validation; future
+> schedules remain allowed and support history-preserving cancellation. See the
+> [workforce guide](workforce-manager-dashboard-audit.md) and
+> [current executable script inventory](api-scripts-audit.md). Stage-specific evidence
+> below is historical.
 
 Current cross-module contracts: [frontend API guide](frontend-api-guide.md).
 Stage exclusions/deployment notes below are historical; employee attendance writes
@@ -20,7 +19,7 @@ role, and respectively `shifts.read` or `attendance.read`. An EMPLOYEE's existin
 ## Filters and responses
 
 Both endpoints accept optional positive integer `stationId` and `employeeId`,
-`from` and `to` timestamps, and the existing pagination parameters: `page` defaults
+`from` and `to` calendar dates or explicit-offset timestamps, and pagination: `page` defaults
 to 1 (maximum 1,000,000), `limit` defaults to 20 (maximum 100). Unknown or repeated
 parameters, malformed IDs, and invalid timestamps return 400 `{ message }`.
 
@@ -28,7 +27,9 @@ Times must be ISO timestamps with seconds and an explicit `Z` or `+/-HH:MM`
 offset. Up to three fractional second digits are supported, matching storage and
 JavaScript precision. URL-encode positive offsets (including the `+`). A supplied
 `from` must precede `to` after conversion to UTC; equal/reversed ranges are 400.
-Either bound can be omitted. No local timezone is inferred.
+Either bound can be omitted. YYYY-MM-DD calendar ends are inclusive and same-day
+ranges are valid. Attendance dates cannot exceed today in Asia/Beirut. Shift bounds
+may be future; active (noncancelled) shifts are the default. No server timezone is inferred.
 
 ```text
 GET /api/shifts?stationId=10&employeeId=3&from=2026-11-19T00:00:00Z&to=2026-11-20T00:00:00Z&page=1&limit=20

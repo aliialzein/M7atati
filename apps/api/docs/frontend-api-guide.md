@@ -43,7 +43,8 @@ JSON bodies use `Content-Type: application/json`, maximum 16 KB.
 
 ```ts
 const response = await fetch(`${apiOrigin}/api/auth/login`, {
-  method: 'POST', credentials: 'include',
+  method: 'POST',
+  credentials: 'include',
   headers: { 'Content-Type': 'application/json', 'X-CSRF-Protection': '1' },
   body: JSON.stringify({ email, password }),
 });
@@ -54,7 +55,16 @@ if (!response.ok) throw new Error(payload.message);
 Registration, login, refresh and `/auth/me` all return `{ user: AuthUser }`:
 
 ```json
-{"user":{"id":21,"name":"Manager","email":"manager@example.invalid","role":"MANAGER","stationId":null,"permissions":["orders.read","payments.manage"]}}
+{
+  "user": {
+    "id": 21,
+    "name": "Manager",
+    "email": "manager@example.invalid",
+    "role": "MANAGER",
+    "stationId": null,
+    "permissions": ["orders.read", "payments.manage"]
+  }
+}
 ```
 
 This grant list is illustrative. Database role grants are authoritative; keys are
@@ -66,7 +76,9 @@ affiliation and activity checks still apply. `User.stationId` is affiliation;
 
 ```tsx
 const showCashAction = user.permissions.includes('payments.manage');
-return showCashAction ? <button onClick={confirmCash}>Confirm cash</button> : null;
+return showCashAction ? (
+  <button onClick={confirmCash}>Confirm cash</button>
+) : null;
 ```
 
 Hiding a button is not authorization. Editing/sending permissions cannot grant
@@ -136,75 +148,85 @@ authentication. State/resource/provider errors are listed explicitly.
 Query/body/DTO names are fully defined in the following sections.
 
 <!-- endpoints:start -->
-| POST | `/api/auth/change-password` | Authenticated active own account, CSRF | Password change | `{currentPassword,newPassword}` | 200 cleared cookies;400/401/409/429 | Existing recovery table required |
-| GET | `/api/payments/availability` | Public | Capability | None | 200 configured sandbox availability | See stripe-payments.md |
-| POST | `/api/orders/:orderId/checkout-session` | Customer owner, orders.create/read, CSRF | Stripe Checkout | `{}` | 200 URL or processing; 409 state conflict; 503 unconfigured | Durable attempts; see stripe-payments.md |
-| POST | `/api/webhooks/stripe` | Raw provider signature only, scoped CSRF exemption | Stripe sandbox | Raw signed JSON | 200 processed;400 invalid;non-2xx retryable failures | Atomic payment/order confirmation; alias of /api/payments/stripe/webhook |
-| GET | `/api/auth/recovery-status` | Public | None | — | 200 `{available:boolean}` | Configuration only |
-| POST | `/api/auth/forgot-password` | Public, CSRF | Recovery request | `{email}` | Generic200;400/429/503 | See password-recovery.md |
-| POST | `/api/auth/reset-password` | Public, CSRF | Recovery redemption | `{token,password}` | 200;400/429/503 | See password-recovery.md |
-| Method | Full mounted path | Access / scope | Query | Body | Success | Additional errors |
-| --- | --- | --- | --- | --- | --- | --- |
-| GET | `/api/health` | P | I | — | 200 `{status:"ok"}` | — |
-| GET | `/api/health/ready` | P | I | — | 200 `{status:"ok",database:"connected"}` | 503 `{status:"error",database:"disconnected"}` |
-| POST | `/api/auth/register` | P, creates CUSTOMER | I | Register | 201 `{user:AuthUser}` + cookies | B,409,429 |
-| POST | `/api/auth/login` | P, active account | I | Login | 200 `{user:AuthUser}` + cookies | B,429 |
-| POST | `/api/auth/refresh` | valid refresh cookie/session/version | I | — | 200 `{user:AuthUser}` + rotated cookies | B,429 |
-| POST | `/api/auth/logout` | optional refresh cookie | I | — | 204, clears cookies | B |
-| GET | `/api/auth/me` | authenticated, any role | I | — | 200 `{user:AuthUser}` | B |
-| GET | `/api/users` | A/all; M/owned-station EMPLOYEEs; H/EMPLOYEEs; `users.read` | Users | — | 200 `{users:ManagedUser[],pagination}` | B |
-| GET | `/api/users/:id` | same user read scope, `users.read` | I | — | 200 `{user:ManagedUser}` | B,404 |
-| POST | `/api/users` | A/staff; H/EMPLOYEE; `users.create`; M denied | I | CreateUser | 201 `{user:ManagedUser}` | B,409 |
-| PATCH | `/api/users/:id` | A only; `users.update`; M and H denied | I | UpdateUser | 200 `{user:ManagedUser}` | B,404,409 |
-| PATCH | `/api/users/:id/status` | A only; `users.update`; M and H denied | I | `{isActive:boolean}` | 200 `{user:ManagedUser}` | B,404,409 |
-| POST | `/api/users/:id/transfer` | A or H, EMPLOYEE only; `employees.transfer` | I | `{stationId:number}` | 200 `{user:ManagedUser}` | B,404,409 |
-| GET | `/api/stations/picker` | P, active stations only | I | — | 200 `{stations:PickerStation[]}` | 500 |
-| GET | `/api/stations/managed` | M, no additional permission; owns station | I | — | 200 `{stations:[{id,name,isActive}]}` | B |
-| GET | `/api/stations` | A, `stations.read` | Stations | — | 200 `{stations:Station[],pagination}` | B |
-| POST | `/api/stations` | A, `stations.create` | I | CreateStation | 201 `{station:Station}` | B |
-| GET | `/api/stations/:id` | A, `stations.read` | I | — | 200 `{station:Station}` | B,404 |
-| PATCH | `/api/stations/:id` | A, `stations.update` | I | UpdateStation | 200 `{station:Station}` | B,404,409 |
-| PATCH | `/api/stations/:id/status` | A, `stations.update` | I | `{isActive:boolean}` | 200 `{station:Station}` | B,404,409 |
-| PATCH | `/api/stations/:id/manager` | A, `stations.update` | I | `{managerId: number or null}` | 200 `{station:Station}` | B,404,409 |
-| GET | `/api/stations/:id/pumps` | A/`stations.read` or M/owned/`payments.manage` | N | — | 200 `{pumps:[{id,number,status,available}]}` | B,404,409 inactive |
-| GET | `/api/fuel-types` | P, global catalog | N | — | 200 `{fuelTypes:[{id,name,code}]}` | 400,500 |
-| POST | `/api/fuel-prices/refresh` | A, `pricing.update` | N | empty/`{}` | 200 `{inserted,skipped,metadata}` | B,429,502,503,504 |
-| GET | `/api/fuel-prices/current` | A, `pricing.read` | N | — | 200 `{prices:ReferencePrice[],metadata}` | B |
-| GET | `/api/fuel-prices/history` | A, `pricing.read` | ReferenceHistory | — | 200 `{prices:ReferencePrice[],metadata,pagination}` | B |
-| POST | `/api/fuel-prices/selling` | A, `pricing.update` | I | SellingPriceInput | 201 `{price:SellingPrice}` | B,404,409 |
-| GET | `/api/fuel-prices/selling` | A, `pricing.read` | SellingHistory | — | 200 `{prices:SellingPrice[],pagination}` | B |
-| GET | `/api/fuel-prices/selling/current` | A, `pricing.read` | SellingCurrent | — | 200 `{price:SellingPrice}` | B,404 absent tariff |
-| GET | `/api/shifts` | A/H, `shifts.read` | WorkRecords | — | 200 `{shifts:Shift[],pagination}` | B |
-| POST | `/api/shifts` | H, `shifts.manage` | Future shift | `{employeeId,stationId,startsAt,endsAt}` | 201 `{shift}`; 409 eligibility/overlap | B |
-| PATCH | `/api/shifts/:id` | H, `shifts.manage` | Future shift | `{startsAt,endsAt}` | 200 `{shift}`; 404/409 | B |
-| GET | `/api/attendance` | A/H, `attendance.read` | WorkRecords | — | 200 `{attendance:Attendance[],pagination}` | B |
-| GET | `/api/employee/shifts` | E, `shifts.read`, own historical records | EmployeeWeek | — | 200 `{weekStart,timezone,from,to,shifts:Shift[],pagination}` | B |
-| GET | `/api/employee/attendance/current` | E, `attendance.read`, own records | N | — | 200 AttendanceCurrent | B |
-| POST | `/api/employee/attendance/check-in` | E, `attendance.self.write` | N | `{requestId:UUID}` | 200 `{record:SelfRecord}` | B,409 |
-| POST | `/api/employee/attendance/:recordId/check-out` | E, `attendance.self.write`, own record | N | empty/`{}` | 200 `{record:SelfRecord}` | B,404,409 |
-| GET | `/api/employee/orders` | E, `orders.read`, assigned active station | PendingQueue | — | 200 `{dataSource:"database",stationId,orders:QueueOrder[],pagination}` | B,409 |
-| GET | `/api/employee/orders/mine` | E, `orders.read`, own claims, assigned active station | MyWork | — | 200 `{dataSource:"database",stationId,orders:WorkOrder[],pagination}` | B,409 |
-| GET | `/api/employee/orders/:id` | E, `orders.read`, same assigned active station | N | — | 200 `{dataSource:"database",stationId,order:EmployeeDetail}` | B,404,409 |
-| POST | `/api/employee/orders/:id/claim` | E, `orders.update`, unassigned PENDING at assigned active station | N | empty/`{}` | 200 `{dataSource:"database",stationId,order:EmployeeDetail}` | B,404,409 |
-| POST | `/api/employee/orders/:id/complete` | E, `orders.update`, own claim, assigned active station | N | empty/`{}` | 200 `{dataSource:"database",stationId,order:EmployeeDetail}` | B,404,409 |
-| POST | `/api/orders/quotes` | G/C, C needs `orders.create`; PICKUP requires C | N | QuoteInput | 201 `{quote:Quote,guestToken?}` | B,404 fuel,409 station/tariff |
-| POST | `/api/orders` | G/C, C needs `orders.create`, owns quote | N | CreateOrder | 201 new / 200 replay `{order:CreatedOrder,replayed,guestAccessToken?}` | B,404,409 |
-| GET | `/api/orders/mine` | C, `orders.read`, own userId | CustomerHistory | — | 200 `{orders:CustomerOrder[],pagination}` | B |
-| GET | `/api/orders/:orderId` | C/`orders.read`/own or guest order capability | N | — | 200 `{order:CustomerOrder}` | B,404 |
-| GET | `/api/orders/:orderId/events` | same customer/guest scope | N | — | 200 `{orderId,status,events:CustomerEvent[]}` | B,404 |
-| POST | `/api/orders/:orderId/cancel` | C/`orders.cancel`/own or guest order capability | N | empty/`{}` | 200 `{order:CustomerOrder,replayed}` | B,404,409 |
-| GET | `/api/manager/stations/:stationId/orders` | M, `orders.read`, owned station | ManagerOrders | — | 200 `{dataSource:"database",stationId,orders:ManagerOrder[],pagination}` | B,404 |
-| GET | `/api/manager/stations/:stationId/orders/:orderId` | M, `orders.read`, owned station/order | N | — | 200 `{dataSource:"database",stationId,order:ManagerDetail}` | B,404 |
-| POST | `/api/manager/stations/:stationId/orders/:orderId/confirm-cash` | M, `payments.manage`, owned station/order | N | `{amountMinor:number,currency:USD or LBP,pumpId:number}` | 201 new / 200 replay `{dataSource:"database",stationId,order:CashOrder,payment:CashPayment,replayed}` | B,404,409 |
-| GET | `/api/manager/stations/:stationId/attendance` | M, `attendance.read`, owned station | ManagerAttendance | — | 200 `{attendance:Attendance[],pagination}` | B,404 |
-| GET | `/api/manager/stations/:stationId/attendance/export` | M, `attendance.read`, owned station | Export | — | 200 CSV or PDF bytes | B,404,422 |
-| GET | `/api/manager/stations/:stationId/analytics` | M, all `reports.read`,`attendance.read`,`orders.read`; owned station | Analytics | — | 200 AnalyticsResult | B,404 |
-| GET | `/api/admin/stations/:stationId/orders` | A, `stations.read` and `orders.read`; any station | ManagerOrders | — | 200 `{dataSource:"database",stationId,orders:ManagerOrder[],pagination}` | B,404 |
-| GET | `/api/admin/stations/:stationId/orders/:orderId` | A, `stations.read` and `orders.read`; order must belong to the selected station | N | — | 200 `{dataSource:"database",stationId,order:ManagerDetail}` | B,404 |
-| GET | `/api/admin/stations/:stationId/analytics` | A, all `stations.read`, `reports.read`, `attendance.read` and `orders.read`; any station | Analytics | — | 200 AnalyticsResult | B,404 |
-| GET | `/api/manager/stations/:stationId/order-employees` | M, `orders.read`, owned station | N | — | 200 `{stationId,employees:[{id,name,eligible}]}` | B,404 |
-| POST | `/api/manager/stations/:stationId/orders/:orderId/assign` | M, `orders.update`, owned active station | N | `{employeeId:number}` | 200 `{dataSource:"database",stationId,order,replayed}` | B,404,409 |
-| POST | `/api/payments/stripe/webhook` | Signed raw Stripe sandbox event; no application authentication or CSRF |
+
+| Method | Full mounted path                                               | Access / scope                                                                           | Query                         | Body                                                      | Success                                                                                               | Additional errors                                                        |
+| ------ | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| POST   | `/api/auth/change-password`                                     | Authenticated active own account, CSRF                                                   | Password change               | `{currentPassword,newPassword}`                           | 200 cleared cookies;400/401/409/429                                                                   | Existing recovery table required                                         |
+| GET    | `/api/payments/availability`                                    | Public                                                                                   | Capability                    | None                                                      | 200 configured sandbox availability                                                                   | See stripe-payments.md                                                   |
+| POST   | `/api/orders/:orderId/checkout-session`                         | Customer owner, orders.create/read, CSRF                                                 | Stripe Checkout               | `{}`                                                      | 200 URL or processing; 409 state conflict; 503 unconfigured                                           | Durable attempts; see stripe-payments.md                                 |
+| POST   | `/api/orders/:orderId/payment/reconcile`                        | Customer owner, orders.read, CSRF                                                        | Verify saved Stripe payment   | `{}`                                                      | 200 authoritative order and processing/review flags; 404 foreign order; 503 unavailable               | No client Session ID; never creates a Checkout Session                   |
+| POST   | `/api/webhooks/stripe`                                          | Raw provider signature only, scoped CSRF exemption                                       | Stripe sandbox                | Raw signed JSON                                           | 200 processed;400 invalid;non-2xx retryable failures                                                  | Atomic payment/order confirmation; alias of /api/payments/stripe/webhook |
+| GET    | `/api/auth/recovery-status`                                     | Public                                                                                   | None                          | —                                                         | 200 `{available:boolean}`                                                                             | Configuration only                                                       |
+| POST   | `/api/auth/forgot-password`                                     | Public, CSRF                                                                             | Recovery request              | `{email}`                                                 | Generic200;400/429/503                                                                                | See password-recovery.md                                                 |
+| POST   | `/api/auth/reset-password`                                      | Public, CSRF                                                                             | Recovery redemption           | `{token,password}`                                        | 200;400/429/503                                                                                       | See password-recovery.md                                                 |
+| GET    | `/api/health`                                                   | P                                                                                        | I                             | —                                                         | 200 `{status:"ok"}`                                                                                   | —                                                                        |
+| GET    | `/api/health/ready`                                             | P                                                                                        | I                             | —                                                         | 200 `{status:"ok",database:"connected"}`                                                              | 503 `{status:"error",database:"disconnected"}`                           |
+| POST   | `/api/auth/register`                                            | P, creates CUSTOMER                                                                      | I                             | Register                                                  | 201 `{user:AuthUser}` + cookies                                                                       | B,409,429                                                                |
+| POST   | `/api/auth/login`                                               | P, active account                                                                        | I                             | Login                                                     | 200 `{user:AuthUser}` + cookies                                                                       | B,429                                                                    |
+| POST   | `/api/auth/refresh`                                             | valid refresh cookie/session/version                                                     | I                             | —                                                         | 200 `{user:AuthUser}` + rotated cookies                                                               | B,429                                                                    |
+| POST   | `/api/auth/logout`                                              | optional refresh cookie                                                                  | I                             | —                                                         | 204, clears cookies                                                                                   | B                                                                        |
+| GET    | `/api/auth/me`                                                  | authenticated, any role                                                                  | I                             | —                                                         | 200 `{user:AuthUser}`                                                                                 | B                                                                        |
+| GET    | `/api/users`                                                    | A/all; M/owned-station EMPLOYEEs; H/EMPLOYEEs; `users.read`                              | Users                         | —                                                         | 200 `{users:ManagedUser[],pagination}`                                                                | B                                                                        |
+| GET    | `/api/users/:id`                                                | same user read scope, `users.read`                                                       | I                             | —                                                         | 200 `{user:ManagedUser}`                                                                              | B,404                                                                    |
+| POST   | `/api/users`                                                    | A/staff; H/EMPLOYEE; `users.create`; M denied                                            | I                             | CreateUser                                                | 201 `{user:ManagedUser}`                                                                              | B,409                                                                    |
+| PATCH  | `/api/users/:id`                                                | A only; `users.update`; M and H denied                                                   | I                             | UpdateUser                                                | 200 `{user:ManagedUser}`                                                                              | B,404,409                                                                |
+| PATCH  | `/api/users/:id/status`                                         | A only; `users.update`; M and H denied                                                   | I                             | `{isActive:boolean}`                                      | 200 `{user:ManagedUser}`                                                                              | B,404,409                                                                |
+| POST   | `/api/users/:id/transfer`                                       | A or H, EMPLOYEE only; `employees.transfer`                                              | I                             | `{stationId:number}`                                      | 200 `{user:ManagedUser}`                                                                              | B,404,409                                                                |
+| GET    | `/api/stations/picker`                                          | P, active stations only                                                                  | I                             | —                                                         | 200 `{stations:PickerStation[]}`                                                                      | 500                                                                      |
+| GET    | `/api/stations/managed`                                         | M, no additional permission; owns station                                                | I                             | —                                                         | 200 `{stations:[{id,name,isActive}]}`                                                                 | B                                                                        |
+| GET    | `/api/stations`                                                 | A, `stations.read`                                                                       | Stations                      | —                                                         | 200 `{stations:Station[],pagination}`                                                                 | B                                                                        |
+| POST   | `/api/stations`                                                 | A, `stations.create`                                                                     | I                             | CreateStation                                             | 201 `{station:Station}`                                                                               | B                                                                        |
+| GET    | `/api/stations/:id`                                             | A, `stations.read`                                                                       | I                             | —                                                         | 200 `{station:Station}`                                                                               | B,404                                                                    |
+| PATCH  | `/api/stations/:id`                                             | A, `stations.update`                                                                     | I                             | UpdateStation                                             | 200 `{station:Station}`                                                                               | B,404,409                                                                |
+| PATCH  | `/api/stations/:id/status`                                      | A, `stations.update`                                                                     | I                             | `{isActive:boolean}`                                      | 200 `{station:Station}`                                                                               | B,404,409                                                                |
+| PATCH  | `/api/stations/:id/manager`                                     | A, `stations.update`                                                                     | I                             | `{managerId: number or null}`                             | 200 `{station:Station}`                                                                               | B,404,409                                                                |
+| GET    | `/api/stations/:id/pumps`                                       | A/`stations.read` or M/owned/`payments.manage`                                           | N                             | —                                                         | 200 `{pumps:[{id,number,status,available}]}`                                                          | B,404,409 inactive                                                       |
+| GET    | `/api/fuel-types`                                               | P, global catalog                                                                        | N                             | —                                                         | 200 `{fuelTypes:[{id,name,code}]}`                                                                    | 400,500                                                                  |
+| POST   | `/api/fuel-prices/refresh`                                      | A, `pricing.update`                                                                      | N                             | empty/`{}`                                                | 200 `{inserted,skipped,metadata}`                                                                     | B,429,502,503,504                                                        |
+| GET    | `/api/fuel-prices/current`                                      | A, `pricing.read`                                                                        | N                             | —                                                         | 200 `{prices:ReferencePrice[],metadata}`                                                              | B                                                                        |
+| GET    | `/api/fuel-prices/history`                                      | A, `pricing.read`                                                                        | ReferenceHistory              | —                                                         | 200 `{prices:ReferencePrice[],metadata,pagination}`                                                   | B                                                                        |
+| POST   | `/api/fuel-prices/selling`                                      | A, `pricing.update`                                                                      | I                             | SellingPriceInput                                         | 201 `{price:SellingPrice}`                                                                            | B,404,409                                                                |
+| GET    | `/api/fuel-prices/selling`                                      | A, `pricing.read`                                                                        | SellingHistory                | —                                                         | 200 `{prices:SellingPrice[],pagination}`                                                              | B                                                                        |
+| GET    | `/api/fuel-prices/selling/current`                              | A, `pricing.read`                                                                        | SellingCurrent                | —                                                         | 200 `{price:SellingPrice}`                                                                            | B,404 absent tariff                                                      |
+| GET    | `/api/shifts`                                                   | A/H, `shifts.read`                                                                       | WorkRecords                   | —                                                         | 200 `{shifts:Shift[],pagination}`                                                                     | B                                                                        |
+| GET    | `/api/shifts/stations`                                          | A/H, `shifts.read`                                                                       | search, page, limit, isActive | ?                                                         | 200 `{stations,pagination}` minimal schedule directory                                                | B                                                                        |
+| POST   | `/api/shifts`                                                   | H, `shifts.manage`                                                                       | Future shift                  | `{employeeId,stationId,startsAt,endsAt}`                  | 201 `{shift}`; 409 eligibility/overlap                                                                | B                                                                        |
+| PATCH  | `/api/shifts/:id`                                               | H, `shifts.manage`                                                                       | Future shift                  | `{startsAt,endsAt}`                                       | 200 `{shift}`; 404/409                                                                                | B                                                                        |
+| POST   | `/api/shifts/:id/cancel`                                        | H, `shifts.manage`                                                                       | Empty strict body             | `{}`                                                      | 200 `{shift}`; 409 history protection                                                                 | B                                                                        |
+| GET    | `/api/manager/stations/:stationId/shifts`                       | M, `shifts.read`; owned station                                                          | Shift filters                 | ?                                                         | 200 `{shifts,pagination}`                                                                             | B,404                                                                    |
+| GET    | `/api/manager/stations/:stationId/dashboard`                    | M, `reports.read`, `orders.read`, `attendance.read`, `shifts.read`; owned station        | Empty strict query            | ?                                                         | 200 operational dashboard                                                                             | B,404                                                                    |
+| GET    | `/api/attendance`                                               | A/H, `attendance.read`                                                                   | WorkRecords                   | —                                                         | 200 `{attendance:Attendance[],pagination}`                                                            | B                                                                        |
+| GET    | `/api/employee/shifts`                                          | E, `shifts.read`, own historical records                                                 | EmployeeWeek                  | —                                                         | 200 `{weekStart,timezone,from,to,shifts:Shift[],pagination}`                                          | B                                                                        |
+| GET    | `/api/employee/attendance/current`                              | E, `attendance.read`, own records                                                        | N                             | —                                                         | 200 AttendanceCurrent                                                                                 | B                                                                        |
+| POST   | `/api/employee/attendance/check-in`                             | E, `attendance.self.write`                                                               | N                             | `{requestId:UUID}`                                        | 200 `{record:SelfRecord}`                                                                             | B,409                                                                    |
+| POST   | `/api/employee/attendance/:recordId/check-out`                  | E, `attendance.self.write`, own record                                                   | N                             | empty/`{}`                                                | 200 `{record:SelfRecord}`                                                                             | B,404,409                                                                |
+| GET    | `/api/employee/orders`                                          | E, `orders.read`, assigned active station                                                | PendingQueue                  | —                                                         | 200 `{dataSource:"database",stationId,orders:QueueOrder[],pagination}`                                | B,409                                                                    |
+| GET    | `/api/employee/orders/mine`                                     | E, `orders.read`, own claims, assigned active station                                    | MyWork                        | —                                                         | 200 `{dataSource:"database",stationId,orders:WorkOrder[],pagination}`                                 | B,409                                                                    |
+| GET    | `/api/employee/orders/:id`                                      | E, `orders.read`, same assigned active station                                           | N                             | —                                                         | 200 `{dataSource:"database",stationId,order:EmployeeDetail}`                                          | B,404,409                                                                |
+| POST   | `/api/employee/orders/:id/claim`                                | E, `orders.update`, unassigned PENDING at assigned active station                        | N                             | empty/`{}`                                                | 200 `{dataSource:"database",stationId,order:EmployeeDetail}`                                          | B,404,409                                                                |
+| POST   | `/api/employee/orders/:id/complete`                             | E, `orders.update`, own claim, assigned active station                                   | N                             | empty/`{}`                                                | 200 `{dataSource:"database",stationId,order:EmployeeDetail}`                                          | B,404,409                                                                |
+| POST   | `/api/orders/quotes`                                            | G/C, C needs `orders.create`; PICKUP requires C                                          | N                             | QuoteInput                                                | 201 `{quote:Quote,guestToken?}`                                                                       | B,404 fuel,409 station/tariff                                            |
+| POST   | `/api/orders`                                                   | G/C, C needs `orders.create`, owns quote                                                 | N                             | CreateOrder                                               | 201 new / 200 replay `{order:CreatedOrder,replayed,guestAccessToken?}`                                | B,404,409                                                                |
+| GET    | `/api/orders/mine`                                              | C, `orders.read`, own userId                                                             | CustomerHistory               | —                                                         | 200 `{orders:CustomerOrder[],pagination}`                                                             | B                                                                        |
+| GET    | `/api/orders/:orderId`                                          | C/`orders.read`/own or guest order capability                                            | N                             | —                                                         | 200 `{order:CustomerOrder}`                                                                           | B,404                                                                    |
+| GET    | `/api/orders/:orderId/events`                                   | same customer/guest scope                                                                | N                             | —                                                         | 200 `{orderId,status,events:CustomerEvent[]}`                                                         | B,404                                                                    |
+| POST   | `/api/orders/:orderId/cancel`                                   | C/`orders.cancel`/own or guest order capability                                          | N                             | empty/`{}`                                                | 200 `{order:CustomerOrder,replayed}`                                                                  | B,404,409                                                                |
+| GET    | `/api/manager/stations/:stationId/orders`                       | M, `orders.read`, owned station                                                          | ManagerOrders                 | —                                                         | 200 `{dataSource:"database",stationId,orders:ManagerOrder[],pagination}`                              | B,404                                                                    |
+| GET    | `/api/manager/stations/:stationId/orders/:orderId`              | M, `orders.read`, owned station/order                                                    | N                             | —                                                         | 200 `{dataSource:"database",stationId,order:ManagerDetail}`                                           | B,404                                                                    |
+| POST   | `/api/manager/stations/:stationId/orders/:orderId/confirm-cash` | M, `payments.manage`, owned station/order                                                | N                             | `{amountMinor:number,currency:USD or LBP,pumpId:number}`  | 201 new / 200 replay `{dataSource:"database",stationId,order:CashOrder,payment:CashPayment,replayed}` | B,404,409                                                                |
+| GET    | `/api/manager/stations/:stationId/attendance`                   | M, `attendance.read`, owned station                                                      | ManagerAttendance             | —                                                         | 200 `{attendance:Attendance[],pagination}`                                                            | B,404                                                                    |
+| GET    | `/api/manager/stations/:stationId/attendance/export`            | M, `attendance.read`, owned station                                                      | Export                        | —                                                         | 200 CSV or PDF bytes                                                                                  | B,404,422                                                                |
+| GET    | `/api/manager/stations/:stationId/analytics`                    | M, all `reports.read`,`attendance.read`,`orders.read`; owned station                     | Analytics                     | —                                                         | 200 AnalyticsResult                                                                                   | B,404                                                                    |
+| GET    | `/api/admin/stations/:stationId/orders`                         | A, `stations.read` and `orders.read`; any station                                        | ManagerOrders                 | —                                                         | 200 `{dataSource:"database",stationId,orders:ManagerOrder[],pagination}`                              | B,404                                                                    |
+| GET    | `/api/admin/stations/:stationId/orders/:orderId`                | A, `stations.read` and `orders.read`; order must belong to the selected station          | N                             | —                                                         | 200 `{dataSource:"database",stationId,order:ManagerDetail}`                                           | B,404                                                                    |
+| GET    | `/api/admin/stations/:stationId/analytics`                      | A, all `stations.read`, `reports.read`, `attendance.read` and `orders.read`; any station | Analytics                     | —                                                         | 200 AnalyticsResult                                                                                   | B,404                                                                    |
+| GET    | `/api/manager/stations/:stationId/order-employees`              | M, `orders.read`, owned station                                                          | N                             | —                                                         | 200 `{stationId,employees:[{id,name,eligible}]}`                                                      | B,404                                                                    |
+| POST   | `/api/manager/stations/:stationId/orders/:orderId/assign`       | M, `orders.update`, owned active station                                                 | N                             | `{employeeId:number}`                                     | 200 `{dataSource:"database",stationId,order,replayed}`                                                | B,404,409                                                                |
+| POST   | `/api/payments/stripe/webhook`                                  | Signed raw Stripe sandbox event; no application authentication or CSRF                   | None                          | Original signed bytes                                     | 200 processed                                                                                         | 400 signature/association; non-2xx retryable failures                    |
+| GET    | `/api/fuel-prices/overview`                                     | Admin, pricing.read                                                                      | Current operational pricing   | none                                                      | 200 current, scheduled, policy and sync metadata                                                      | Independent of history filters                                           |
+| POST   | `/api/fuel-prices/policy/preview`                               | Admin, pricing.update, CSRF                                                              | Preview automatic policy      | fuelTypeId, currency, mode, version, markupBps, seriesKey | 200 preview; 400 invalid; 409 missing/future/stale reference                                          | No mutation                                                              |
+| PATCH  | `/api/fuel-prices/policy`                                       | Admin, pricing.update, CSRF                                                              | Save pricing policy           | Same as preview                                           | 200 policy; 409 concurrent update/scheduled conflict                                                  | Next successful sync; manual default                                     |
+
 <!-- endpoints:end -->
 
 ## Exact query and body definitions
@@ -212,22 +234,22 @@ Query/body/DTO names are fully defined in the following sections.
 Every query group below is strict; parameters are optional unless marked required.
 All paginated groups include page/limit with the defaults/maxima above.
 
-| Query group | Parameters | Fixed ordering / matching |
-| --- | --- | --- |
-| Users | page,limit,search (trim 1–128),role (existing role),stationId,isActive (`true`/`false`) | id asc; search name/email case-insensitive |
-| Stations | page,limit,search (trim 1–128),isActive (`true`/`false`) | name asc,id asc; search name/address case-insensitive |
-| ReferenceHistory | page,limit,fuel (`gasoline_95`/`diesel`),from,to (date-only) | effectiveAt desc,lastSeenAt desc,id desc; inclusive dates |
-| SellingHistory | page,limit,fuelTypeId,currency (`USD`/`LBP`) | effectiveAt desc,id desc |
-| SellingCurrent | required fuelTypeId,currency | latest effectiveAt <= server now, then id desc |
-| WorkRecords | page,limit,stationId,employeeId,from,to (timestamps) | shift startsAt / attendance clockInAt asc,id asc; interval overlap |
-| EmployeeWeek | required weekStart (`YYYY-MM-DD`, valid Monday),page,limit | Asia/Beirut calendar week; overlap; startsAt asc,id asc |
-| PendingQueue | page,limit,status (only PENDING, default PENDING) | createdAt asc,id asc; assignedEmployeeId null |
-| MyWork | page,limit,status (only IN_PROGRESS, default IN_PROGRESS) | createdAt asc,id asc; caller assignedEmployeeId |
-| CustomerHistory | page,limit,status (known order status) | createdAt desc,id desc |
-| ManagerOrders | page,limit,from,to,status,minAmountMinor,maxAmountMinor,assignedEmployeeId,completedByEmployeeId,unassigned=true | createdAt desc,id desc; creation time; employee predicates before pagination; unassigned cannot combine with assignedEmployeeId |
-| ManagerAttendance | page,limit,employeeId,from,to | clockInAt asc,id asc; interval overlap; no station override |
-| Export | required format (`csv`/`pdf`),employeeId,from,to | clockInAt asc,id asc; no page/limit/station override |
-| Analytics | from,to | historical Beirut ranges; exact next calendar midnight allowed as exclusive end of today; no list pagination; attendance overlap / order creation time |
+| Query group       | Parameters                                                                                                                                | Fixed ordering / matching                                                                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Users             | page,limit,search (trim1-128),role,stationId,unassigned=true,isActive                                                                     | id asc; numeric search is exact ID, otherwise case-insensitive name/full-name/email; stationId conflicts with unassigned                               |
+| Stations          | page,limit,search (trim1-128),managerId,unassigned=true,isActive                                                                          | name asc,id asc; numeric search is exact ID, otherwise name/address; managerId conflicts with unassigned                                               |
+| ReferenceHistory  | page,limit,fuel (`gasoline_95`/`diesel`),from,to (date-only)                                                                              | effectiveAt desc,lastSeenAt desc,id desc; inclusive dates                                                                                              |
+| SellingHistory    | page,limit,fuelTypeId,currency,period (all/history/scheduled; default all),from,to (historical calendar dates)                            | effectiveAt desc,id desc; scheduled period cannot combine historical bounds                                                                            |
+| SellingCurrent    | required fuelTypeId,currency                                                                                                              | latest effectiveAt <= server now, then id desc                                                                                                         |
+| WorkRecords       | page,limit,stationId,employeeId,from,to (calendar dates or explicit-offset timestamps); shifts additionally status (active/cancelled/all) | interval overlap; historical attendance cannot select future dates; schedules permit future bounds                                                     |
+| EmployeeWeek      | required weekStart (`YYYY-MM-DD`, valid Monday),page,limit                                                                                | Asia/Beirut calendar week; overlap; startsAt asc,id asc                                                                                                |
+| PendingQueue      | page,limit,status (only PENDING, default PENDING)                                                                                         | createdAt asc,id asc; assignedEmployeeId null                                                                                                          |
+| MyWork            | page,limit,status (only IN_PROGRESS, default IN_PROGRESS)                                                                                 | createdAt asc,id asc; caller assignedEmployeeId                                                                                                        |
+| CustomerHistory   | page,limit,status (known order status)                                                                                                    | createdAt desc,id desc                                                                                                                                 |
+| ManagerOrders     | page,limit,from,to,status,minAmountMinor,maxAmountMinor,assignedEmployeeId,completedByEmployeeId,unassigned=true                          | createdAt desc,id desc; creation time; employee predicates before pagination; unassigned cannot combine with assignedEmployeeId                        |
+| ManagerAttendance | page,limit,employeeId,from,to                                                                                                             | clockInAt asc,id asc; interval overlap; no station override                                                                                            |
+| Export            | required format (`csv`/`pdf`),employeeId,from,to                                                                                          | clockInAt asc,id asc; no page/limit/station override                                                                                                   |
+| Analytics         | from,to                                                                                                                                   | historical Beirut ranges; exact next calendar midnight allowed as exclusive end of today; no list pagination; attendance overlap / order creation time |
 
 Manager amount filters are nonnegative int32 decimal strings; minimum must not
 exceed maximum. No currency filter exists: manager lists can include mixed/legacy
@@ -235,21 +257,21 @@ currencies and must not be summed as one monetary unit. Public picker and manage
 discovery sort name/id ascending; fuel types sort code/id ascending; pumps sort
 number/id ascending. All are unpaginated.
 
-| Body name | Exact accepted keys |
-| --- | --- |
-| Register | required name (trim 1–128),email (trim/lowercase, valid, max254),password (12–72 characters, max72 UTF-8 bytes; uppercase/lowercase/digit/non-alphanumeric) |
-| Login | required email,password (nonempty,max72 UTF-8 bytes; existing passwords need not meet registration complexity) |
-| CreateUser | Register + required role, optional stationId number/null; CUSTOMER provisioning/transitions unsupported |
-| UpdateUser | nonempty subset of name,role,stationId number/null; no email/password/isActive/permissions fields |
-| CreateStation | required name (trim 1–128),address (trim 1–512),optional paired latitude/longitude numbers or both null; ranges ±90/±180 |
-| UpdateStation | nonempty subset name,address,latitude,longitude; merged coordinate pair must remain both present or both null; address cannot be cleared |
-| SellingPriceInput | required fuelTypeId,currency,unitPrice decimal string,effectiveAt explicit-offset timestamp |
-| QuoteInput | required stationId,fuelTypeId,currency,fulfillmentType (`IN_STATION`/`PICKUP`),inputMode (`AMOUNT`/`LITERS`),value decimal string |
-| CreateOrder | required quoteId UUID,idempotencyKey UUID; optional guestToken (64 hex),customerName (trim1–128),customerPhone (trim1–32, allowed + digits spaces parentheses hyphen, at least one digit) |
+| Body name         | Exact accepted keys                                                                                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Register          | required name (trim 1–128),email (trim/lowercase, valid, max254),password (12–72 characters, max72 UTF-8 bytes; uppercase/lowercase/digit/non-alphanumeric)                               |
+| Login             | required email,password (nonempty,max72 UTF-8 bytes; existing passwords need not meet registration complexity)                                                                            |
+| CreateUser        | Register + required role, optional stationId number/null; CUSTOMER provisioning/transitions unsupported                                                                                   |
+| UpdateUser        | nonempty subset of name,role,stationId number/null; no email/password/isActive/permissions fields                                                                                         |
+| CreateStation     | required name (trim 1–128),address (trim 1–512),optional paired latitude/longitude numbers or both null; ranges ±90/±180                                                                  |
+| UpdateStation     | nonempty subset name,address,latitude,longitude; merged coordinate pair must remain both present or both null; address cannot be cleared                                                  |
+| SellingPriceInput | required fuelTypeId,currency,unitPrice decimal string,effectiveAt explicit-offset timestamp                                                                                               |
+| QuoteInput        | required stationId,fuelTypeId,currency,fulfillmentType (`IN_STATION`/`PICKUP`),inputMode (`AMOUNT`/`LITERS`),value decimal string                                                         |
+| CreateOrder       | required quoteId UUID,idempotencyKey UUID; optional guestToken (64 hex),customerName (trim1–128),customerPhone (trim1–32, allowed + digits spaces parentheses hyphen, at least one digit) |
 
 STAFF assignment rules: EMPLOYEE/SECURITY require a station; ADMIN/HR cannot have
 one; MANAGER affiliation may be null and is not ownership. New station assignments
-must be active and within the actor's scope. Managers/HR create EMPLOYEE only.
+must be active and within the actor's scope. HR creates EMPLOYEE only; Managers cannot create users. Ordinary management APIs never assign ADMIN. An administrator cannot demote or deactivate their own account.
 Transfer requires an active destination and no open attendance, ongoing/future
 source shifts or active claimed orders. Claimed orders also block relevant role,
 affiliation and deactivation changes. Employee role exit requires checkout.
@@ -287,7 +309,8 @@ Collections are always arrays; there is no universal `data` envelope.
   assignedStation({id,name,isActive}/null),canCheckIn,canCheckOut.
 - QueueOrder: id,status,createdAt,orderedVolume(decimal string),pump({id,number}/null),
   fuelType({id,name,code}),fulfillmentType,deliveryAddress,deliveryInstructions,
-  customerName,customerPhone,notes,completedAt. Only confirmed paid orders enter the queue. WorkOrder adds stationId,assignedEmployeeId,claimedAt,
+  customerName,customerPhone,notes,completedAt,currency,orderedAmountMinor,
+  payments[{method,status,confirmedAt}]. Only confirmed paid orders enter the queue. WorkOrder adds stationId,assignedEmployeeId,claimedAt,
   updatedAt. EmployeeDetail adds events[{id,actorUserId,actorType,fromStatus,toStatus,createdAt}].
 - ManagerOrder: WorkOrder + source,currency,fulfillmentType,unitPriceMinor,
   orderedAmountMinor,dispensedVolume,finalMinor,scheduledFor,expiresAt,
@@ -351,7 +374,18 @@ X-CSRF-Protection: 1
 ```
 
 ```json
-{"price":{"id":8,"fuelTypeId":2,"currency":"USD","unitPriceMinor":199,"effectiveAt":"2026-11-23T00:00:00.000Z","createdAt":"2026-11-23T00:00:00.000Z","unitPrice":"1.99","unit":"LITER"}}
+{
+  "price": {
+    "id": 8,
+    "fuelTypeId": 2,
+    "currency": "USD",
+    "unitPriceMinor": 199,
+    "effectiveAt": "2026-11-23T00:00:00.000Z",
+    "createdAt": "2026-11-23T00:00:00.000Z",
+    "unitPrice": "1.99",
+    "unit": "LITER"
+  }
+}
 ```
 
 Fuel catalog presence does not imply an effective tariff. Reference-price refresh
@@ -366,11 +400,36 @@ a cross-process one-hour cooldown; provider/network errors are not price zero.
    PICKUP requires logged-in CUSTOMER. A staff cookie is rejected, not downgraded.
 
 ```json
-{"stationId":10,"fuelTypeId":2,"currency":"USD","fulfillmentType":"IN_STATION","inputMode":"LITERS","value":"1.250"}
+{
+  "stationId": 10,
+  "fuelTypeId": 2,
+  "currency": "USD",
+  "fulfillmentType": "IN_STATION",
+  "inputMode": "LITERS",
+  "value": "1.250"
+}
 ```
 
 ```json
-{"quote":{"id":"11111111-1111-4111-8111-111111111111","stationId":10,"fuelTypeId":2,"sellingPriceId":8,"fulfillmentType":"IN_STATION","currency":"USD","unitPriceMinor":199,"unitPrice":"1.99","quantity":"1.250","totalMinor":249,"total":"2.49","inputMode":"LITERS","requestedValue":"1.250","expiresAt":"2026-11-23T12:10:00.000Z"},"guestToken":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{
+  "quote": {
+    "id": "11111111-1111-4111-8111-111111111111",
+    "stationId": 10,
+    "fuelTypeId": 2,
+    "sellingPriceId": 8,
+    "fulfillmentType": "IN_STATION",
+    "currency": "USD",
+    "unitPriceMinor": 199,
+    "unitPrice": "1.99",
+    "quantity": "1.250",
+    "totalMinor": 249,
+    "total": "2.49",
+    "inputMode": "LITERS",
+    "requestedValue": "1.250",
+    "expiresAt": "2026-11-23T12:10:00.000Z"
+  },
+  "guestToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
 ```
 
 3. POST `/orders` with `{quoteId,idempotencyKey,guestToken}` for a guest. Generate
@@ -379,11 +438,33 @@ a cross-process one-hour cooldown; provider/network errors are not price zero.
    sent here; clients never submit authoritative price, total, station or pump.
 
 ```json
-{"quoteId":"11111111-1111-4111-8111-111111111111","idempotencyKey":"22222222-2222-4222-8222-222222222222","guestToken":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{
+  "quoteId": "11111111-1111-4111-8111-111111111111",
+  "idempotencyKey": "22222222-2222-4222-8222-222222222222",
+  "guestToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
 ```
 
 ```json
-{"order":{"id":42,"quoteId":"11111111-1111-4111-8111-111111111111","stationId":10,"fuelTypeId":2,"currency":"USD","fulfillmentType":"IN_STATION","source":"GUEST","status":"AWAITING_PAYMENT","pumpId":null,"unitPriceMinor":199,"orderedVolume":"1.25","orderedAmountMinor":249,"createdAt":"2026-11-23T12:01:00.000Z"},"replayed":false,"guestAccessToken":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+{
+  "order": {
+    "id": 42,
+    "quoteId": "11111111-1111-4111-8111-111111111111",
+    "stationId": 10,
+    "fuelTypeId": 2,
+    "currency": "USD",
+    "fulfillmentType": "IN_STATION",
+    "source": "GUEST",
+    "status": "AWAITING_PAYMENT",
+    "pumpId": null,
+    "unitPriceMinor": 199,
+    "orderedVolume": "1.25",
+    "orderedAmountMinor": 249,
+    "createdAt": "2026-11-23T12:01:00.000Z"
+  },
+  "replayed": false,
+  "guestAccessToken": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}
 ```
 
 4. Read `/orders/42` or `/orders/42/events`; a guest supplies
@@ -416,7 +497,32 @@ Exact retry is 200/replayed true, including after fulfillment/deactivation;
 changed amount/currency/pump is a conflict. The manager must still own the station.
 
 ```json
-{"dataSource":"database","stationId":10,"order":{"id":42,"stationId":10,"status":"PENDING","pumpId":7,"currency":"USD","orderedAmountMinor":249,"assignedEmployeeId":null,"claimedAt":null},"payment":{"id":9,"orderId":42,"method":"CASH","currency":"USD","amountMinor":249,"capturedMinor":249,"status":"CONFIRMED","confirmedById":21,"confirmedAt":"2026-11-23T12:02:00.000Z"},"replayed":false}
+{
+  "dataSource": "database",
+  "stationId": 10,
+  "order": {
+    "id": 42,
+    "stationId": 10,
+    "status": "PENDING",
+    "pumpId": 7,
+    "currency": "USD",
+    "orderedAmountMinor": 249,
+    "assignedEmployeeId": null,
+    "claimedAt": null
+  },
+  "payment": {
+    "id": 9,
+    "orderId": 42,
+    "method": "CASH",
+    "currency": "USD",
+    "amountMinor": 249,
+    "capturedMinor": 249,
+    "status": "CONFIRMED",
+    "confirmedById": 21,
+    "confirmedAt": "2026-11-23T12:02:00.000Z"
+  },
+  "replayed": false
+}
 ```
 
 ```text
@@ -487,15 +593,15 @@ validation details or a universal success/data envelope.
 
 Confirmed documentation mismatches (no production behavior change needed):
 
-| Finding | Implementation evidence | Resolution |
-| --- | --- | --- |
-| Manager docs describe demo source, synthetic IDs, ascending selection and limited fields | `../apps/api/src/modules/orders/orders.service.ts` ordersService; `../apps/api/src/modules/orders/orders.repository.ts` managerOrdersRepository/managerOrderSelect | Replace manager-orders doc with current persisted contract; newest-first numeric database IDs |
-| Analytics docs claim demo orders, currency and completedOrderedAmountMinor | `../apps/api/src/modules/analytics/analytics.service.ts` analyticsService.station; analytics.repository.ts groupBy | Replace analytics doc with exact database counts; no monetary aggregate |
-| Early employee/global attendance docs describe later implemented modules as absent | employee-attendance.md opening/scope; employee-order-work.md opening; attendance.md historical scope | Add current-guide precedence notices; keep stage evidence identified as history |
-| Unknown query handling is not uniform | auth.controller.ts; users.controller.ts; stations.controller.ts; orders.routes.ts; fuel-prices.routes.ts | Inventory distinguishes I/N/strict groups; focused HTTP checks preserve actual behavior |
-| Inactive behavior differs by operation | stations.service.ts pumps/setStatus; accessScope.ts requireManagedStation; orders.service.ts assignedEmployee/activeStation | Preserve historical reads vs new-work conflicts; no invented uniform rule |
-| Numeric IDs, decimal strings and date-only pricing differ from earlier demo assumptions | query.validation.ts; orders.pricing.ts; fuel-prices.types.ts; attendance.validation.ts | Explicit types, units, range/ordering and DTO field sets above |
-| Reference pricing lacked Jest HTTP-boundary coverage despite existing provider/repository tests | `../apps/api/tests/unit/fuel-prices.repository.test.ts`; `../apps/api/tests/unit/oilapi.provider.test.ts` | Added current/history empty envelopes, explicit safe refresh503 and manager denial checks in api-contract-inventory.test.ts; no provider calls |
+| Finding                                                                                         | Implementation evidence                                                                                                                                            | Resolution                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Manager docs describe demo source, synthetic IDs, ascending selection and limited fields        | `../apps/api/src/modules/orders/orders.service.ts` ordersService; `../apps/api/src/modules/orders/orders.repository.ts` managerOrdersRepository/managerOrderSelect | Replace manager-orders doc with current persisted contract; newest-first numeric database IDs                                                  |
+| Analytics docs claim demo orders, currency and completedOrderedAmountMinor                      | `../apps/api/src/modules/analytics/analytics.service.ts` analyticsService.station; analytics.repository.ts groupBy                                                 | Replace analytics doc with exact database counts; no monetary aggregate                                                                        |
+| Early employee/global attendance docs describe later implemented modules as absent              | employee-attendance.md opening/scope; employee-order-work.md opening; attendance.md historical scope                                                               | Add current-guide precedence notices; keep stage evidence identified as history                                                                |
+| Unknown query handling is not uniform                                                           | auth.controller.ts; users.controller.ts; stations.controller.ts; orders.routes.ts; fuel-prices.routes.ts                                                           | Inventory distinguishes I/N/strict groups; focused HTTP checks preserve actual behavior                                                        |
+| Inactive behavior differs by operation                                                          | stations.service.ts pumps/setStatus; accessScope.ts requireManagedStation; orders.service.ts assignedEmployee/activeStation                                        | Preserve historical reads vs new-work conflicts; no invented uniform rule                                                                      |
+| Numeric IDs, decimal strings and date-only pricing differ from earlier demo assumptions         | query.validation.ts; orders.pricing.ts; fuel-prices.types.ts; attendance.validation.ts                                                                             | Explicit types, units, range/ordering and DTO field sets above                                                                                 |
+| Reference pricing lacked Jest HTTP-boundary coverage despite existing provider/repository tests | `../apps/api/tests/unit/fuel-prices.repository.test.ts`; `../apps/api/tests/unit/oilapi.provider.test.ts`                                                          | Added current/history empty envelopes, explicit safe refresh503 and manager denial checks in api-contract-inventory.test.ts; no provider calls |
 
 Source anchors for review (repository-relative paths and current line numbers):
 
@@ -526,20 +632,20 @@ At Task 07, Jest safety tests spawned verifier CLIs with deliberately invalid or
 missing targets. Those infrastructure tests and runners were removed after
 Task 09; application HTTP and transaction regression coverage remains.
 
-| Backend module | Explicit endpoints | Authorization coverage | Contract docs | Automated coverage | PostgreSQL evidence | Frontend readiness | Known blockers / conditions |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Health | 2 | public | this guide | health HTTP | readiness stub in Jest | READY WITH CONDITIONS | readiness only proves SELECT 1, not business migrations/data |
-| Authentication | 5 | cookie/version/current grants | this guide + authentication.md | auth/token/lifecycle | existing historical rollout; Task06 mapper mocked HTTP | READY WITH CONDITIONS | deploy secrets/origins and role grants; same-site cookies |
-| Users | 6 | ADMIN/MANAGER/HR scope | this guide + user-management.md | users HTTP | prior attendance/lifecycle; Task08 transfer/status/role vs claim races passed | READY WITH CONDITIONS | account configuration, historical data and active-work guards |
-| Stations / ownership / pumps | 9 | public picker, ADMIN grants, owning manager | this guide + station-management.md | stations/pumps/cash HTTP | Task03/03.5 ownership and Task05.5 pump acceptance passed | READY WITH CONDITIONS | deploy current schema/grants; pump availability is a snapshot |
-| Fuel types | 1 | public catalog | this guide + fuel-prices.md | fuel-type + identifier-flow HTTP | no new constraint; DB not needed for mapper tests | READY | catalog presence does not imply tariff/inventory |
-| Reference / selling pricing | 6 | ADMIN-only + pricing grants | this guide + fuel-prices.md | provider/repository unit; reference/selling HTTP | historical reference precision; Task08 selling/quote/checkout acceptance passed | READY WITH CONDITIONS | provider configuration/quota; deployed selling tariff setup |
-| Shifts / attendance / exports | 8 | ADMIN/HR, self EMPLOYEE, owned MANAGER | this guide + domain docs | read/write/report/weekly HTTP | prior attendance role races passed; Task03 scope acceptance | READY WITH CONDITIONS | read-only scheduling API; export row/font limits |
-| Employee orders | 5 | active assigned station, own completion | this guide + employee-order-work.md | queue/work/cash HTTP | Task08 full flow, claims/completion/rollback/eligibility races passed | READY | local integration verified; requires current active affiliation and grants |
-| Guest/customer orders | 6 | current customer or guest capability | this guide | creation/tracking/cancellation HTTP | Task08 full quote/create/tracking/cancel/idempotency/authorization acceptance passed | READY | guest capability handling and documented cancellation limits still apply |
-| Manager orders / cash | 3 | current ownership + orders.read/payments.manage | this guide + manager-orders.md | orders/cash/ownership HTTP | Task03 ownership; Task08 full flow, concurrent confirmation and rollback passed | READY | availability snapshot and current ownership/grants still apply |
-| Manager analytics | 1 | ownership + all three grants | this guide + manager-analytics.md | analytics HTTP | Task03 scoped reads passed; aggregate contract mocked | READY WITH CONDITIONS | counts only; no revenue/currency totals |
-| Entire backend | 52 | enforced server-side | this guide authoritative | route inventory + domain tests | full guarded local order acceptance passed in Task08; other evidence as above | READY WITH CONDITIONS | production configuration, primary compatibility, deployment/CORS/secrets and operations remain unverified |
+| Backend module                | Explicit endpoints                                                    | Authorization coverage                                                                                                   | Contract docs                       | Automated coverage                               | PostgreSQL evidence                                                                  | Frontend readiness    | Known blockers / conditions                                                                               |
+| ----------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------- |
+| Health                        | 2                                                                     | public                                                                                                                   | this guide                          | health HTTP                                      | readiness stub in Jest                                                               | READY WITH CONDITIONS | readiness only proves SELECT 1, not business migrations/data                                              |
+| Authentication                | 5                                                                     | cookie/version/current grants                                                                                            | this guide + authentication.md      | auth/token/lifecycle                             | existing historical rollout; Task06 mapper mocked HTTP                               | READY WITH CONDITIONS | deploy secrets/origins and role grants; same-site cookies                                                 |
+| Users                         | page,limit,search (trim1-128),role,stationId,unassigned=true,isActive | id asc; numeric search is exact ID, otherwise case-insensitive name/full-name/email; stationId conflicts with unassigned |
+| Stations / ownership / pumps  | 9                                                                     | public picker, ADMIN grants, owning manager                                                                              | this guide + station-management.md  | stations/pumps/cash HTTP                         | Task03/03.5 ownership and Task05.5 pump acceptance passed                            | READY WITH CONDITIONS | deploy current schema/grants; pump availability is a snapshot                                             |
+| Fuel types                    | 1                                                                     | public catalog                                                                                                           | this guide + fuel-prices.md         | fuel-type + identifier-flow HTTP                 | no new constraint; DB not needed for mapper tests                                    | READY                 | catalog presence does not imply tariff/inventory                                                          |
+| Reference / selling pricing   | 9                                                                     | ADMIN-only + pricing grants                                                                                              | this guide + fuel-prices.md         | provider/repository unit; reference/selling HTTP | historical reference precision; Task08 selling/quote/checkout acceptance passed      | READY WITH CONDITIONS | provider configuration/quota; deployed selling tariff setup                                               |
+| Shifts / attendance / exports | 8                                                                     | ADMIN/HR, self EMPLOYEE, owned MANAGER                                                                                   | this guide + domain docs            | read/write/report/weekly HTTP                    | prior attendance role races passed; Task03 scope acceptance                          | READY WITH CONDITIONS | read-only scheduling API; export row/font limits                                                          |
+| Employee orders               | 5                                                                     | active assigned station, own completion                                                                                  | this guide + employee-order-work.md | queue/work/cash HTTP                             | Task08 full flow, claims/completion/rollback/eligibility races passed                | READY                 | local integration verified; requires current active affiliation and grants                                |
+| Guest/customer orders         | 6                                                                     | current customer or guest capability                                                                                     | this guide                          | creation/tracking/cancellation HTTP              | Task08 full quote/create/tracking/cancel/idempotency/authorization acceptance passed | READY                 | guest capability handling and documented cancellation limits still apply                                  |
+| Manager orders / cash         | 3                                                                     | current ownership + orders.read/payments.manage                                                                          | this guide + manager-orders.md      | orders/cash/ownership HTTP                       | Task03 ownership; Task08 full flow, concurrent confirmation and rollback passed      | READY                 | availability snapshot and current ownership/grants still apply                                            |
+| Manager analytics             | 1                                                                     | ownership + all three grants                                                                                             | this guide + manager-analytics.md   | analytics HTTP                                   | Task03 scoped reads passed; aggregate contract mocked                                | READY WITH CONDITIONS | counts only; no revenue/currency totals                                                                   |
+| Entire backend                | 52                                                                    | enforced server-side                                                                                                     | this guide authoritative            | route inventory + domain tests                   | full guarded local order acceptance passed in Task08; other evidence as above        | READY WITH CONDITIONS | production configuration, primary compatibility, deployment/CORS/secrets and operations remain unverified |
 
 The route-inventory test compares this table with actual mounted Express routers,
 including loop-generated routes and mounts, so additions/removals require a guide
@@ -622,22 +728,22 @@ dependency or unrelated query scheduling change was made.
 
 Every following scenario actually executed successfully after both corrections:
 
-| Scenario label | Observed result |
-| --- | --- |
-| additive Customer orders.cancel provisioning and idempotency | PASS |
-| selling prices, quotes, precision and creation idempotency | PASS |
-| cash activation, fulfillment, history, authorization and replay | PASS; duplicate cash [201,200], one payment and four lifecycle events after completion |
-| database CHECK constraints reject invalid prices, quote identity and null active pumps | PASS |
-| guest tracking, unpaid cancellation and isolation | PASS |
-| real concurrent pump reservations and database unique enforcement | PASS |
-| real cancellation/payment races in both lock orders | PASS |
-| actual event FK failures roll back payment, reservation and cancellation | PASS; cash/cancel/complete each P2003/23503 and preserved snapshots |
-| Task 02 station deactivation versus creation, cash and paid claims in both lock orders | PASS |
-| competing claims, unique events, duplicate actions, eligibility conflicts, completion and cross-station isolation | PASS (appended consistency runner) |
-| real event insertion failures roll back both claim and completion | PASS (appended runner) |
-| transfer, deactivation and role change versus claim, in both lock orders | PASS (appended runner) |
-| station deactivation versus claim in both lock orders, completion release, reactivation and repeated status row no-ops | PASS (appended runner) |
-| final preflight and all Stage 2–8 PostgreSQL verification phases | PASS, exit0; zero integrity conflicts |
+| Scenario label                                                                                                         | Observed result                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| additive Customer orders.cancel provisioning and idempotency                                                           | PASS                                                                                   |
+| selling prices, quotes, precision and creation idempotency                                                             | PASS                                                                                   |
+| cash activation, fulfillment, history, authorization and replay                                                        | PASS; duplicate cash [201,200], one payment and four lifecycle events after completion |
+| database CHECK constraints reject invalid prices, quote identity and null active pumps                                 | PASS                                                                                   |
+| guest tracking, unpaid cancellation and isolation                                                                      | PASS                                                                                   |
+| real concurrent pump reservations and database unique enforcement                                                      | PASS                                                                                   |
+| real cancellation/payment races in both lock orders                                                                    | PASS                                                                                   |
+| actual event FK failures roll back payment, reservation and cancellation                                               | PASS; cash/cancel/complete each P2003/23503 and preserved snapshots                    |
+| Task 02 station deactivation versus creation, cash and paid claims in both lock orders                                 | PASS                                                                                   |
+| competing claims, unique events, duplicate actions, eligibility conflicts, completion and cross-station isolation      | PASS (appended consistency runner)                                                     |
+| real event insertion failures roll back both claim and completion                                                      | PASS (appended runner)                                                                 |
+| transfer, deactivation and role change versus claim, in both lock orders                                               | PASS (appended runner)                                                                 |
+| station deactivation versus claim in both lock orders, completion release, reactivation and repeated status row no-ops | PASS (appended runner)                                                                 |
+| final preflight and all Stage 2–8 PostgreSQL verification phases                                                       | PASS, exit0; zero integrity conflicts                                                  |
 
 The historical run used separately guarded preflight, migration and acceptance
 phases on a target created from template0 after maintenance-catalog absence
@@ -665,3 +771,15 @@ No tokens, cookies, passwords or connection strings are logged by these verifier
 diagnostics. Nothing was staged or committed.
 
 Current customer/card/delivery lifecycle and updated contracts: [Stripe sandbox and fulfillment](stripe-payments.md). Historical QA evidence below earlier stages is retained as dated evidence.
+
+## Historical calendar filters
+
+Attendance lists/exports, branch orders and station analytics accept optional `from`/`to` as `YYYY-MM-DD` as well as the existing explicit-offset timestamps. Calendar dates use Asia/Beirut and both dates must be on or before business today. Equal calendar dates select the full day. The API converts the inclusive calendar end into the following local day's start; timestamps retain exact exclusive-end semantics and reject empty intervals. Invalid formats, impossible dates, reversed ranges and future selections return the existing HTTP 400 response. Missing optional bounds stay unbounded. Fuel reference history retains inclusive calendar dates and PostgreSQL DATE semantics. Shift filters, future shifts and scheduled tariffs keep future support.
+
+## Admin/HR management follow-up (5 December 2026)
+
+The [focused Admin/HR audit](admin-hr-management-audit.md) defines the current role matrix, directory filters, persistent pricing policies, migration and verification evidence. Ordinary user APIs cannot assign ADMIN; HR remains Employee-only for creation/transfer and cannot use generic user/status PATCH. Administrator self-demotion/deactivation is prohibited; the existing policy for managing other non-final admins remains.
+
+People filters: search (name/email or exact numeric ID), role, stationId or unassigned=true, isActive, page/limit. Station filters: search (name/address or exact numeric ID), managerId or unassigned=true, isActive, page/limit. Numeric searches use the existing positive Int32 identifier convention.
+
+Reference refresh remains optional for manual checkout tariffs, and may now run periodically in the backend when configured. Explicit automatic policies are LBP/litre only, with selected series/markup, preview and version checking. They apply on the next successful synchronization. Selling history accepts period=all/history/scheduled and optional historical from/to; current overview is independent of history filters.

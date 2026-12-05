@@ -15,18 +15,26 @@ cookie authentication, MANAGER role and all three grants: `reports.read`,
 affiliation is insufficient. Historical inactive owned stations remain readable.
 Unknown and unmanaged stations return 404. Responses use no-store.
 
-Optional strict query: from,to explicit-offset timestamps with at most millisecond
-precision. Require from<to when both supplied. No pagination, currency, employee,
+Optional strict query: from,to YYYY-MM-DD calendar dates or explicit-offset timestamps
+with at most millisecond precision. Inclusive same-day calendar reports are valid;
+both calendar selections must be no later than today in Asia/Beirut. Exact timestamp
+bounds retain from<to and the exclusive-end contract. No pagination, currency, employee,
 status or amount parameters. Encode a positive offset's plus as %2B.
 
 ```json
 {
   "stationId": 10,
-  "attendance": {"totalRecords":4,"openRecords":1,"closedRecords":3},
+  "attendance": { "totalRecords": 4, "openRecords": 1, "closedRecords": 3 },
   "orders": {
-    "dataSource":"database",
-    "totalOrders":3,
-    "countsByStatus":{"AWAITING_PAYMENT":1,"PENDING":1,"IN_PROGRESS":0,"COMPLETED":1,"CANCELLED":0}
+    "dataSource": "database",
+    "totalOrders": 3,
+    "countsByStatus": {
+      "AWAITING_PAYMENT": 1,
+      "PENDING": 1,
+      "IN_PROGRESS": 0,
+      "COMPLETED": 1,
+      "CANCELLED": 0
+    }
   }
 }
 ```

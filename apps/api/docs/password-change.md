@@ -10,4 +10,4 @@ Sensitive change POST is never automatically retried by the API client's refresh
 
 No email is required. Permanent recovery email remains unconfigured/disabled. Live QA uses only dedicated new accounts; approved loopback capture is used solely to issue recovery credentials for invalidation/race checks. Main recovery configuration/.env remains unchanged. Browser Customer and Employee verification, native versions/role/station/permissions, recovery revocation, simultaneous changes and recovery/change race are recorded under `outputs/qa-m7atati/execution/password-change-stage6/`. Six-role policy/failure propagation and delayed-response guards have separately labeled automated evidence; forced live database-failure injection is not claimed.
 
-Historical `outputs/` evidence locators refer to the private external archive; see [QA archive guide](qa-evidence-archive.md). Permanent app tests and scripts remain in the repository.
+Historical `outputs/` evidence locators refer to the private external archive; see [private QA history](../README.md#private-qa-history). Permanent app tests and scripts remain in the repository.

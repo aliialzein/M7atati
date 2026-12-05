@@ -48,4 +48,4 @@ On29November2026 the user approved this migration and local-only QA capture. The
 
 Security design reference: [OWASP Forgot Password Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html).
 
-Historical `outputs/` evidence locators refer to the private external archive; see [QA archive guide](qa-evidence-archive.md). Permanent app tests and scripts remain in the repository.
+Historical `outputs/` evidence locators refer to the private external archive; see [private QA history](../README.md#private-qa-history). Permanent app tests and scripts remain in the repository.

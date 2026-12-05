@@ -1,5 +1,7 @@
 # External reference fuel prices
 
+> Current Admin/HR follow-up (5 December 2026): see [the focused management audit](admin-hr-management-audit.md) for the current role-assignment restrictions, directory filters, persistent pricing policy and executable PostgreSQL/browser checks. It supersedes older capability/tooling statements below.
+
 > Post-cleanup tooling status (2026-11-24): PostgreSQL acceptance runners have
 > been intentionally removed. Their scenarios and results below are historical
 > evidence, not currently executable tooling or fresh database acceptance. See
@@ -86,10 +88,10 @@ Lebanon documentation distinguishes government-set prices from national averages
 **Live ingestion verified on 2026-11-17.** In addition to the public fuel-code
 catalog, authenticated `GET /v1/countries/lb` identifies:
 
-| Provider product | Authoritative series name | Explicit unit | Internal fuel |
-|---|---|---|---|
-| `gasoline_95_20l` | Lebanon 95 octane petrol, set retail price | `20_litres` | `gasoline_95` |
-| `diesel_20l` | Lebanon diesel, set retail price | `20_litres` | `diesel` |
+| Provider product  | Authoritative series name                  | Explicit unit | Internal fuel |
+| ----------------- | ------------------------------------------ | ------------- | ------------- |
+| `gasoline_95_20l` | Lebanon 95 octane petrol, set retail price | `20_litres`   | `gasoline_95` |
+| `diesel_20l`      | Lebanon diesel, set retail price           | `20_litres`   | `diesel`      |
 
 Both are retail-family LBP series, distinct from heating diesel. The latest
 retail response independently confirms `20_litres`, monthly/set, effective
@@ -123,19 +125,18 @@ production rollout. Do not expose this as a public data redistribution service.
 Use Node >=22 (tested Node 25); exact price parsing requires JSON reviver source
 context. Set optional `OILAPI_API_KEY` in the ignored `apps/api/.env`; the example
 file contains only an empty placeholder. Do not send a key/URL/market in requests.
-Missing key permits unrelated startup and stored reads; refresh returns sanitized
-503. No environment values or raw upstream errors are logged or returned.
+Missing key permits unrelated startup and stored reads; refresh returns sanitized 503. No environment values or raw upstream errors are logged or returned.
 
 All routes use existing cookie authentication, **explicit ADMIN** and the listed
 permission. Existing MANAGER pricing grants do not bypass the role requirement.
 Responses use the existing JSON envelope/HTTP conventions and `Cache-Control:
 no-store`. Refresh also requires an allowed `Origin` and `X-CSRF-Protection: 1`.
 
-| Method | Path | Permission | Request/result |
-|---|---|---|---|
-| POST | `/api/fuel-prices/refresh` | `pricing.update` | Empty JSON `{}`; validated complete batch, inserted/skipped counts and metadata |
-| GET | `/api/fuel-prices/current` | `pricing.read` | No query fields; `{prices, metadata}` |
-| GET | `/api/fuel-prices/history` | `pricing.read` | Optional `fuel`, `from`, `to`, `page`, `limit`; `{prices, pagination, metadata}` |
+| Method | Path                       | Permission       | Request/result                                                                   |
+| ------ | -------------------------- | ---------------- | -------------------------------------------------------------------------------- |
+| POST   | `/api/fuel-prices/refresh` | `pricing.update` | Empty JSON `{}`; validated complete batch, inserted/skipped counts and metadata  |
+| GET    | `/api/fuel-prices/current` | `pricing.read`   | No query fields; `{prices, metadata}`                                            |
+| GET    | `/api/fuel-prices/history` | `pricing.read`   | Optional `fuel`, `from`, `to`, `page`, `limit`; `{prices, pagination, metadata}` |
 
 Unknown fields are rejected. `fuel` is exactly `gasoline_95` or `diesel`.
 `from`/`to` are real `YYYY-MM-DD` dates, inclusive effective-date bounds, from <= to.
@@ -276,7 +277,7 @@ The existing opt-in PostgreSQL harness (not run for this change) creates a dispo
 deploys repository migrations, tests pre-migration legacy retention and runs
 targeted provisioning twice before real in-process HTTP/auth/Prisma checks:
 
-*Historical runner commands removed: the referenced PostgreSQL tooling is no longer available.*
+_Historical runner commands removed: the referenced PostgreSQL tooling is no longer available._
 
 Focused manual HTTP smoke testing used the listening server started with the
 normal development command. Health/readiness, ADMIN login/profile, refresh,

@@ -1,6 +1,6 @@
 # SmartStation frontend
 
-The React application uses Vite, React Router, and the Ma7atati HTTP API. See the [project README](../../README.md) for PostgreSQL setup and commands to run both applications.
+The React application uses React 18.3.1, Vite 6 and React Router 7 in declarative browser mode, and the Ma7atati HTTP API. See the [project README](../../README.md) for PostgreSQL setup, Node 24+/npm 11.6.2+ requirements and commands to run both applications. Install from the repository root; the root lockfile keeps one React instance for routing and rendering.
 
 ## Source layout
 
@@ -19,21 +19,21 @@ Auth styles are colocated with the shared auth form. Dashboard pages share form,
 
 ## Routes
 
-| Route                                | Page                                                |
-| ------------------------------------ | --------------------------------------------------- |
-| `/`                                  | Public M7atati homepage                             |
-| `/login`                             | Sign in for all six supported roles                 |
-| `/home`, `/profile`                  | Role-specific dashboard and account details         |
-| `/orders`, `/orders/:id`             | Branch order list and order detail                  |
-| `/attendance`, `/shifts`, `/reports` | Attendance, CEO shift records, and branch analytics |
-| `/people`, `/stations`, `/fuel`      | Staff, stations, and fuel tariffs                   |
+| Route                                | Page                                                    |
+| ------------------------------------ | ------------------------------------------------------- |
+| `/`                                  | Public M7atati homepage                                 |
+| `/login`                             | Sign in for all six supported roles                     |
+| `/home`, `/profile`                  | Role-specific dashboard and account details             |
+| `/orders`, `/orders/:id`             | Branch order list and order detail                      |
+| `/attendance`, `/shifts`, `/reports` | Attendance, role-scoped schedules, and branch analytics |
+| `/people`, `/stations`, `/fuel`      | Staff, stations, and fuel tariffs                       |
 
 ## Frontend checks
 
 The General CEO maps to the backend `ADMIN` role and can choose any branch. The Station Manager maps to `MANAGER` and is always scoped to the station returned by `/api/stations/managed`. The backend checks station ownership and permissions on every protected request.
 
 All six roles use `/home`, which renders only the authenticated role's content.
-HR has an employee overview and access to the existing directory/assignment tools.
+HR has an employee overview, restricted employee creation/transfers and a future-shift planner.
 Employees have current attendance and assigned-order summaries; Customers have recent
 orders. Customers can create in-station and demonstration delivery orders, use Stripe sandbox Checkout and track fulfillment. Employees claim paid station orders or complete manager-assigned work. See the [payment workflow guide](../api/docs/stripe-payments.md). Security has authenticated profile/station context; live monitoring is
 not integrated. Staff orders, stations and pricing remain role-protected.
@@ -55,3 +55,20 @@ npm run build
 ```
 
 Local requests go through Vite's `/api` proxy to the Express server. Git-tracked environment examples contain configuration names and safe defaults. Set private credentials on the backend.
+
+Shared navigation metadata lives in `src/app/navigation.js`; API refresh state and
+accessible primitives are shared rather than reimplemented per page. See the
+[UI conventions and verification](docs/ui-ux-audit.md),
+[pricing and directory contracts](../api/docs/admin-hr-management-audit.md) and
+[workforce/dashboard guide](../api/docs/workforce-manager-dashboard-audit.md).
+The manager home page uses persisted station data. Global analytics, interactive
+maps and automatic station allocation remain future work.
+
+Optional real browser checks use an existing Chrome CDP endpoint on127.0.0.1:9340,
+an isolated database schema and temporary API4001/Vite5174. From the repository
+root run `npm --prefix apps/api run test:browser:management` or
+`npm --prefix apps/api run test:browser:workforce`, one at a time.
+The runners refuse occupied application test ports and remove their own schema
+and servers; stop only the Chrome process/profile you created. No Playwright
+installation or developer account password is required. Provider-facing payment
+acceptance is a separate opt-in procedure in the payment guide.
