@@ -8,6 +8,7 @@ coverage/
 
 # Private local QA evidence and one-off tooling (permanent app tests stay tracked).
 /outputs/
+/backups/database/
 /qa/work/
 /.cleanup-review/
 /apps/api/docs/qa-test-data.md
