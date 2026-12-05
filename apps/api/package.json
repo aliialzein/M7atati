@@ -22,7 +22,20 @@
     "fixture-employee-orders": "tsx scripts/employee-orders-fixture.ts",
     "provision-transfer-permissions": "tsx scripts/provision-transfer-permissions.ts",
     "test:postgres": "tsx tests/database/order-fulfillment.verify.ts --allow-local-qa",
-    "provision-order-permissions": "tsx scripts/provision-order-permissions.ts"
+    "provision-order-permissions": "tsx scripts/provision-order-permissions.ts",
+    "dev:stripe": "tsx scripts/dev-stripe.ts",
+    "test:postgres:management": "tsx tests/database/admin-hr.verify.ts --allow-local-qa",
+    "test:browser:management": "tsx scripts/qa/admin-hr-live.ts --allow-local-qa",
+    "test:postgres:workforce": "tsx tests/database/workforce.verify.ts --allow-local-qa",
+    "test:browser:workforce": "tsx tests/database/workforce.verify.ts --allow-local-qa --browser",
+    "test:postgres:repository": "tsx tests/database/repository.verify.ts --allow-local-qa --cleanup",
+    "clean:development": "tsx scripts/clean-development-data.ts",
+    "test:postgres:cleanup": "tsx tests/database/development-cleanup.verify.ts",
+    "test:postgres:provisioning": "tsx tests/database/repository.verify.ts --allow-local-qa",
+    "format:check": "prettier --ignore-path ../../.prettierignore --check ../..",
+    "provision-local-catalog": "tsx scripts/provision-local-catalog.ts",
+    "seed:master": "tsx prisma/seed.ts",
+    "test:postgres:timestamps": "tsx tests/database/timestamp-persistence.verify.ts --allow-local-qa"
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",
@@ -37,7 +50,7 @@
     "jspdf": "^4.2.1",
     "stripe": "23.2.0",
     "winston": "^3.17.0",
-    "zod": "^3.23.8"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.0",

@@ -5,9 +5,13 @@ on:
     branches: [main, frontend]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -20,8 +24,22 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      - name: Select verified npm version
+        run: npm install --global npm@11.6.2
+
       - name: Install dependencies
         run: npm ci --include=dev --include=optional
+
+      - name: Check repository formatting
+        run: npm run format:check
+
+      - name: Reject high or critical dependency advisories
+        run: npm audit --audit-level=high
+
+      - name: Generate Prisma client
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/unused
+        run: npx prisma generate --config apps/api/prisma.config.ts
 
       - name: Verify native PDF dependency
         working-directory: apps/api
@@ -38,3 +56,56 @@ jobs:
 
       - name: Run build
         run: npm run build
+
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: m7atati_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: isolated_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d m7atati_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:isolated_ci_password@localhost:5432/m7atati_ci
+      NODE_ENV: test
+      PRICING_SYNC_ENABLED: "false"
+      STRIPE_ENABLED: "false"
+      OILAPI_API_KEY: ""
+      JWT_ACCESS_SECRET: bd99a749a53c3a761dbf4d7a2682ce2463d671621f588859263efab83ad806a8
+      JWT_REFRESH_SECRET: c11ba37599aeadbf6bcb8062e256956d3c95096979c749c2bbe053b58e1ae232
+      ALLOWED_ORIGINS: http://localhost:3000
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Select verified npm version
+        run: npm install --global npm@11.6.2
+      - name: Install dependencies
+        run: npm ci --include=dev --include=optional
+      - name: Generate Prisma client
+        run: npx prisma generate --config apps/api/prisma.config.ts
+      - name: Verify fresh migration replay and provisioning
+        # No local .env, provider calls or pg_dump version dependency.
+        run: npm --prefix apps/api run test:postgres:provisioning
+      - name: Verify order and payment transactions
+        run: npm --prefix apps/api run test:postgres
+      - name: Verify management and pricing transactions
+        run: npm --prefix apps/api run test:postgres:management
+      - name: Verify workforce and operational dashboard
+        run: npm --prefix apps/api run test:postgres:workforce
+      - name: Verify timestamp and timezone persistence
+        run: npm --prefix apps/api run test:postgres:timestamps

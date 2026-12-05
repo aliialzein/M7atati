@@ -16,10 +16,10 @@ async function main() {
     'Explicit --allow-local-qa required',
   );
   assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(target.hostname));
-  assert.equal(
-    target.pathname,
-    '/m7atati',
-    'Only the existing local QA database is allowed',
+  assert.ok(
+    ['/m7atati', '/m7atati_ci'].includes(target.pathname) ||
+      /^\/m7atati_ci_checkpoint_[a-f0-9]{32}$/.test(target.pathname),
+    'Only the existing QA database or an explicitly isolated CI target is allowed',
   );
   const pool = new Pool({
     connectionString: utcDatabaseUrl(env.databaseUrl),
