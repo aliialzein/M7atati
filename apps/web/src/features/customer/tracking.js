@@ -5,14 +5,7 @@ export const customerStatuses = [
   "COMPLETED",
   "CANCELLED",
 ];
-export const statusLabel = (status) =>
-  ({
-    AWAITING_PAYMENT: "Awaiting cash payment",
-    PENDING: "Pending fulfillment",
-    IN_PROGRESS: "Allocated for fulfillment",
-    COMPLETED: "Completed",
-    CANCELLED: "Cancelled",
-  })[status] || "Unavailable";
+export { fulfillmentLabel as statusLabel } from "../../lib/order-payment.js";
 export const activeOrder = (status) =>
   ["AWAITING_PAYMENT", "PENDING", "IN_PROGRESS"].includes(status);
 export const mayCancel = (order, user) =>

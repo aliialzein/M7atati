@@ -1,5 +1,10 @@
 import { useEffect, useRef } from "react";
-export function subscribeCustomerRefresh(latest, requested, poll) {
+export function subscribeCustomerRefresh(
+  latest,
+  requested,
+  poll,
+  intervalMs = 30000,
+) {
   const refresh = () => {
     if (
       document.visibilityState !== "visible" ||
@@ -10,7 +15,7 @@ export function subscribeCustomerRefresh(latest, requested, poll) {
     requested.current = true;
     latest.current.reload();
   };
-  const timer = poll ? setInterval(refresh, 30000) : null;
+  const timer = poll ? setInterval(refresh, intervalMs) : null;
   window.addEventListener("focus", refresh);
   document.addEventListener("visibilitychange", refresh);
   return () => {
@@ -21,7 +26,7 @@ export function subscribeCustomerRefresh(latest, requested, poll) {
 }
 export function useCustomerRefresh(
   result,
-  { enabled = true, poll = false } = {},
+  { enabled = true, poll = false, intervalMs = 30000 } = {},
 ) {
   const latest = useRef(result),
     requested = useRef(false);
@@ -31,6 +36,6 @@ export function useCustomerRefresh(
   }, [result.loading]);
   useEffect(() => {
     if (!enabled) return;
-    return subscribeCustomerRefresh(latest, requested, poll);
-  }, [enabled, poll]);
+    return subscribeCustomerRefresh(latest, requested, poll, intervalMs);
+  }, [enabled, poll, intervalMs]);
 }

@@ -30,7 +30,8 @@ test("Active polling excludes both terminal branches without implying physical p
   for (const state of ["CANCELLED", "COMPLETED", undefined])
     assert.equal(activeOrder(state), false);
   assert.equal(statusLabel("CANCELLED"), "Cancelled");
-  assert.equal(statusLabel("IN_PROGRESS"), "Allocated for fulfillment");
+  assert.equal(statusLabel("IN_PROGRESS"), "In progress");
+  assert.equal(statusLabel("AWAITING_PAYMENT"), "Awaiting payment");
 });
 test("Cancellation requires explicit server eligibility and current user permission", () => {
   assert.equal(

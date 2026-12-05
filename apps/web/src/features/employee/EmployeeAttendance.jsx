@@ -134,7 +134,7 @@ export default function EmployeeAttendance() {
               {data.canCheckIn && (
                 <Button
                   primary
-                  disabled={action.pending}
+                  disabled={action.pending || result.loading || !!result.error}
                   onClick={() => submit("in")}
                 >
                   {action.pending ? "Submitting…" : "Check In"}
@@ -143,7 +143,7 @@ export default function EmployeeAttendance() {
               {data.canCheckOut && (
                 <Button
                   primary
-                  disabled={action.pending}
+                  disabled={action.pending || result.loading || !!result.error}
                   onClick={() => submit("out", data.openRecord.id)}
                 >
                   {action.pending ? "Submitting…" : "Check Out"}

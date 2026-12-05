@@ -236,8 +236,8 @@ export default function OrderFuel() {
       <Card title="Choose your fuel">
         {paymentAvailability.data?.card.available === false && (
           <p className="muted">
-            Stripe sandbox is not configured. Ask your administrator to
-            configure test payments.
+            Test card payments are currently unavailable. Please try again later
+            or contact the station.
           </p>
         )}
         <Resource result={stations}>

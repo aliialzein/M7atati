@@ -42,6 +42,7 @@ export function AssignEmployee({ stationId, url, action, update }) {
               <Button
                 type="submit"
                 primary
+                pending={action.pending}
                 disabled={!employeeId || action.pending}
               >
                 Assign employee

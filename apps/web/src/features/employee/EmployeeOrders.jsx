@@ -10,7 +10,8 @@ import {
   Table,
   Title,
 } from "../../components/ui.jsx";
-import { humanize } from "../../lib/format.js";
+import { humanize, money } from "../../lib/format.js";
+import { fulfillmentLabel, paymentView } from "../../lib/order-payment.js";
 import { useEmployeeResource } from "./useEmployeeResource.js";
 import { actionMessage, canComplete, employeeTime } from "./employee.js";
 
@@ -25,7 +26,7 @@ function useOrderAction(refresh) {
     };
   }, []);
   async function run(kind, id) {
-    if (pending.current) return;
+    if (pending.current) return false;
     pending.current = true;
     setState({ pending: true });
     try {
@@ -41,9 +42,11 @@ function useOrderAction(refresh) {
               ? `Order #${id} completed.`
               : `Order #${id} claimed. Open My Work to continue.`,
         });
+      return true;
     } catch (error) {
       if (alive.current)
         setState({ error: actionMessage(error), retry: { kind, id } });
+      return false;
     } finally {
       pending.current = false;
       if (alive.current) refresh();
@@ -71,8 +74,8 @@ function OrderFeedback({ action }) {
         <Card title="Last order update">
           <p role="status">{action.message}</p>
           <p>
-            Status: {humanize(action.order.status)}. Assignment: Employee #
-            {action.order.assignedEmployeeId}. Claimed:{" "}
+            Status: {fulfillmentLabel(action.order.status)}. Assignment:
+            Employee #{action.order.assignedEmployeeId}. Claimed:{" "}
             {employeeTime(action.order.claimedAt)}
           </p>
           <Button to={`/orders/${action.order.id}`}>
@@ -135,7 +138,10 @@ export default function EmployeeOrders() {
         title="My orders"
         description="Your station queue and your assigned work."
       >
-        <Button disabled={action.pending} onClick={refresh}>
+        <Button
+          disabled={action.pending || result.loading || !!result.error}
+          onClick={refresh}
+        >
           Refresh orders
         </Button>
       </Title>
@@ -154,12 +160,13 @@ export default function EmployeeOrders() {
       {confirm && (
         <ConfirmCompletion
           id={confirm}
-          pending={action.pending}
+          pending={action.pending || result.loading}
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
             const id = confirm;
-            setConfirm(null);
-            action.run("complete", id);
+            action.run("complete", id).then((succeeded) => {
+              if (succeeded) setConfirm(null);
+            });
           }}
         />
       )}
@@ -176,6 +183,7 @@ export default function EmployeeOrders() {
                   "Order",
                   "Fuel",
                   "Quantity",
+                  "Amount / payment",
                   "Pump",
                   "Created / assigned",
                   "Status",
@@ -192,18 +200,21 @@ export default function EmployeeOrders() {
                     `#${order.id}`,
                     order.fuelType.name,
                     `${order.orderedVolume} L`,
+                    `${money(order.orderedAmountMinor, order.currency)} / ${paymentView(order).method} / ${paymentView(order).status}`,
                     order.deliveryAddress || order.pump?.number || "Unassigned",
                     employeeTime(
                       tab === "work" ? order.claimedAt : order.createdAt,
                     ),
-                    <Badge>{humanize(order.status)}</Badge>,
+                    <Badge>{fulfillmentLabel(order.status)}</Badge>,
                     <div className="actions">
                       <Button to={`/orders/${order.id}`}>Details</Button>
                       {tab === "pending" &&
                         user.permissions.includes("orders.update") && (
                           <Button
                             primary
-                            disabled={action.pending}
+                            disabled={
+                              action.pending || result.loading || !!result.error
+                            }
                             onClick={() => action.run("claim", order.id)}
                           >
                             Claim
@@ -212,7 +223,9 @@ export default function EmployeeOrders() {
                       {tab === "work" && canComplete(order, user) && (
                         <Button
                           primary
-                          disabled={action.pending}
+                          disabled={
+                            action.pending || result.loading || !!result.error
+                          }
                           onClick={() => setConfirm(order.id)}
                         >
                           Complete
@@ -255,7 +268,7 @@ export function EmployeeOrderDetail({ id }) {
           <>
             <Card
               title="Order details"
-              action={<Badge>{humanize(order.status)}</Badge>}
+              action={<Badge>{fulfillmentLabel(order.status)}</Badge>}
             >
               <dl className="details">
                 <div>
@@ -303,6 +316,18 @@ export function EmployeeOrderDetail({ id }) {
                   </dd>
                 </div>
                 <div>
+                  <dt>Amount</dt>
+                  <dd>{money(order.orderedAmountMinor, order.currency)}</dd>
+                </div>
+                <div>
+                  <dt>Payment method</dt>
+                  <dd>{paymentView(order).method}</dd>
+                </div>
+                <div>
+                  <dt>Payment status</dt>
+                  <dd>{paymentView(order).status}</dd>
+                </div>
+                <div>
                   <dt>Created</dt>
                   <dd>{employeeTime(order.createdAt)}</dd>
                 </div>
@@ -321,7 +346,10 @@ export function EmployeeOrderDetail({ id }) {
                 </div>
               </dl>
               <div className="actions">
-                <Button disabled={action.pending} onClick={result.reload}>
+                <Button
+                  disabled={action.pending || result.loading || !!result.error}
+                  onClick={result.reload}
+                >
                   Refresh detail
                 </Button>
                 {order.status === "PENDING" &&
@@ -329,7 +357,9 @@ export function EmployeeOrderDetail({ id }) {
                   user.permissions.includes("orders.update") && (
                     <Button
                       primary
-                      disabled={action.pending}
+                      disabled={
+                        action.pending || result.loading || !!result.error
+                      }
                       onClick={() => action.run("claim", order.id)}
                     >
                       Claim
@@ -338,7 +368,9 @@ export function EmployeeOrderDetail({ id }) {
                 {canComplete(order, user) && (
                   <Button
                     primary
-                    disabled={action.pending}
+                    disabled={
+                      action.pending || result.loading || !!result.error
+                    }
                     onClick={() => setConfirm(true)}
                   >
                     Complete
@@ -349,11 +381,12 @@ export function EmployeeOrderDetail({ id }) {
             {confirm && canComplete(order, user) && (
               <ConfirmCompletion
                 id={order.id}
-                pending={action.pending}
+                pending={action.pending || result.loading}
                 onCancel={() => setConfirm(false)}
                 onConfirm={() => {
-                  setConfirm(false);
-                  action.run("complete", order.id);
+                  action.run("complete", order.id).then((succeeded) => {
+                    if (succeeded) setConfirm(false);
+                  });
                 }}
               />
             )}
@@ -365,7 +398,7 @@ export function EmployeeOrderDetail({ id }) {
                   id: event.id,
                   cells: [
                     `#${event.id}`,
-                    `${humanize(event.fromStatus || "Created")} → ${humanize(event.toStatus)}`,
+                    `${event.fromStatus ? fulfillmentLabel(event.fromStatus) : "Created"} → ${fulfillmentLabel(event.toStatus)}`,
                     event.actorUserId
                       ? `${humanize(event.actorType)} #${event.actorUserId}`
                       : "Unavailable",

@@ -57,6 +57,7 @@ export function CashConfirmation({ stationId, url, order, update }) {
                 <Button
                   primary
                   type="submit"
+                  pending={action.pending}
                   disabled={
                     action.pending ||
                     !available.some((pump) => String(pump.id) === pumpId)

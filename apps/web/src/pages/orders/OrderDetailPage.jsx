@@ -2,9 +2,8 @@ import { useCustomerRefresh } from "../../features/customer/useCustomerRefresh.j
 import { CustomerOrderDetail } from "../../features/customer/CustomerOrders.jsx";
 import { EmployeeOrderDetail } from "../../features/employee/EmployeeOrders.jsx";
 import { employeeScope } from "../../features/employee/useEmployeeResource.js";
-import { useParams } from "react-router-dom";
+import { useParams, useLocation } from "react-router-dom";
 import { branchPath, has } from "../../app/access.js";
-import { query } from "../../api/client.js";
 import { useResource, useAction } from "../../api/hooks.js";
 import { AssignEmployee } from "../../features/orders/AssignEmployee.jsx";
 import { useAuth } from "../../features/auth/AuthProvider.jsx";
@@ -20,8 +19,10 @@ import {
   Status,
 } from "../../components/ui.jsx";
 import { dateTime, humanize, money } from "../../lib/format.js";
+import { fulfillmentLabel, paymentView } from "../../lib/order-payment.js";
 
 function OrderDetail({ user, station, id }) {
+  const location = useLocation();
   const url = `${branchPath(user, station.id)}/orders/${id}`;
   const valid = /^[1-9][0-9]{0,9}$/.test(id) && Number(id) <= 2147483647;
   const result = useResource(valid ? url : null);
@@ -30,13 +31,7 @@ function OrderDetail({ user, station, id }) {
   return (
     <>
       <Title title={`Order #${id}`} description={station.name}>
-        <Button
-          to={query("/orders", {
-            branch: user.role === "ADMIN" ? station.id : null,
-          })}
-        >
-          ← Branch orders
-        </Button>
+        <Button to={"/orders" + location.search}>← Branch orders</Button>
       </Title>
       {!valid && (
         <p className="notice error" role="alert">
@@ -59,7 +54,7 @@ function OrderDetail({ user, station, id }) {
             <>
               <Card
                 title="Order details"
-                action={<Badge tone="green">{humanize(order.status)}</Badge>}
+                action={<Badge>{fulfillmentLabel(order.status)}</Badge>}
               >
                 <dl className="details">
                   <div>
@@ -67,8 +62,12 @@ function OrderDetail({ user, station, id }) {
                     <dd>{humanize(order.fulfillmentType)}</dd>
                   </div>
                   <div>
-                    <dt>Payment</dt>
-                    <dd>{humanize(order.paymentStatus)}</dd>
+                    <dt>Payment status</dt>
+                    <dd>{paymentView(order).status}</dd>
+                  </div>
+                  <div>
+                    <dt>Payment method</dt>
+                    <dd>{paymentView(order).method}</dd>
                   </div>
                   <div>
                     <dt>Customer</dt>
@@ -161,7 +160,7 @@ function OrderDetail({ user, station, id }) {
                   rows={order.events.map((event) => ({
                     id: event.id,
                     cells: [
-                      humanize(event.toStatus),
+                      fulfillmentLabel(event.toStatus),
                       event.actor?.name ||
                         (event.actorUserId
                           ? `User #${event.actorUserId}`

@@ -1,3 +1,4 @@
+import { useLocation, useSearchParams } from "react-router-dom";
 import PaymentCheckout from "./PaymentCheckout.jsx";
 import { useEffect, useRef, useState } from "react";
 import { api, query } from "../../api/client.js";
@@ -14,6 +15,7 @@ import {
   Title,
 } from "../../components/ui.jsx";
 import { money, humanize } from "../../lib/format.js";
+import { paymentView, paymentAttemptLabel } from "../../lib/order-payment.js";
 import { employeeTime as localTime } from "../employee/employee.js";
 import {
   customerStatuses,
@@ -26,9 +28,25 @@ import { useCustomerRefresh } from "./useCustomerRefresh.js";
 
 export default function CustomerOrders() {
   const { user } = useAuth();
-  const [status, setStatus] = useState(""),
-    [page, setPage] = useState(1),
-    [limit, setLimit] = useState(10);
+  const [params, setParams] = useSearchParams();
+  const status = params.get("status") || "";
+  const page = /^[1-9]\d*$/.test(params.get("page") || "")
+    ? Math.min(1000000, Number(params.get("page")))
+    : 1;
+  const limit = [5, 10, 20].includes(Number(params.get("limit")))
+    ? Number(params.get("limit"))
+    : 10;
+  const update = (key, value) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      if (value) next.set(key, value);
+      else next.delete(key);
+      if (key !== "page") next.delete("page");
+      return next;
+    });
+  const setStatus = (value) => update("status", value),
+    setPage = (value) => update("page", value),
+    setLimit = (value) => update("limit", value);
   const result = useResource(query("/orders/mine", { status, page, limit }), {
     scope: String(user.id),
   });
@@ -39,7 +57,11 @@ export default function CustomerOrders() {
         title="My Orders"
         description="Your recorded orders, newest first."
       >
-        <Button to="/order-fuel" primary>
+        <Button
+          to="/order-fuel"
+          primary
+          hidden={!user.permissions.includes("orders.create")}
+        >
           Order Fuel
         </Button>
       </Title>
@@ -50,7 +72,6 @@ export default function CustomerOrders() {
               aria-label="Order status"
               value={status}
               onChange={(e) => {
-                setPage(1);
                 setStatus(e.target.value);
               }}
             >
@@ -67,7 +88,6 @@ export default function CustomerOrders() {
               aria-label="Orders per page"
               value={limit}
               onChange={(e) => {
-                setPage(1);
                 setLimit(Number(e.target.value));
               }}
             >
@@ -80,9 +100,7 @@ export default function CustomerOrders() {
           </Field>
           <Button
             onClick={() => {
-              setStatus("");
-              setPage(1);
-              setLimit(10);
+              setParams({});
               result.reload();
             }}
           >
@@ -103,7 +121,9 @@ export default function CustomerOrders() {
                 columns={[
                   "Order",
                   "Station",
-                  "Type / payment",
+                  "Type",
+                  "Payment method",
+                  "Payment status",
                   "Fuel",
                   "Quantity",
                   "Total",
@@ -119,20 +139,41 @@ export default function CustomerOrders() {
                 rows={orders.map((order) => ({
                   id: order.id,
                   cells: [
-                    <Button to={`/orders/${order.id}`}>#{order.id}</Button>,
+                    <Button
+                      to={query(
+                        `/orders/${order.id}`,
+                        Object.fromEntries(params),
+                      )}
+                    >
+                      #{order.id}
+                    </Button>,
                     order.station.name,
-                    `${humanize(order.fulfillmentType || "Unknown")} / ${order.payments?.[0]?.status || "Unconfirmed"}`,
+                    humanize(order.fulfillmentType || "Unknown"),
+                    paymentView(order).method,
+                    paymentView(order).status,
                     order.fuelType.name,
                     `${order.orderedVolume} L`,
                     money(order.orderedAmountMinor, order.currency),
                     <Badge>{statusLabel(order.status)}</Badge>,
                     localTime(order.createdAt),
-                    <Button to={`/orders/${order.id}`}>View Details</Button>,
+                    <Button
+                      to={query(
+                        `/orders/${order.id}`,
+                        Object.fromEntries(params),
+                      )}
+                    >
+                      View Details
+                    </Button>,
                   ],
                 }))}
               />
               {!orders.length && !status && (
-                <Button to="/order-fuel">Order Fuel</Button>
+                <Button
+                  to="/order-fuel"
+                  hidden={!user.permissions.includes("orders.create")}
+                >
+                  Order Fuel
+                </Button>
               )}
               <Pagination data={pagination} page={page} setPage={setPage} />
             </>
@@ -144,6 +185,16 @@ export default function CustomerOrders() {
 }
 
 export function CustomerOrderDetail({ id, another }) {
+  const location = useLocation();
+  const historyParams = new URLSearchParams(location.search);
+  const historyLink = query(
+    "/orders",
+    Object.fromEntries(
+      ["status", "page", "limit"]
+        .filter((key) => historyParams.has(key))
+        .map((key) => [key, historyParams.get(key)]),
+    ),
+  );
   const { user } = useAuth();
   const valid = /^[1-9][0-9]{0,9}$/.test(id) && Number(id) <= 2147483647;
   const detail = useResource(valid ? `/orders/${id}` : null, {
@@ -201,12 +252,12 @@ export function CustomerOrderDetail({ id, another }) {
     if (pending.current) return;
     pending.current = true;
     setAction({ pending: true });
-    setConfirm(false);
     try {
       const data = await api(`/orders/${id}/cancel`, {
         method: "POST",
         body: {},
       });
+      if (alive.current) setConfirm(false);
       if (alive.current)
         setAction({ message: `Order #${data.order.id} cancelled.` });
     } catch (error) {
@@ -220,6 +271,7 @@ export function CustomerOrderDetail({ id, another }) {
           /* Keep explicit retry available if reconciliation also fails. */
         }
       }
+      if (alive.current && reconciled) setConfirm(false);
       if (alive.current)
         setAction(
           reconciled
@@ -247,12 +299,17 @@ export function CustomerOrderDetail({ id, another }) {
         title="Your order"
         description="Owned order details and recorded progress · Asia/Beirut"
       >
-        <Button to="/orders">My Orders</Button>
+        <Button to={historyLink}>My Orders</Button>
         <Button to="/home">Return to Dashboard</Button>
         {another ? (
           <Button onClick={another}>Start Another Order</Button>
         ) : (
-          <Button to="/order-fuel">Order Fuel</Button>
+          <Button
+            to="/order-fuel"
+            hidden={!user.permissions.includes("orders.create")}
+          >
+            Order Fuel
+          </Button>
         )}
       </Title>
       {!valid && <p role="alert">Invalid order number.</p>}
@@ -274,7 +331,13 @@ export function CustomerOrderDetail({ id, another }) {
       {recordedOrder.current && (
         <PaymentCheckout
           key={id}
-          loading={detail.loading || history.loading}
+          canPay={user.permissions.includes("orders.create")}
+          loading={
+            detail.loading ||
+            history.loading ||
+            !!detail.error ||
+            !!history.error
+          }
           order={recordedOrder.current}
           refresh={refresh}
         />
@@ -304,6 +367,14 @@ export function CustomerOrderDetail({ id, another }) {
                 <div>
                   <dt>Assigned employee</dt>
                   <dd>{order.assignee?.name || "Unassigned"}</dd>
+                </div>
+                <div>
+                  <dt>Payment method</dt>
+                  <dd>{paymentView(order).method}</dd>
+                </div>
+                <div>
+                  <dt>Payment status</dt>
+                  <dd>{paymentView(order).status}</dd>
                 </div>
                 <div>
                   <dt>Completed</dt>
@@ -382,7 +453,7 @@ export function CustomerOrderDetail({ id, another }) {
                   be rejected.
                 </p>
                 <div className="actions">
-                  <Button primary disabled={action.pending} onClick={cancel}>
+                  <Button danger pending={action.pending} onClick={cancel}>
                     Confirm cancellation
                   </Button>
                   <Button
@@ -394,7 +465,7 @@ export function CustomerOrderDetail({ id, another }) {
                 </div>
               </Card>
             )}
-            <Card title="Recorded payment">
+            <Card title="Payment attempts">
               <Table
                 columns={[
                   "Method",
@@ -404,14 +475,14 @@ export function CustomerOrderDetail({ id, another }) {
                 ]}
                 empty={
                   order.status === "AWAITING_PAYMENT"
-                    ? "Awaiting Payment — no payment is recorded."
+                    ? `${paymentView(order).status} — no payment attempt is recorded.`
                     : "No payment confirmation record is available."
                 }
                 rows={(order.payments || []).map((payment, index) => ({
                   id: index,
                   cells: [
                     humanize(payment.method),
-                    humanize(payment.status),
+                    paymentAttemptLabel(payment.status),
                     money(payment.amountMinor, payment.currency),
                     localTime(payment.confirmedAt),
                   ],

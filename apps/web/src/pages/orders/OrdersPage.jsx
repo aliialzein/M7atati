@@ -1,8 +1,9 @@
+import { useSearchParams } from "react-router-dom";
+import { historicalRangeError } from "../../lib/attendance-report.js";
 import { useCustomerRefresh } from "../../features/customer/useCustomerRefresh.js";
 import CustomerOrders from "../../features/customer/CustomerOrders.jsx";
 import EmployeeOrders from "../../features/employee/EmployeeOrders.jsx";
 import { employeeScope } from "../../features/employee/useEmployeeResource.js";
-import { useState } from "react";
 import { branchPath } from "../../app/access.js";
 import { query } from "../../api/client.js";
 import { useResource } from "../../api/hooks.js";
@@ -19,7 +20,8 @@ import {
   Table,
   Title,
 } from "../../components/ui.jsx";
-import { dateTime, humanize, iso, money } from "../../lib/format.js";
+import { dateTime, humanize, money } from "../../lib/format.js";
+import { fulfillmentLabel, paymentView } from "../../lib/order-payment.js";
 
 const statuses = [
   "AWAITING_PAYMENT",
@@ -30,7 +32,14 @@ const statuses = [
 ];
 
 function BranchOrders({ user, station }) {
-  const [page, setPage] = useState(1);
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(1, Math.min(1000000, Number(params.get("page")) || 1));
+  const setPage = (value) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      next.set("page", value);
+      return next;
+    });
   const defaults = {
     status: "",
     from: "",
@@ -38,21 +47,43 @@ function BranchOrders({ user, station }) {
     employee: "",
     employeeMode: "assigned",
   };
-  const [filters, setFilters] = useState(defaults);
+  const filters = Object.fromEntries(
+    Object.entries(defaults).map(([key, value]) => [
+      key,
+      params.get(key) ?? value,
+    ]),
+  );
+  const setFilters = (value) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      const prior = Object.fromEntries(
+        Object.entries(defaults).map(([key, fallback]) => [
+          key,
+          current.get(key) ?? fallback,
+        ]),
+      );
+      const values = typeof value === "function" ? value(prior) : value;
+      for (const key of Object.keys(defaults)) {
+        if (values[key]) next.set(key, values[key]);
+        else next.delete(key);
+      }
+      next.delete("page");
+      return next;
+    });
   const employees = useResource(
     user.role === "MANAGER"
       ? `/manager/stations/${station.id}/order-employees`
       : null,
   );
-  const invalid = filters.from && filters.to && filters.from >= filters.to;
+  const invalid = historicalRangeError(filters.from, filters.to);
   const result = useResource(
     invalid
       ? null
       : query(`${branchPath(user, station.id)}/orders`, {
           page,
           status: filters.status,
-          from: iso(filters.from),
-          to: iso(filters.to),
+          from: filters.from,
+          to: filters.to,
           assignedEmployeeId:
             filters.employeeMode === "assigned" &&
             filters.employee !== "unassigned"
@@ -81,12 +112,12 @@ function BranchOrders({ user, station }) {
               <option value="">All statuses</option>
               {statuses.map((status) => (
                 <option value={status} key={status}>
-                  {humanize(status)}
+                  {fulfillmentLabel(status)}
                 </option>
               ))}
             </select>
           </Field>
-          <DateFields {...filters} onChange={update} />
+          <DateFields historical {...filters} onChange={update} />
           {user.role === "MANAGER" && (
             <>
               <Field label="Employee filter">
@@ -140,7 +171,7 @@ function BranchOrders({ user, station }) {
         </div>
         {invalid && (
           <p className="notice error" role="alert">
-            The end date must be after the start date.
+            {invalid}
           </p>
         )}
         <Resource result={result}>
@@ -150,6 +181,7 @@ function BranchOrders({ user, station }) {
                 columns={[
                   "Order",
                   "Fuel",
+                  "Payment method / status",
                   "Quantity",
                   "Amount",
                   "Status",
@@ -162,15 +194,17 @@ function BranchOrders({ user, station }) {
                   cells: [
                     <Button
                       to={query(`/orders/${row.id}`, {
+                        ...Object.fromEntries(params),
                         branch: user.role === "ADMIN" ? station.id : null,
                       })}
                     >
                       #{row.id}
                     </Button>,
-                    `${row.fuelType.name} / ${humanize(row.fulfillmentType || "Unknown")} / ${row.paymentStatus || "Unconfirmed"}`,
+                    `${row.fuelType.name} / ${humanize(row.fulfillmentType || "Unknown")}`,
+                    `${paymentView(row).method} / ${paymentView(row).status}`,
                     `${row.orderedVolume} L`,
                     money(row.orderedAmountMinor, row.currency),
-                    <Badge>{humanize(row.status)}</Badge>,
+                    <Badge>{fulfillmentLabel(row.status)}</Badge>,
                     dateTime(row.createdAt),
                     row.assignee?.name ||
                       (row.assignedEmployeeId

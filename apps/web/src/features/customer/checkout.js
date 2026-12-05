@@ -116,3 +116,48 @@ export function paymentConfirmed(order) {
     (p) => ["PAID", "CONFIRMED"].includes(p.status) && p.confirmedAt,
   );
 }
+
+export function checkoutResult(result) {
+  if (
+    result?.review === true &&
+    result.url === null &&
+    result.processing !== true
+  )
+    return {
+      review: true,
+      reason: typeof result.reason === "string" ? result.reason : "",
+    };
+  if (
+    result?.processing === true &&
+    result.url === null &&
+    result.review !== true
+  )
+    return null;
+  if (result?.review || result?.processing)
+    throw new Error(
+      "The payment response is invalid. Your order is saved; refresh its payment status.",
+    );
+  if (typeof result?.url !== "string")
+    throw new Error(
+      "The payment link was not returned. Your order is saved; retry payment on this order.",
+    );
+  let url;
+  try {
+    url = new URL(result.url);
+  } catch {
+    throw new Error(
+      "The payment link is invalid. Your order is saved; retry payment on this order.",
+    );
+  }
+  if (
+    url.protocol !== "https:" ||
+    url.hostname !== "checkout.stripe.com" ||
+    url.port ||
+    url.username ||
+    url.password
+  )
+    throw new Error(
+      "The payment link is invalid. Your order is saved; retry payment on this order.",
+    );
+  return url.href;
+}
