@@ -13,12 +13,19 @@ jest.mock('../../src/database/prisma.js', () => ({
       create: jest.fn(),
       update: jest.fn(),
     },
+    attendanceRecord: { findFirst: jest.fn(async () => null) },
     $transaction: jest.fn(),
     $queryRaw: jest.fn(),
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 const db = prisma as unknown as {
   user: { findUnique: jest.Mock };
@@ -40,7 +47,7 @@ const future = () => ({
   endsAt: new Date(Date.now() + 115200000).toISOString(),
 });
 function send(method: 'post' | 'patch', path: string, body: object) {
-  const client=request(app);
+  const client = request(app);
   return client[method](path)
     .set('Origin', 'http://localhost:3000')
     .set('X-CSRF-Protection', '1')
@@ -49,6 +56,7 @@ function send(method: 'post' | 'patch', path: string, body: object) {
 }
 beforeEach(() => {
   jest.resetAllMocks();
+  (prisma.attendanceRecord.findFirst as jest.Mock).mockResolvedValue(null);
   role = 'HR';
   eligible = true;
   grants = ['shifts.manage', 'shifts.read'];

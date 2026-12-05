@@ -18,8 +18,20 @@ jest.mock('../../src/config/env.js', () => ({ env: { port: 4000 } }));
 jest.mock('../../src/database/prisma.js', () => ({ prisma: mockPrisma }));
 jest.mock('../../src/app.js', () => ({ app: { listen: mockListen } }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { info: jest.fn(), error: jest.fn() },
+  configureLogging: jest.fn(),
+  logger: {
+    info: jest.fn(),
+    error: jest.fn(),
+    log: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
+
+const processListeners = new Map<
+  string | symbol,
+  (...args: unknown[]) => void
+>();
 
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
 
@@ -27,6 +39,11 @@ describe('server lifecycle', () => {
   beforeEach(() => {
     jest.resetModules();
     jest.clearAllMocks();
+    processListeners.clear();
+    jest.spyOn(process, 'on').mockImplementation((event, listener) => {
+      processListeners.set(event, listener);
+      return process;
+    });
     mockServer.removeAllListeners();
     mockPrisma.$connect.mockResolvedValue(undefined);
     mockPrisma.$queryRaw.mockResolvedValue([]);
@@ -69,6 +86,18 @@ describe('server lifecycle', () => {
     await settle();
 
     expect(mockListen).not.toHaveBeenCalled();
+    expect(mockPrisma.$disconnect).toHaveBeenCalledTimes(1);
+    expect(process.exitCode).toBe(1);
+  });
+  it('shuts down once after a runtime fatal error and does not continue serving', async () => {
+    await import('../../src/server.js');
+    await settle();
+    processListeners.get('unhandledRejection')!(new Error('private rejection'));
+    processListeners.get('uncaughtException')!(
+      new Error('second private failure'),
+    );
+    await settle();
+    expect(mockServer.close).toHaveBeenCalledTimes(1);
     expect(mockPrisma.$disconnect).toHaveBeenCalledTimes(1);
     expect(process.exitCode).toBe(1);
   });

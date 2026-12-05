@@ -9,6 +9,7 @@ import { coordinatesSchema } from '../../src/modules/stations/stations.validatio
 jest.mock('../../src/database/prisma.js', () => ({
   prisma: {
     user: { findUnique: jest.fn() },
+    shift: { findFirst: jest.fn(async () => null) },
     station: {
       findFirst: jest.fn(),
       findUnique: jest.fn(),
@@ -23,7 +24,13 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn(), info: jest.fn(), warn: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    log: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 
 type Row = {
@@ -129,6 +136,7 @@ function call(
 }
 beforeEach(() => {
   jest.resetAllMocks();
+  (prisma.shift.findFirst as jest.Mock).mockResolvedValue(null);
   role = 'ADMIN';
   permissions = [...grants];
   candidates = new Map([

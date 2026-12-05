@@ -22,6 +22,7 @@ describe('authentication environment validation', () => {
     ['JWT_ACCESS_SECRET', 'short'],
     ['JWT_REFRESH_SECRET', 'a'.repeat(64)],
     ['JWT_REFRESH_SECRET', original.JWT_ACCESS_SECRET!],
+    ['LOG_LEVEL', 'verbose'],
     ['ALLOWED_ORIGINS', '*'],
     ['ALLOWED_ORIGINS', 'https://example.com/path'],
     ['ALLOWED_ORIGINS', 'https://user:password@example.com'],

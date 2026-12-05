@@ -1,4 +1,5 @@
 import cors from 'cors';
+import { requestLogging } from './middleware/requestLogging.js';
 import cookieParser from 'cookie-parser';
 import express from 'express';
 import helmet from 'helmet';
@@ -35,14 +36,17 @@ import {
 } from './modules/payments/stripe.routes.js';
 
 export const app = express();
+app.use(requestLogging);
 
 app.use(
   cors({
     origin: env.allowedOrigins,
     credentials: true,
+    exposedHeaders: ['X-Request-ID'],
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: [
       'Content-Type',
+      'X-Request-ID',
       'X-CSRF-Protection',
       'X-Order-Access-Token',
     ],

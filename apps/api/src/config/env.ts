@@ -1,4 +1,5 @@
 import dotenv from 'dotenv';
+import { loggingConfig } from './logging.js';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -79,6 +80,7 @@ if (
 }
 
 export const env = {
+  ...loggingConfig(),
   port,
   databaseUrl,
   nodeEnv,

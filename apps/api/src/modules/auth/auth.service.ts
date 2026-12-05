@@ -1,3 +1,4 @@
+import { logger } from '../../utils/logger.js';
 import { HttpError } from '../../types/http-error.js';
 import { authRepository } from './auth.repository.js';
 import { userProfile } from './auth.types.js';
@@ -22,6 +23,10 @@ export class AuthService {
       },
       (id, version) => this.tokens.issue(id, undefined, version),
     );
+    logger.info('Customer registered', {
+      event: 'auth.register.succeeded',
+      userId: result.user.id,
+    });
     return { user: userProfile(result.user), tokens: result.tokens };
   }
 
@@ -32,10 +37,18 @@ export class AuthService {
       user?.passwordHash,
     );
     if (!user || !valid || !user.isActive) {
+      logger.warn('Login rejected', {
+        event: 'auth.login.rejected',
+        reason: 'INVALID_CREDENTIALS',
+      });
       throw new HttpError('Invalid credentials', 401);
     }
     const tokens = this.tokens.issue(user.id, undefined, user.tokenVersion);
     await this.repository.createSession(user.id, tokens);
+    logger.info('Login succeeded', {
+      event: 'auth.login.succeeded',
+      userId: user.id,
+    });
     return { user: userProfile(user), tokens };
   }
 
@@ -59,6 +72,10 @@ export class AuthService {
     if (!(await this.repository.rotateSession(userId, oldHash, tokens))) {
       throw new HttpError('Unauthenticated', 401);
     }
+    logger.debug('Session refreshed', {
+      event: 'auth.refresh.succeeded',
+      userId,
+    });
     return { user: userProfile(session.user), tokens };
   }
 
@@ -71,6 +88,10 @@ export class AuthService {
       throw error;
     }
     await this.repository.revokeSession(session.sessionId, session.userId);
+    logger.info('Session revocation completed', {
+      event: 'auth.logout.succeeded',
+      userId: session.userId,
+    });
   }
 
   async authenticate(token: string | undefined): Promise<AuthContext> {

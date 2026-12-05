@@ -15,7 +15,13 @@ jest.mock('../../src/modules/auth/password-change.service.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn(), warn: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    warn: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 let active = true,
   id = 42;

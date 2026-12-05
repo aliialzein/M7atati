@@ -1,3 +1,4 @@
+import { logger } from '../../utils/logger.js';
 import { prisma } from '../../database/prisma.js';
 import { HttpError } from '../../types/http-error.js';
 import { authRepository } from './auth.repository.js';
@@ -66,6 +67,10 @@ export class PasswordChangeService {
       user.tokenVersion,
       await this.passwords.hash(newPassword),
     );
+    logger.info('Password changed and sessions revoked', {
+      event: 'auth.password_change.succeeded',
+      userId: user.id,
+    });
     return { message: 'Password changed. Sign in with your new password.' };
   }
 }

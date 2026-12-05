@@ -15,8 +15,11 @@ healthRouter.get('/health/ready', async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
     res.status(200).json({ status: 'ok', database: 'connected' });
-  } catch {
-    logger.warn('Database readiness check failed');
+  } catch (error) {
+    logger.error('Database readiness check failed', {
+      event: 'database.readiness.failed',
+      error,
+    });
     res.status(503).json({ status: 'error', database: 'disconnected' });
   }
 });

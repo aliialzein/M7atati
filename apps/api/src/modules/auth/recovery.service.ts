@@ -58,9 +58,10 @@ export class RecoveryService {
         .issue(email, digest, expires, () => this.mail.send(email, token), now)
         .then(
           () => {},
-          () => {
-            logger.warn(
+          (error: unknown) => {
+            logger.error(
               'Password recovery delivery or storage failed; no account details recorded',
+              { event: 'auth.recovery.delivery_failed', error },
             );
           },
         );
@@ -85,6 +86,9 @@ export class RecoveryService {
       await this.passwords.hash(password),
       this.now(),
     );
+    logger.info('Password recovery committed', {
+      event: 'auth.recovery.reset.succeeded',
+    });
     return { message: 'Password reset. Sign in with your new password.' };
   }
 }

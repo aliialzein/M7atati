@@ -8,7 +8,13 @@ import { stripeWebhookRouter } from '../../src/modules/payments/stripe.routes.js
 import { STRIPE_API_VERSION } from '../../src/modules/payments/stripe.config.js';
 import { errorHandler } from '../../src/middleware/errorHandler.js';
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 const secret = 'whsec_unit_test_only_not_a_provider_credential';
 const app = express();

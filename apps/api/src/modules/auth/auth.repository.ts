@@ -59,7 +59,7 @@ export const authRepository = {
         'code' in error &&
         error.code === 'P2002'
       ) {
-        throw new HttpError('Email already registered', 409);
+        throw new HttpError('Email already registered', 409, { cause: error });
       }
       throw error;
     }
