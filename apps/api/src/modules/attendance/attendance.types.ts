@@ -10,6 +10,8 @@ export const shiftSelect = {
   startsAt: true,
   endsAt: true,
   createdAt: true,
+  updatedAt: true,
+  cancelledAt: true,
   employee: { select: employeeSelect },
   station: { select: stationSelect },
 } satisfies Prisma.ShiftSelect;

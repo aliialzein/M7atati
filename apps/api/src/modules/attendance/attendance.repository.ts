@@ -1,3 +1,4 @@
+import { logger } from '../../utils/logger.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../database/prisma.js';
 import { HttpError } from '../../types/http-error.js';
@@ -5,6 +6,23 @@ import { shiftSelect, attendanceSelect } from './attendance.types.js';
 import type { ListWorkRecordsInput } from './attendance.validation.js';
 
 export const attendanceRepository = {
+  async scheduleStations(
+    where: Prisma.StationWhereInput,
+    input: { page: number; limit: number },
+    tx: Prisma.TransactionClient,
+  ) {
+    const [stations, total] = await Promise.all([
+      tx.station.findMany({
+        where,
+        select: { id: true, name: true, isActive: true },
+        orderBy: [{ name: 'asc' }, { id: 'asc' }],
+        skip: (input.page - 1) * input.limit,
+        take: input.limit,
+      }),
+      tx.station.count({ where }),
+    ]);
+    return { stations, total };
+  },
   exportAttendance(
     where: Prisma.AttendanceRecordWhereInput,
     limit: number,
@@ -86,11 +104,21 @@ export const employeeAttendanceRepository = {
         // Re-run the entire attempt so a uniqueness loser resolves the original
         // request key or detects a different open request, never acknowledges it.
         if (['P2034', 'P2002'].includes(String(code))) {
-          if (attempt < 2) continue;
-          throw new HttpError('Concurrent update; retry request', 409);
+          if (attempt < 2) {
+            logger.debug('Retrying database transaction', {
+              event: 'database.transaction.retry',
+              attempt: attempt + 1,
+            });
+            continue;
+          }
+          throw new HttpError('Concurrent update; retry request', 409, {
+            cause: error,
+          });
         }
         if (code === 'P2003' || code === 'P2025')
-          throw new HttpError('Related record changed; retry request', 409);
+          throw new HttpError('Related record changed; retry request', 409, {
+            cause: error,
+          });
         throw error;
       }
     }

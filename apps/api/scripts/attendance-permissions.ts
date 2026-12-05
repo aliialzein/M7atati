@@ -27,8 +27,6 @@ export async function provisionAttendancePermissions(database: PrismaClient) {
         select: { id: true },
       });
       for (const role of roles) {
-        if (role.name === 'MANAGER' && definition.key !== 'attendance.read')
-          continue;
         await tx.rolePermission.upsert({
           where: {
             roleId_permissionId: {

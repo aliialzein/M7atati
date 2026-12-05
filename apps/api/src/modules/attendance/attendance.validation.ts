@@ -1,11 +1,32 @@
 import { Temporal } from '@js-temporal/polyfill';
 import { z } from 'zod';
-import { positiveInteger, timestamp } from '../../utils/query.validation.js';
+import {
+  positiveInteger,
+  pageQuery,
+  limitQuery,
+  directorySearch,
+  timestamp,
+  historicalFrom,
+  calendarDate,
+  calendarBoundary,
+  historicalTo,
+  validateHistoricalRange,
+} from '../../utils/query.validation.js';
+export { historicalReportRange } from '../../utils/query.validation.js';
+export const scheduleStationsSchema = z
+  .object({
+    search: directorySearch.optional(),
+    page: pageQuery,
+    limit: limitQuery,
+    isActive: z.enum(['true', 'false']).optional(),
+  })
+  .strict();
+export type ScheduleStationsInput = z.infer<typeof scheduleStationsSchema>;
 
 const workRecordsQuery = z
   .object({
-    page: positiveInteger.refine((value) => value <= 1000000).default('1'),
-    limit: positiveInteger.refine((value) => value <= 100).default('20'),
+    page: pageQuery,
+    limit: limitQuery,
     stationId: positiveInteger.optional(),
     employeeId: positiveInteger.optional(),
     from: timestamp.optional(),
@@ -17,43 +38,33 @@ function validRange(value: { from?: Date; to?: Date }) {
   return !value.from || !value.to || value.from < value.to;
 }
 
-export const listWorkRecordsSchema = workRecordsQuery.refine(validRange);
-// Attendance reports only: shifts and price effective dates keep future support.
-export function historicalReportRange(
-  value: { from?: Date; to?: Date },
-  now = new Date(),
-) {
-  const today = Temporal.Instant.fromEpochMilliseconds(now.getTime())
-    .toZonedDateTimeISO('Asia/Beirut')
-    .toPlainDate();
-  const exclusiveEndOfToday = today
-    .add({ days: 1 })
-    .toZonedDateTime({
-      timeZone: 'Asia/Beirut',
-      plainTime: '00:00',
-    }).epochMilliseconds;
-  return (
-    (!value.from || value.from.getTime() <= now.getTime()) &&
-    (!value.to ||
-      value.to.getTime() <= now.getTime() ||
-      value.to.getTime() === exclusiveEndOfToday)
-  );
-}
-export const managerAttendanceSchema = workRecordsQuery
+export const listWorkRecordsSchema = workRecordsQuery
+  .extend({
+    from: z
+      .union([calendarDate.transform((v) => calendarBoundary(v)), timestamp])
+      .optional(),
+    to: z
+      .union([
+        calendarDate.transform((v) => calendarBoundary(v, true)),
+        timestamp,
+      ])
+      .optional(),
+    status: z.enum(['active', 'cancelled', 'all']).optional(),
+  })
+  .refine(validRange);
+const historicalWorkRecordsQuery = workRecordsQuery.extend({
+  from: historicalFrom.optional(),
+  to: historicalTo.optional(),
+});
+export const historicalAttendanceSchema =
+  historicalWorkRecordsQuery.superRefine(validateHistoricalRange);
+export const managerAttendanceSchema = historicalWorkRecordsQuery
   .omit({ stationId: true })
-  .refine(validRange)
-  .refine((value) => historicalReportRange(value), {
-    message:
-      'Historical attendance ranges cannot be in the future (Asia/Beirut)',
-  });
-export const attendanceExportSchema = workRecordsQuery
+  .superRefine(validateHistoricalRange);
+export const attendanceExportSchema = historicalWorkRecordsQuery
   .omit({ stationId: true, page: true, limit: true })
   .extend({ format: z.enum(['csv', 'pdf']) })
-  .refine(validRange)
-  .refine((value) => historicalReportRange(value), {
-    message:
-      'Historical attendance ranges cannot be in the future (Asia/Beirut)',
-  });
+  .superRefine(validateHistoricalRange);
 
 export type ListWorkRecordsInput = z.infer<typeof listWorkRecordsSchema>;
 export type ManagerAttendanceInput = z.infer<typeof managerAttendanceSchema>;
@@ -74,8 +85,8 @@ export const employeeShiftsSchema = z
           return false;
         }
       }),
-    page: positiveInteger.refine((value) => value <= 1000000).default('1'),
-    limit: positiveInteger.refine((value) => value <= 100).default('20'),
+    page: pageQuery,
+    limit: limitQuery,
   })
   .strict();
 

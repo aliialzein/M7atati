@@ -1,8 +1,10 @@
+import { logger } from '../../utils/logger.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { attendanceService } from './attendance.service.js';
 import {
   attendanceExportSchema,
   listWorkRecordsSchema,
+  historicalAttendanceSchema,
   managerAttendanceSchema,
 } from './attendance.validation.js';
 import { stationIdSchema } from '../stations/stations.validation.js';
@@ -31,8 +33,16 @@ export const attendanceController = {
         ? attendanceCsv(report.attendance)
         : await attendancePdf(report, input);
     res.attachment(`station-${stationId}-attendance.${input.format}`);
-    res.type(input.format === 'csv' ? 'text/csv; charset=utf-8' : 'application/pdf');
+    res.type(
+      input.format === 'csv' ? 'text/csv; charset=utf-8' : 'application/pdf',
+    );
     res.send(body);
+    logger.info('Attendance report generated', {
+      event: 'reports.export.completed',
+      stationId,
+      format: input.format,
+      recordCount: report.attendance.length,
+    });
   }),
   shifts: asyncHandler(async (req, res) => {
     res.json(
@@ -42,7 +52,7 @@ export const attendanceController = {
   attendance: asyncHandler(async (req, res) => {
     res.json(
       await attendanceService.attendance(
-        listWorkRecordsSchema.parse(req.query),
+        historicalAttendanceSchema.parse(req.query),
       ),
     );
   }),

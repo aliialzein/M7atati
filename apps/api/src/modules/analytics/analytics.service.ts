@@ -1,3 +1,4 @@
+import { assertHistoricalRange } from '../../utils/query.validation.js';
 import type { UserProfile } from '../auth/auth.types.js';
 import { requireReportingStation } from '../../utils/accessScope.js';
 import { orderStatuses } from '../orders/orders.types.js';
@@ -10,6 +11,7 @@ export const analyticsService = {
     stationId: number,
     input: StationAnalyticsInput,
   ) {
+    assertHistoricalRange(input);
     return analyticsRepository.transaction(async (tx) => {
       // Ownership, attendance and order counts use the same database snapshot.
       await requireReportingStation(actor, stationId, tx);

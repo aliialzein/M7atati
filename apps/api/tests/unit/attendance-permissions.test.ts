@@ -29,7 +29,7 @@ beforeEach(() => {
 it('does not provision on import', () => {
   expect(db.$transaction).not.toHaveBeenCalled();
 });
-it('idempotently preserves grants and gives MANAGER attendance.read without shifts.read', async () => {
+it('idempotently preserves grants and gives MANAGER attendance.read and station-scoped shifts.read', async () => {
   const permissions = new Map([
     ['users.read', 1],
     ['attendance.read', 2],
@@ -62,8 +62,17 @@ it('idempotently preserves grants and gives MANAGER attendance.read without shif
     'attendance.read',
     'shifts.read',
   ]);
-  expect([...links]).toEqual(['2:1', '3:2', '7:2', '8:2', '9:2', '7:3', '8:3']);
-  expect(links.has('9:3')).toBe(false);
+  expect([...links]).toEqual([
+    '2:1',
+    '3:2',
+    '7:2',
+    '8:2',
+    '9:2',
+    '7:3',
+    '8:3',
+    '9:3',
+  ]);
+  expect(links.has('9:3')).toBe(true);
 });
 it.each(['ADMIN', 'HR', 'MANAGER'])(
   'requires configured %s before any permission writes',

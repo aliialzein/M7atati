@@ -27,7 +27,7 @@ async function main(): Promise<void> {
       await import('./attendance-permissions.js');
     await provisionAttendancePermissions(prisma);
     console.info(
-      'Attendance reads provisioned for ADMIN/HR; attendance.read for MANAGER',
+      'Attendance and station-scoped shift reads provisioned for ADMIN/HR/MANAGER',
     );
   } catch (error) {
     console.error(

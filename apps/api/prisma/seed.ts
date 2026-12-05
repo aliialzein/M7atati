@@ -1,4 +1,3 @@
-
 import dotenv from 'dotenv';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client.js';
@@ -36,16 +35,25 @@ const permissionDefinitions = [
   { key: 'users.read', description: 'View users' },
   { key: 'users.create', description: 'Create users' },
   { key: 'users.update', description: 'Update users' },
-  { key: 'employees.transfer', description: 'Transfer employees between stations' },
+  {
+    key: 'employees.transfer',
+    description: 'Transfer employees between stations',
+  },
 
   { key: 'devices.read', description: 'View registered devices' },
   { key: 'devices.manage', description: 'Manage registered devices' },
 
   { key: 'attendance.read', description: 'View attendance records' },
   { key: 'shifts.read', description: 'View scheduled shifts' },
-  { key: 'shifts.manage', description: 'Create and update future Employee shifts' },
+  {
+    key: 'shifts.manage',
+    description: 'Create and update future Employee shifts',
+  },
   { key: 'attendance.manage', description: 'Manage attendance records' },
-  { key: 'attendance.self.write', description: 'Check in and out of own attendance' },
+  {
+    key: 'attendance.self.write',
+    description: 'Check in and out of own attendance',
+  },
 
   { key: 'orders.read', description: 'View orders' },
   { key: 'orders.create', description: 'Create orders' },
@@ -73,6 +81,7 @@ const rolePermissions: Record<string, string[]> = {
   ADMIN: permissionDefinitions.map(({ key }) => key),
 
   MANAGER: [
+    'shifts.read',
     'attendance.read',
     'users.read',
     'devices.read',
@@ -113,18 +122,9 @@ const rolePermissions: Record<string, string[]> = {
     'attendance.read',
   ],
 
-  SECURITY: [
-    'devices.read',
-    'safety.read',
-    'safety.manage',
-    'traffic.read',
-  ],
+  SECURITY: ['devices.read', 'safety.read', 'safety.manage', 'traffic.read'],
 
-  CUSTOMER: [
-    'orders.read',
-    'orders.create',
-    'orders.cancel',
-  ],
+  CUSTOMER: ['orders.read', 'orders.create', 'orders.cancel'],
 };
 
 async function main() {

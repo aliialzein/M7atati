@@ -1,17 +1,11 @@
 import { z } from 'zod';
-import { timestamp } from '../../utils/query.validation.js';
-import { historicalReportRange } from '../attendance/attendance.validation.js';
-
+import {
+  historicalFrom,
+  historicalTo,
+  validateHistoricalRange,
+} from '../../utils/query.validation.js';
 export const stationAnalyticsSchema = z
-  .object({
-    from: timestamp.optional(),
-    to: timestamp.optional(),
-  })
+  .object({ from: historicalFrom.optional(), to: historicalTo.optional() })
   .strict()
-  .refine((value) => !value.from || !value.to || value.from < value.to)
-  .refine((value) => historicalReportRange(value), {
-    message:
-      'Historical analytics ranges cannot be in the future (Asia/Beirut)',
-  });
-
+  .superRefine(validateHistoricalRange);
 export type StationAnalyticsInput = z.infer<typeof stationAnalyticsSchema>;

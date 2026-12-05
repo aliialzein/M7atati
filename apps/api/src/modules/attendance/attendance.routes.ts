@@ -12,10 +12,13 @@ import {
   saveShift,
 } from './shift-management.js';
 import {
+  attendanceService,
   employeeAttendanceService,
   employeeShiftsService,
 } from './attendance.service.js';
 import {
+  listWorkRecordsSchema,
+  scheduleStationsSchema,
   employeeCheckInSchema,
   emptyAttendanceInput,
   employeeShiftsSchema,
@@ -45,15 +48,37 @@ export const attendanceRouter = readRouter(
   'attendance.read',
   attendanceController.attendance,
 );
+shiftsRouter.get(
+  '/stations',
+  authorize('shifts.read'),
+  asyncHandler(async (req, res) => {
+    res.json(
+      await attendanceService.stations(scheduleStationsSchema.parse(req.query)),
+    );
+  }),
+);
 shiftsRouter.post(
   '/',
   authorize('shifts.manage'),
   asyncHandler(async (req, res) => {
-    res
-      .status(201)
-      .json({
-        shift: await saveShift(req.auth!, createShiftSchema.parse(req.body)),
-      });
+    res.status(201).json({
+      shift: await saveShift(req.auth!, createShiftSchema.parse(req.body)),
+    });
+  }),
+);
+shiftsRouter.post(
+  '/:id/cancel',
+  authorize('shifts.manage'),
+  asyncHandler(async (req, res) => {
+    emptyAttendanceInput.parse(req.body);
+    res.json({
+      shift: await saveShift(
+        req.auth!,
+        null,
+        positiveInteger.parse(req.params.id),
+        true,
+      ),
+    });
   }),
 );
 shiftsRouter.patch(
@@ -68,6 +93,21 @@ shiftsRouter.patch(
 );
 
 export const managerAttendanceRouter = Router();
+managerAttendanceRouter.get(
+  '/stations/:stationId/shifts',
+  authenticate,
+  authorize('shifts.read'),
+  asyncHandler(async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.json(
+      await attendanceService.shifts(
+        listWorkRecordsSchema.parse(req.query),
+        req.auth!.user,
+        positiveInteger.parse(req.params.stationId),
+      ),
+    );
+  }),
+);
 managerAttendanceRouter.use((_req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
