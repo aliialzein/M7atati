@@ -192,3 +192,18 @@ describe('OilAPI documented-shape synthetic fixtures; no external requests', () 
       expect(historySchema.safeParse(query).success).toBe(false);
   });
 });
+
+it('accepts provider today at Beirut midnight while UTC is still yesterday', () => {
+  jest.useFakeTimers();
+  try {
+    jest.setSystemTime(new Date('2026-11-28T22:30:00Z'));
+    expect(
+      parseOilApi(oilApiFixture.replaceAll('2026-11-01', '2026-11-29')),
+    ).toHaveLength(2);
+    expect(() =>
+      parseOilApi(oilApiFixture.replaceAll('2026-11-01', '2026-11-30')),
+    ).toThrow();
+  } finally {
+    jest.useRealTimers();
+  }
+});

@@ -1,3 +1,6 @@
+import { logCommitted } from '../../utils/log-operation.js';
+import { logger } from '../../utils/logger.js';
+import { historicalDate } from '../../utils/query.validation.js';
 import { HttpError } from '../../types/http-error.js';
 import {
   fuelPricesRepository,
@@ -18,6 +21,10 @@ import type { AuthContext } from '../auth/auth.types.js';
 import { employeeOrdersRepository } from '../orders/orders.repository.js';
 import { moneyMinor, moneyString } from '../orders/orders.pricing.js';
 import type { z } from 'zod';
+import {
+  lockPricingPolicy,
+  pricingPolicyService,
+} from './pricing-policy.service.js';
 
 const metadata = {
   provider: 'oilapi',
@@ -42,11 +49,31 @@ export class FuelPricesService {
         429,
       );
     // Complete network validation before opening the ingestion transaction.
-    const quotes = await this.provider(key);
-    const fetchedAt = new Date();
-    const counts = await this.repository.ingest(quotes, fetchedAt);
+    let quotes;
+    let counts;
+    let automatic;
+    let fetchedAt = new Date();
+    try {
+      quotes = await this.provider(key);
+      fetchedAt = new Date();
+      counts = await this.repository.ingest(quotes, fetchedAt);
+      automatic = await pricingPolicyService.applyAutomatic();
+      await this.repository.finishRefresh(
+        fetchedAt,
+        automatic.failed ? 'PARTIAL' : 'SUCCEEDED',
+      );
+    } catch (error) {
+      await this.repository.finishRefresh(new Date(), 'FAILED');
+      throw error;
+    }
+    logger.info('Reference prices synchronized', {
+      event: 'pricing.sync.succeeded',
+      provider: 'oilapi',
+      count: quotes.length,
+    });
     return {
       ...counts,
+      automatic,
       metadata: {
         ...metadata,
         fetchedAt,
@@ -62,6 +89,10 @@ export class FuelPricesService {
     };
   }
   async history(input: HistoryInput) {
+    historicalDate.optional().parse(input.from);
+    historicalDate.optional().parse(input.to);
+    if (input.from && input.to && input.from > input.to)
+      throw new HttpError('End date cannot be earlier than start date.', 400);
     const { prices, total } = await this.repository.history(input);
     return {
       prices: prices.map(referencePrice),
@@ -96,35 +127,53 @@ export const sellingPricesService = {
   ) {
     const unitPriceMinor = moneyMinor(input.unitPrice, input.currency);
     try {
-      return await employeeOrdersRepository.writeTransaction(async (tx) => {
-        await employeeOrdersRepository.lockEmployee(context.user.id, tx);
-        const actor = await employeeOrdersRepository.employee(
-          context.user.id,
-          tx,
-        );
-        if (!actor?.isActive) throw new HttpError('Unauthenticated', 401);
-        if (
-          actor.role.name !== 'ADMIN' ||
-          !actor.role.permissions.some(
-            ({ permission }) => permission.key === 'pricing.update',
-          )
-        )
-          throw new HttpError('Insufficient permissions', 403);
-        if (!(await sellingPricesRepository.fuelType(input.fuelTypeId, tx)))
-          throw new HttpError('Fuel type not found', 404);
-        return sellingPriceJson(
-          await sellingPricesRepository.create(
-            {
-              fuelTypeId: input.fuelTypeId,
-              currency: input.currency,
-              effectiveAt: input.effectiveAt,
-              unitPriceMinor,
-              createdBy: actor.id,
-            },
+      return await employeeOrdersRepository
+        .writeTransaction(async (tx) => {
+          await employeeOrdersRepository.lockEmployee(context.user.id, tx);
+          const actor = await employeeOrdersRepository.employee(
+            context.user.id,
             tx,
-          ),
+          );
+          if (!actor?.isActive) throw new HttpError('Unauthenticated', 401);
+          if (
+            actor.role.name !== 'ADMIN' ||
+            !actor.role.permissions.some(
+              ({ permission }) => permission.key === 'pricing.update',
+            )
+          )
+            throw new HttpError('Insufficient permissions', 403);
+          if (!(await sellingPricesRepository.fuelType(input.fuelTypeId, tx)))
+            throw new HttpError('Fuel type not found', 404);
+          const policy = await lockPricingPolicy(
+            tx,
+            input.fuelTypeId,
+            input.currency,
+            actor.id,
+          );
+          if (policy.mode !== 'MANUAL')
+            throw new HttpError(
+              'Switch this fuel and currency to manual mode before publishing a tariff',
+              409,
+            );
+          return sellingPriceJson(
+            await sellingPricesRepository.create(
+              {
+                fuelTypeId: input.fuelTypeId,
+                currency: input.currency,
+                effectiveAt: input.effectiveAt,
+                unitPriceMinor,
+                createdBy: actor.id,
+              },
+              tx,
+            ),
+          );
+        })
+        .then((result) =>
+          logCommitted(result, 'pricing.tariff_create', {
+            actorId: context.user.id,
+            tariffId: result.id,
+          }),
         );
-      });
     } catch (error) {
       if (
         typeof error === 'object' &&
@@ -135,11 +184,21 @@ export const sellingPricesService = {
         throw new HttpError(
           'A selling price already exists for that effective date',
           409,
+          { cause: error },
         );
       throw error;
     }
   },
   async history(input: z.infer<typeof sellingPriceQuery>) {
+    historicalDate.optional().parse(input.from);
+    historicalDate.optional().parse(input.to);
+    if (input.from && input.to && input.from > input.to)
+      throw new HttpError('End date cannot be earlier than start date.', 400);
+    if (input.period === 'scheduled' && (input.from || input.to))
+      throw new HttpError(
+        'Historical filters cannot be combined with scheduled tariffs',
+        400,
+      );
     return employeeOrdersRepository.transaction(async (tx) => {
       const { rows, total } = await sellingPricesRepository.history(input, tx);
       return {

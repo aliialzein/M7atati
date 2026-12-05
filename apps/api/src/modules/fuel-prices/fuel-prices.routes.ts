@@ -1,3 +1,4 @@
+import { logger } from '../../utils/logger.js';
 import { Router, type ErrorRequestHandler } from 'express';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
@@ -5,10 +6,13 @@ import { HttpError } from '../../types/http-error.js';
 import { fuelPricesController } from './fuel-prices.controller.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { sellingPricesService } from './fuel-prices.service.js';
+import { pricingPolicyService } from './pricing-policy.service.js';
 import {
   sellingPriceSchema,
   sellingPriceQuery,
   currentSellingPriceQuery,
+  pricingPolicySchema,
+  emptySchema,
 } from './fuel-prices.validation.js';
 
 export const fuelPricesRouter = Router();
@@ -30,6 +34,40 @@ fuelPricesRouter.post(
       price: await sellingPricesService.create(
         req.auth!,
         sellingPriceSchema.parse(req.body),
+      ),
+    });
+  }),
+);
+fuelPricesRouter.get(
+  '/overview',
+  authorize('pricing.read'),
+  asyncHandler(async (req, res) => {
+    emptySchema.parse(req.query);
+    res.json(await pricingPolicyService.overview());
+  }),
+);
+fuelPricesRouter.post(
+  '/policy/preview',
+  authorize('pricing.update'),
+  asyncHandler(async (req, res) => {
+    emptySchema.parse(req.query);
+    res.json(
+      await pricingPolicyService.preview(
+        req.auth!,
+        pricingPolicySchema.parse(req.body),
+      ),
+    );
+  }),
+);
+fuelPricesRouter.patch(
+  '/policy',
+  authorize('pricing.update'),
+  asyncHandler(async (req, res) => {
+    emptySchema.parse(req.query);
+    res.json({
+      policy: await pricingPolicyService.configure(
+        req.auth!,
+        pricingPolicySchema.parse(req.body),
       ),
     });
   }),
@@ -79,6 +117,11 @@ const pricingErrors: ErrorRequestHandler = (error, _req, res, next) => {
     error.statusCode >= 500 &&
     !res.headersSent
   ) {
+    logger.error('Pricing integration failed', {
+      event: 'pricing.sync.failed',
+      statusCode: error.statusCode,
+      error,
+    });
     res.status(error.statusCode).json({ message: error.message });
     return;
   }

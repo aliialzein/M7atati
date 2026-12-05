@@ -2,6 +2,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../database/prisma.js';
 import type { ReferenceQuote } from './oilapi.provider.js';
 import { priceSelect } from './fuel-prices.types.js';
+import { calendarBoundary } from '../../utils/query.validation.js';
 import type {
   HistoryInput,
   Currency,
@@ -23,6 +24,10 @@ export const sellingPriceSelect = {
   unitPriceMinor: true,
   effectiveAt: true,
   createdAt: true,
+  createdBy: true,
+  origin: true,
+  referencePriceId: true,
+  policyVersion: true,
 } satisfies Prisma.SellingPriceSelect;
 
 export const sellingPricesRepository = {
@@ -42,6 +47,19 @@ export const sellingPricesRepository = {
     const where = {
       ...(input.fuelTypeId ? { fuelTypeId: input.fuelTypeId } : {}),
       ...(input.currency ? { currency: input.currency } : {}),
+      ...(input.period !== 'all' || input.from || input.to
+        ? {
+            effectiveAt: {
+              ...(input.period === 'scheduled'
+                ? { gt: new Date() }
+                : input.period === 'history' || input.from || input.to
+                  ? { lte: new Date() }
+                  : {}),
+              ...(input.from ? { gte: calendarBoundary(input.from) } : {}),
+              ...(input.to ? { lt: calendarBoundary(input.to, true) } : {}),
+            },
+          }
+        : {}),
     };
     const [rows, total] = await Promise.all([
       tx.sellingPrice.findMany({
@@ -69,6 +87,15 @@ const orderBy = [
   { id: 'desc' },
 ] satisfies Prisma.FuelPriceOrderByWithRelationInput[];
 export const fuelPricesRepository = {
+  finishRefresh(now: Date, status: 'SUCCEEDED' | 'FAILED' | 'PARTIAL') {
+    return prisma.fuelPriceRefresh.update({
+      where: { key: 'oilapi:LB' },
+      data: {
+        status,
+        ...(status !== 'FAILED' ? { lastSucceededAt: now } : {}),
+      },
+    });
+  },
   async claimRefresh(now: Date) {
     const key = 'oilapi:LB';
     await prisma.fuelPriceRefresh.createMany({
@@ -78,7 +105,7 @@ export const fuelPricesRepository = {
     const nextAllowedAt = new Date(now.getTime() + 3600000);
     const result = await prisma.fuelPriceRefresh.updateMany({
       where: { key, nextAllowedAt: { lte: now } },
-      data: { nextAllowedAt },
+      data: { nextAllowedAt, lastAttemptAt: now, status: 'RUNNING' },
     });
     return { claimed: result.count === 1, nextAllowedAt };
   },

@@ -1,6 +1,7 @@
 import { Decimal } from '@prisma/client/runtime/client';
 import { z } from 'zod';
 import { HttpError } from '../../types/http-error.js';
+import { businessToday } from '../../utils/query.validation.js';
 import { dateSchema } from './fuel-prices.validation.js';
 
 export const intendedFuels = ['gasoline_95', 'diesel'] as const;
@@ -82,7 +83,7 @@ export function parseOilApi(text: string): ReferenceQuote[] {
       const price = originalPrice.dividedBy(mapping.divisor);
       if (price.decimalPlaces() > 14) throw new Error();
       const effectiveAt = new Date(`${row.date}T00:00:00Z`);
-      if (effectiveAt > new Date()) throw new Error();
+      if (row.date > businessToday().toString()) throw new Error();
       const originalSeriesKey = row.series
         ? `provider:${row.series}`
         : `derived:${row.kind}:${row.interval}`;
@@ -121,7 +122,9 @@ export function parseOilApi(text: string): ReferenceQuote[] {
     return quotes;
   } catch (error) {
     if (error instanceof HttpError) throw error;
-    throw new HttpError('Invalid OilAPI reference-price response', 502);
+    throw new HttpError('Invalid OilAPI reference-price response', 502, {
+      cause: error,
+    });
   }
 }
 
@@ -164,9 +167,9 @@ export async function fetchOilApi(
     return parseOilApi(Buffer.concat(chunks).toString('utf8'));
   } catch (error) {
     if (controller.signal.aborted)
-      throw new HttpError('OilAPI request timed out', 504);
+      throw new HttpError('OilAPI request timed out', 504, { cause: error });
     if (error instanceof HttpError) throw error;
-    throw new HttpError('OilAPI request failed', 502);
+    throw new HttpError('OilAPI request failed', 502, { cause: error });
   } finally {
     clearTimeout(timer);
     try {

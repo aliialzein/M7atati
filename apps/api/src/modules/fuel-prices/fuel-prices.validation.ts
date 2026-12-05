@@ -1,28 +1,22 @@
 import { z } from 'zod';
-import { positiveInteger, timestamp } from '../../utils/query.validation.js';
+import {
+  positiveInteger,
+  pageQuery,
+  limitQuery,
+  timestamp,
+  calendarDate,
+  historicalDate,
+} from '../../utils/query.validation.js';
 
 export const fuelCodeSchema = z.enum(['gasoline_95', 'diesel']);
-export const dateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => {
-    const date = new Date(`${value}T00:00:00Z`);
-    return (
-      Number.isFinite(date.getTime()) &&
-      date.toISOString().slice(0, 10) === value
-    );
-  });
-const integer = z
-  .string()
-  .regex(/^[1-9]\d*$/)
-  .transform(Number);
+export const dateSchema = calendarDate;
 export const historySchema = z
   .object({
     fuel: fuelCodeSchema.optional(),
-    from: dateSchema.optional(),
-    to: dateSchema.optional(),
-    page: integer.refine((n) => n <= 1000000).default('1'),
-    limit: integer.refine((n) => n <= 100).default('20'),
+    from: historicalDate.optional(),
+    to: historicalDate.optional(),
+    page: pageQuery,
+    limit: limitQuery,
   })
   .strict()
   .refine((q) => !q.from || !q.to || q.from <= q.to);
@@ -47,10 +41,42 @@ export const sellingPriceQuery = z
   .object({
     fuelTypeId: positiveInteger.optional(),
     currency: currencySchema.optional(),
-    page: positiveInteger.refine((n) => n <= 1000000).default('1'),
-    limit: positiveInteger.refine((n) => n <= 100).default('20'),
+    period: z.enum(['all', 'history', 'scheduled']).default('all'),
+    from: historicalDate.optional(),
+    to: historicalDate.optional(),
+    page: pageQuery,
+    limit: limitQuery,
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) => !value.from || !value.to || value.from <= value.to,
+    'End date cannot be earlier than start date.',
+  )
+  .refine(
+    (value) => value.period !== 'scheduled' || (!value.from && !value.to),
+    'Historical filters cannot be combined with scheduled tariffs',
+  );
 export const currentSellingPriceQuery = z
   .object({ fuelTypeId: positiveInteger, currency: currencySchema })
   .strict();
+export const pricingPolicySchema = z
+  .object({
+    fuelTypeId: z.number().int().positive().max(2147483647),
+    currency: currencySchema,
+    mode: z.enum(['MANUAL', 'AUTOMATIC']),
+    version: z.number().int().min(0).max(2147483646),
+    markupBps: z.number().int().min(0).max(100000).nullable().optional(),
+    seriesKey: z.string().trim().min(1).max(256).nullable().optional(),
+  })
+  .strict()
+  .superRefine((input, ctx) => {
+    if (
+      input.mode === 'AUTOMATIC' &&
+      (input.currency !== 'LBP' || input.markupBps == null || !input.seriesKey)
+    )
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Automatic pricing requires LBP, an explicit reference series and markup in basis points.',
+      });
+  });
