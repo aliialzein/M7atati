@@ -121,6 +121,11 @@ it.each([true, false])(
         return station();
       });
     jest.spyOn(orderMocks, 'detail').mockImplementation(async () => ({
+      currency: 'USD',
+      orderedAmountMinor: 100,
+      payments: [
+        { method: 'CASH', status: 'CONFIRMED', confirmedAt: new Date(0) },
+      ],
       fulfillmentType: 'IN_STATION',
       deliveryAddress: null,
       deliveryInstructions: null,

@@ -1,4 +1,5 @@
-﻿import Stripe from 'stripe';
+jest.mock('../../src/database/prisma.js', () => ({ prisma: {} }));
+import Stripe from 'stripe';
 import {
   checkoutParameters,
   verifyStripeSignature,
@@ -9,6 +10,22 @@ import {
   STRIPE_API_VERSION,
 } from '../../src/modules/payments/stripe.config.js';
 const signing = 'whsec_unit_test_only_not_a_provider_credential';
+import { stripeClient } from '../../src/modules/payments/stripe.service.js';
+it('missing Stripe configuration fails safely before any provider or database operation', () => {
+  const old = process.env.STRIPE_ENABLED;
+  process.env.STRIPE_ENABLED = 'false';
+  try {
+    expect(stripeClient).toThrow(
+      expect.objectContaining({
+        statusCode: 503,
+        publicMessage: expect.stringContaining('Your order is saved'),
+      }),
+    );
+  } finally {
+    if (old === undefined) delete process.env.STRIPE_ENABLED;
+    else process.env.STRIPE_ENABLED = old;
+  }
+});
 function event(extra: object = {}) {
   return JSON.stringify({
     id: 'evt_unit_only',
@@ -54,7 +71,9 @@ it('builds a card-only one-time snapshot contract without adaptive amounts, clie
   expect(p.adaptive_pricing?.enabled).toBe(false);
   expect(p.allow_promotion_codes).toBe(false);
   expect(p.automatic_tax?.enabled).toBe(false);
-  expect(p.success_url).toBe('https://app.example/orders/10?checkout=return');
+  expect(p.success_url).toBe(
+    'https://app.example/orders/10?checkout=return&session_id={CHECKOUT_SESSION_ID}',
+  );
   expect(p.cancel_url).toBe('https://app.example/orders/10?checkout=cancel');
 });
 it.each([

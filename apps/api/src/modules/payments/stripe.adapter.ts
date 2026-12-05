@@ -1,3 +1,4 @@
+import { logger } from '../../utils/logger.js';
 import Stripe from 'stripe';
 import { HttpError } from '../../types/http-error.js';
 import { STRIPE_API_VERSION } from './stripe.config.js';
@@ -55,7 +56,7 @@ export function checkoutParameters(
     adaptive_pricing: { enabled: false },
     allow_promotion_codes: false,
     automatic_tax: { enabled: false },
-    success_url: `${frontend}/orders/${snapshot.orderId}?checkout=return`,
+    success_url: `${frontend}/orders/${snapshot.orderId}?checkout=return&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${frontend}/orders/${snapshot.orderId}?checkout=cancel`,
   };
 }
@@ -74,6 +75,10 @@ export function verifyStripeSignature(
       throw Error('Unapproved provider environment');
     return event;
   } catch {
+    logger.warn('Stripe signature or environment rejected', {
+      event: 'payments.webhook.rejected',
+      reason: 'INVALID_SIGNATURE_OR_ENVIRONMENT',
+    });
     throw new HttpError('Invalid Stripe webhook', 400);
   }
 }

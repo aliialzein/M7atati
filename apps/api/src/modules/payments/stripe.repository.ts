@@ -31,6 +31,20 @@ export const stripeRepository = {
   ) {
     return tx.stripeEvent.create({ data: { ...event, paymentId } });
   },
+  retire(
+    id: number,
+    sessionId: string | undefined,
+    tx: Prisma.TransactionClient,
+  ) {
+    return tx.payment.update({
+      where: { id },
+      data: {
+        status: 'EXPIRED',
+        checkoutUrl: null,
+        ...(sessionId ? { checkoutSessionId: sessionId } : {}),
+      },
+    });
+  },
   setStatus(
     id: number,
     status: 'FAILED' | 'EXPIRED',

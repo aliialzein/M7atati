@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { stripeService } from '../payments/stripe.service.js';
+import { requestContext } from '../../utils/request-context.js';
 import { rateLimit } from 'express-rate-limit';
 import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
@@ -77,6 +78,28 @@ customerOrdersRouter.post(
 
 // Register the literal path before the parameter route.
 customerOrdersRouter.post(
+  '/:orderId/payment/reconcile',
+  asyncHandler(async (req, res) => {
+    if (!req.auth) throw new HttpError('Unauthenticated', 401);
+    if (req.auth.user.role !== 'CUSTOMER')
+      throw new HttpError('Insufficient permissions', 403);
+    emptyOrderInput.parse(req.body ?? {});
+    emptyOrderInput.parse(req.query);
+    const id = positiveInteger.parse(req.params.orderId);
+    await orderTrackingService.read(req.auth, id, undefined);
+    const context = requestContext.getStore();
+    if (context) {
+      context.orderId = id;
+      context.operation = 'payments.reconcile';
+    }
+    const status = await stripeService.reconcile(req.auth, id);
+    res.json({
+      ...status,
+      ...(await orderTrackingService.read(req.auth, id, undefined)),
+    });
+  }),
+);
+customerOrdersRouter.post(
   '/:orderId/checkout-session',
   asyncHandler(async (req, res) => {
     if (!req.auth) throw new HttpError('Unauthenticated', 401);
@@ -87,17 +110,14 @@ customerOrdersRouter.post(
       throw new HttpError('Insufficient permissions', 403);
     emptyOrderInput.parse(req.body ?? {});
     emptyOrderInput.parse(req.query);
-    await orderTrackingService.read(
-      req.auth,
-      positiveInteger.parse(req.params.orderId),
-      undefined,
-    );
-    res.json(
-      await stripeService.checkout(
-        req.auth,
-        positiveInteger.parse(req.params.orderId),
-      ),
-    );
+    const orderId = positiveInteger.parse(req.params.orderId);
+    const context = requestContext.getStore();
+    if (context) {
+      context.orderId = orderId;
+      context.operation = 'payments.checkout';
+    }
+    await orderTrackingService.read(req.auth, orderId, undefined);
+    res.json(await stripeService.checkout(req.auth, orderId));
   }),
 );
 customerOrdersRouter.post(

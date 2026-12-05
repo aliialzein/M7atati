@@ -1,5 +1,12 @@
 import { z } from 'zod';
-import { positiveInteger, timestamp } from '../../utils/query.validation.js';
+import {
+  positiveInteger,
+  pageQuery,
+  limitQuery,
+  historicalFrom,
+  historicalTo,
+  validateHistoricalRange,
+} from '../../utils/query.validation.js';
 import { orderStatuses, orderStatus } from './orders.types.js';
 import {
   currencySchema,
@@ -14,22 +21,22 @@ const amountMinor = z
 
 export const listOrdersSchema = z
   .object({
-    from: timestamp.optional(),
-    to: timestamp.optional(),
+    from: historicalFrom.optional(),
+    to: historicalTo.optional(),
     minAmountMinor: amountMinor.optional(),
     maxAmountMinor: amountMinor.optional(),
     status: z.enum(orderStatuses).optional(),
     assignedEmployeeId: positiveInteger.optional(),
     completedByEmployeeId: positiveInteger.optional(),
     unassigned: z.enum(['true']).optional(),
-    page: positiveInteger.refine((value) => value <= 1000000).default('1'),
-    limit: positiveInteger.refine((value) => value <= 100).default('20'),
+    page: pageQuery,
+    limit: limitQuery,
   })
   .strict()
   .refine(
     (value) => !value.unassigned || value.assignedEmployeeId === undefined,
   )
-  .refine((value) => !value.from || !value.to || value.from < value.to)
+  .superRefine(validateHistoricalRange)
   .refine(
     (value) =>
       value.minAmountMinor === undefined ||
@@ -45,8 +52,8 @@ export const assignOrderSchema = z
 export const employeeOrdersSchema = z
   .object({
     status: z.literal(orderStatus.PENDING).default(orderStatus.PENDING),
-    page: positiveInteger.refine((value) => value <= 1000000).default('1'),
-    limit: positiveInteger.refine((value) => value <= 100).default('20'),
+    page: pageQuery,
+    limit: limitQuery,
   })
   .strict();
 export type EmployeeOrdersInput = z.infer<typeof employeeOrdersSchema>;

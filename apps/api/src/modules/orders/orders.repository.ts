@@ -1,3 +1,8 @@
+import {
+  eligibilityPaymentSelect,
+  paymentEligibility,
+} from '../payments/payment-eligibility.js';
+import { logger } from '../../utils/logger.js';
 import type { UserProfile } from '../auth/auth.types.js';
 import { requireReportingStation } from '../../utils/accessScope.js';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -18,6 +23,12 @@ import type {
 } from './orders.validation.js';
 
 export const queueOrderSelect = {
+  currency: true,
+  orderedAmountMinor: true,
+  payments: {
+    select: { method: true, status: true, confirmedAt: true },
+    orderBy: { id: 'desc' },
+  },
   id: true,
   status: true,
   createdAt: true,
@@ -86,11 +97,21 @@ export const employeeOrdersRepository = {
           (meta?.code === '40001' ||
             meta?.driverAdapterError?.cause?.originalCode === '40001');
         if (code === 'P2034' || rawSerializationFailure) {
-          if (attempt < 2) continue;
-          throw new HttpError('Concurrent update; retry request', 409);
+          if (attempt < 2) {
+            logger.debug('Retrying database transaction', {
+              event: 'database.transaction.retry',
+              attempt: attempt + 1,
+            });
+            continue;
+          }
+          throw new HttpError('Concurrent update; retry request', 409, {
+            cause: error,
+          });
         }
         if (code === 'P2003' || code === 'P2025')
-          throw new HttpError('Related record changed; retry request', 409);
+          throw new HttpError('Related record changed; retry request', 409, {
+            cause: error,
+          });
         throw error;
       }
     }
@@ -444,8 +465,16 @@ export const orderCreationRepository = {
           'code' in error &&
           error.code === 'P2002'
         ) {
-          if (attempt < 2) continue;
-          throw new HttpError('Order creation conflict; retry request', 409);
+          if (attempt < 2) {
+            logger.debug('Retrying database transaction', {
+              event: 'database.transaction.retry',
+              attempt: attempt + 1,
+            });
+            continue;
+          }
+          throw new HttpError('Order creation conflict; retry request', 409, {
+            cause: error,
+          });
         }
         throw error;
       }
@@ -470,6 +499,8 @@ export const confirmedPaymentSelect = {
 
 export const cashOrderSelect = {
   id: true,
+  fulfillmentType: true,
+  paymentMethod: true,
   stationId: true,
   status: true,
   pumpId: true,
@@ -494,6 +525,7 @@ export const cashOrdersRepository = {
         throw new HttpError(
           'Payment confirmation conflict; retry request',
           409,
+          { cause: error },
         );
       throw error;
     }
@@ -544,6 +576,7 @@ export const cashOrdersRepository = {
 // Explicit allowlists are shared by history and detail. Never spread a stored
 // order or expose quote/payment/customer/staff records to a tracking response.
 export const customerOrderSelect = {
+  paymentMethod: true,
   id: true,
   status: true,
   currency: true,
@@ -558,7 +591,7 @@ export const customerOrderSelect = {
   deliveryInstructions: true,
   assignee: { select: { name: true } },
   payments: {
-    select: { status: true, method: true, confirmedAt: true },
+    select: eligibilityPaymentSelect,
     orderBy: { id: 'desc' },
   },
   scheduledFor: true,
@@ -612,7 +645,15 @@ export const orderTrackingRepository = {
       tx.fuelOrder.count({ where }),
     ]);
     return {
-      orders,
+      orders: orders.map(({ payments, ...order }) => ({
+        ...order,
+        payments: payments.map(({ method, status, confirmedAt }) => ({
+          method,
+          status,
+          confirmedAt,
+        })),
+        paymentEligibility: paymentEligibility({ ...order, payments }),
+      })),
       pagination: {
         page: input.page,
         limit: input.limit,
@@ -640,6 +681,7 @@ export const orderTrackingRepository = {
         assignedEmployeeId: true,
         payments: {
           select: {
+            ...eligibilityPaymentSelect,
             method: true,
             status: true,
             currency: true,
@@ -656,6 +698,16 @@ export const orderTrackingRepository = {
     const { assignedEmployeeId, ...safe } = order;
     return {
       ...safe,
+      payments: safe.payments.map(
+        ({ method, status, currency, amountMinor, confirmedAt }) => ({
+          method,
+          status,
+          currency,
+          amountMinor,
+          confirmedAt,
+        }),
+      ),
+      paymentEligibility: paymentEligibility(order),
       canCancel:
         order.status === orderStatus.AWAITING_PAYMENT &&
         order.pump === null &&
