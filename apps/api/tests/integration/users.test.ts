@@ -33,7 +33,13 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn(), info: jest.fn(), warn: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    log: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 
 type MockDatabase = {
@@ -838,7 +844,7 @@ describe('staff account creation', () => {
     expect(response.text).not.toMatch(/password|private-hash/);
   });
 
-  it('allows only ADMIN to create another ADMIN', async () => {
+  it('rejects ordinary ADMIN creation even for ADMIN actors', async () => {
     expect(
       (
         await authenticated('post').send({
@@ -847,7 +853,7 @@ describe('staff account creation', () => {
           stationId: null,
         })
       ).status,
-    ).toBe(201);
+    ).toBe(403);
     expect(
       (
         await authenticated('post', '', 2).send({
@@ -885,7 +891,7 @@ describe('staff account creation', () => {
       expect(
         (await authenticated('post').send({ ...staffInput, ...changes }))
           .status,
-      ).toBe(400);
+      ).toBe(changes.role === 'ADMIN' ? 403 : 400);
       expect(db.user.create).not.toHaveBeenCalled();
     },
   );
@@ -1711,7 +1717,7 @@ describe('updates, deactivation, and integrity', () => {
     ).toBe(200);
     expect(
       (await authenticated('patch', '/8').send({ role: 'ADMIN' })).status,
-    ).toBe(400);
+    ).toBe(403);
   });
 
   it('deactivates transactionally, revokes every current session, and rejects existing access/refresh JWTs', async () => {
@@ -1823,5 +1829,35 @@ describe('updates, deactivation, and integrity', () => {
       message: 'Concurrent update; retry request',
     });
     expect(db.$transaction).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('privileged role assignment prevention', () => {
+  it.each([
+    { role: 'ADMIN', stationId: null },
+    { role: 'ADMIN', stationId: null, name: 'Must not persist' },
+    { roleId: 1, name: 'Must not persist' },
+    { role: { connect: { name: 'ADMIN' } }, name: 'Must not persist' },
+  ])('rejects forged/combined role update %j atomically', async (body) => {
+    const before = structuredClone(users.get(3));
+    const response = await authenticated('patch', '/3').send(body);
+    expect(response.status).toBe(typeof body.role === 'string' ? 403 : 400);
+    expect(users.get(3)).toEqual(before);
+    expect(db.user.update).not.toHaveBeenCalled();
+  });
+  it('prevents self demotion and deactivation with another active admin present, while preserving profile editing', async () => {
+    expect(
+      (await authenticated('patch', '/1').send({ role: 'HR' })).status,
+    ).toBe(403);
+    expect(
+      (await authenticated('patch', '/1/status').send({ isActive: false }))
+        .status,
+    ).toBe(403);
+    expect(
+      (await authenticated('patch', '/1').send({ name: 'Updated profile' }))
+        .status,
+    ).toBe(200);
+    expect(users.get(1)!.role.name).toBe('ADMIN');
+    expect(users.get(1)!.isActive).toBe(true);
   });
 });

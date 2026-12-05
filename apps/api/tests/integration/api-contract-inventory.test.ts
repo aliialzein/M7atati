@@ -40,7 +40,13 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 
 interface Layer {
@@ -105,12 +111,14 @@ it('documents exactly every explicit route on every mounted router, including lo
     .split('<!-- endpoints:start -->')[1]
     .split('<!-- endpoints:end -->')[0];
   const documented = [
-    ...inventory.matchAll(/^\| (GET|POST|PATCH|PUT|DELETE) \| `([^`]+)` \|/gm),
+    ...inventory.matchAll(
+      /^\|\s+(GET|POST|PATCH|PUT|DELETE)\s+\|\s+`([^`]+)`\s+\|/gm,
+    ),
   ].map((match) => `${match[1]} ${match[2]}`);
   expect(new Set(actual).size).toBe(actual.length);
   expect(new Set(documented).size).toBe(documented.length);
   expect(documented.sort()).toEqual(actual.sort());
-  expect(actual).toHaveLength(67);
+  expect(actual).toHaveLength(75);
 });
 
 const db = prisma as unknown as {

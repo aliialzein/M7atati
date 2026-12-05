@@ -11,6 +11,7 @@ import { guestOrderAccessToken } from '../../src/modules/orders/orders.guest-acc
 jest.mock('../../src/database/prisma.js', () => ({
   prisma: {
     user: { findUnique: jest.fn() },
+    shift: { findFirst: jest.fn(async () => null) },
     station: { findFirst: jest.fn(), findUnique: jest.fn(), update: jest.fn() },
     fuelOrder: {
       findFirst: jest.fn(),
@@ -25,7 +26,13 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 
 type Row = Record<string, unknown>;
@@ -152,6 +159,7 @@ function persisted(row = order) {
 }
 beforeEach(() => {
   jest.resetAllMocks();
+  (prisma.shift.findFirst as jest.Mock).mockResolvedValue(null);
   station = { id: 10, managerId: 1, isActive: true };
   pump = { id: 7, stationId: 10, status: 'IDLE' };
   payments = [];
@@ -356,6 +364,21 @@ beforeEach(() => {
     },
   );
 });
+
+it.each([{ fulfillmentType: 'OUT_OF_STATION' }, { paymentMethod: 'CARD' }])(
+  'rejects cash activation of prepaid/card-only orders before database writes: %j',
+  async (patch) => {
+    Object.assign(order, patch);
+    const response = await confirm();
+    expect(response.status).toBe(409);
+    expect(response.body.message).toBe(
+      'This order requires its card payment workflow',
+    );
+    expect(db.payment.create).not.toHaveBeenCalled();
+    expect(db.fuelOrder.updateMany).not.toHaveBeenCalled();
+    expect(events).toHaveLength(0);
+  },
+);
 
 it('pump lookup follows cash reservation, claim and completion without modifying pump status', async () => {
   const availability = async () => {

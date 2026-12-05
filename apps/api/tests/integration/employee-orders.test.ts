@@ -11,7 +11,13 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 const db = prisma as unknown as {
   user: { findUnique: jest.Mock };
@@ -195,6 +201,9 @@ it('returns pending persisted rows oldest-first with safe fields and consistent 
   expect(options.orderBy).toEqual([{ createdAt: 'asc' }, { id: 'asc' }]);
   expect(Object.keys(options.select).sort()).toEqual(
     [
+      'currency',
+      'orderedAmountMinor',
+      'payments',
       'completedAt',
       'customerName',
       'customerPhone',
@@ -211,7 +220,7 @@ it('returns pending persisted rows oldest-first with safe fields and consistent 
     ].sort(),
   );
   expect(response.text).not.toMatch(
-    /customer|contact|private|Amount|Price|currency|phone|email|notes|payment/,
+    /customer|contact|private|unitPrice|checkout|attempt|phone|email|notes/,
   );
   expect(db.fuelOrder.count).toHaveBeenCalledWith({ where: options.where });
   expect(db.$transaction).toHaveBeenCalledWith(expect.any(Function), {

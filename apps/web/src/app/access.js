@@ -15,6 +15,14 @@ export const canCreateEmployee = (user) =>
   inRole(user, "ADMIN", "HR") && has(user, "users.create");
 export const canManageEmployee = (user) =>
   inRole(user, "ADMIN") && has(user, "users.update");
+export const assignableRoles = (user, operation = "create") =>
+  !has(user, `users.${operation}`)
+    ? []
+    : user.role === "ADMIN"
+      ? ["MANAGER", "EMPLOYEE", "HR", "SECURITY"]
+      : user.role === "HR" && operation === "create"
+        ? ["EMPLOYEE"]
+        : [];
 export const dashboardRole = (user) =>
   ({
     ADMIN: "General CEO",
@@ -39,7 +47,7 @@ export const features = [
   {
     path: "/order-fuel",
     label: "Order Fuel",
-    text: "Request a selling-price quote and place an in-station cash order.",
+    text: "Review a fuel quote and place an order.",
     icon: "fuel",
     show: (u) => inRole(u, "CUSTOMER") && has(u, "orders.create"),
   },
@@ -67,7 +75,8 @@ export const features = [
     label: "Shifts",
     text: "Review scheduled shifts.",
     icon: "team",
-    show: (u) => inRole(u, "ADMIN", "HR", "EMPLOYEE") && has(u, "shifts.read"),
+    show: (u) =>
+      inRole(u, "ADMIN", "HR", "MANAGER", "EMPLOYEE") && has(u, "shifts.read"),
   },
   {
     path: "/reports",

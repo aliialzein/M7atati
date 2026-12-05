@@ -14,7 +14,13 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 
 const db = prisma as unknown as {
@@ -27,6 +33,7 @@ type Row = {
   id: number;
   employeeId: number;
   stationId: number;
+  cancelledAt?: Date | null;
   startsAt?: Date;
   endsAt?: Date;
   clockInAt?: Date;
@@ -77,7 +84,11 @@ beforeEach(() => {
     stationA: 10,
     stationB: 20,
   });
-  shifts = fixtures.shifts.map((row, index) => ({ ...row, id: index + 1 }));
+  shifts = fixtures.shifts.map((row, index) => ({
+    ...row,
+    cancelledAt: null,
+    id: index + 1,
+  }));
   attendance = fixtures.attendance.map((row, index) => ({
     ...row,
     id: index + 1,
@@ -270,7 +281,7 @@ describe.each(['shifts', 'attendance'])('GET /api/%s', (path) => {
   });
 
   it.each([
-    { from: '2026-11-19' },
+    { from: '2026-11-19x' },
     { from: '2026-11-19T08:00:00' },
     { from: '2026-02-30T08:00:00Z' },
     { from: 'bad' },
@@ -311,4 +322,15 @@ describe.each(['shifts', 'attendance'])('GET /api/%s', (path) => {
       expect(db.$transaction).not.toHaveBeenCalled();
     },
   );
+});
+
+it('returns the same full calendar day including overnight and open attendance', async () => {
+  const a = await get('attendance', { from: '2026-11-19', to: '2026-11-19' });
+  const b = await get('attendance', {
+    from: '2026-11-19T00:00:00+02:00',
+    to: '2026-11-20T00:00:00+02:00',
+  });
+  expect(a.status).toBe(200);
+  expect(a.body.attendance.length).toBeGreaterThan(0);
+  expect(a.body).toEqual(b.body);
 });

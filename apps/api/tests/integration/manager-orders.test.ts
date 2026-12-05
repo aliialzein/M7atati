@@ -30,7 +30,13 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 const db = prisma as unknown as {
   user: { findUnique: jest.Mock };
@@ -599,7 +605,7 @@ describe('persisted Manager listing and detail', () => {
 
 describe('manager orders request validation', () => {
   it.each([
-    { from: '2026-11-19' },
+    { from: '2026-11-19x' },
     { from: '2026-11-19T12:00:00' },
     { from: '2026-02-30T12:00:00Z' },
     { from: '2026-11-19T12:00:00.0001Z' },

@@ -60,6 +60,7 @@ jest.mock('../../src/database/prisma.js', () => ({
     user: { findUnique: jest.fn() },
     pump: { findUnique: jest.fn() },
     fuelType: { findUnique: jest.fn(), findMany: jest.fn() },
+    pricingPolicy: { upsert: jest.fn(), findUniqueOrThrow: jest.fn() },
     sellingPrice: {
       create: jest.fn(),
       findFirst: jest.fn(),
@@ -81,13 +82,20 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 type Row = Record<string, unknown>;
 const db = prisma as unknown as {
   user: { findUnique: jest.Mock };
   pump: { findUnique: jest.Mock };
   fuelType: { findUnique: jest.Mock; findMany: jest.Mock };
+  pricingPolicy: { upsert: jest.Mock; findUniqueOrThrow: jest.Mock };
   sellingPrice: {
     create: jest.Mock;
     findFirst: jest.Mock;
@@ -178,6 +186,7 @@ function creation(
 beforeEach(() => {
   jest.restoreAllMocks();
   jest.resetAllMocks();
+  db.pricingPolicy.findUniqueOrThrow.mockResolvedValue({ mode: 'MANUAL' });
   prices = [];
   quotes = new Map();
   orders = [];
@@ -368,6 +377,7 @@ beforeEach(() => {
       ? selectFields(
           {
             ...row,
+            payments: [],
             quote: row.quoteId ? quotes.get(String(row.quoteId)) : null,
             station: {
               id: row.stationId,

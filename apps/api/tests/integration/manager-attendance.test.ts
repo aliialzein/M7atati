@@ -17,7 +17,13 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 
 const db = prisma as unknown as {
@@ -337,7 +343,7 @@ describe('manager attendance list and filters', () => {
     { page: 1000001 },
     { limit: 101 },
     { unknown: 1 },
-    { from: '2026-11-19' },
+    { from: '2026-11-19x' },
     { from: '2026-11-19T10:00:00' },
     { from: '2026-02-30T00:00:00Z' },
     { from: '2026-11-19T00:00:00.0001Z' },
@@ -454,7 +460,7 @@ describe('CSV and PDF exports', () => {
     { format: 'pdf', limit: 20 },
     { format: 'csv', stationId: 20 },
     { format: 'csv', employeeId: 0 },
-    { format: 'pdf', from: '2026-11-19' },
+    { format: 'pdf', from: '2026-11-19x' },
     { format: 'pdf', from: '2026-11-20T00:00:00Z', to: '2026-11-19T00:00:00Z' },
   ])('rejects invalid export parameters: %j', async (query) => {
     expect((await get(`${base}/export`, query)).status).toBe(400);
@@ -553,4 +559,19 @@ describe('CSV and PDF exports', () => {
     expect(response.body.message).toContain('too long for PDF');
     expect(response.headers['content-disposition']).toBeUndefined();
   });
+});
+
+it('exports the same inclusive calendar day as its Beirut timestamp bounds', async () => {
+  const calendar = await get(`${base}/export`, {
+    from: '2026-11-19',
+    to: '2026-11-19',
+    format: 'csv',
+  });
+  const explicit = await get(`${base}/export`, {
+    from: '2026-11-19T00:00:00+02:00',
+    to: '2026-11-20T00:00:00+02:00',
+    format: 'csv',
+  });
+  expect(calendar.status).toBe(200);
+  expect(calendar.text).toEqual(explicit.text);
 });

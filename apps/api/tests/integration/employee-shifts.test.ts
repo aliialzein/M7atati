@@ -12,7 +12,13 @@ jest.mock('../../src/database/prisma.js', () => ({
   },
 }));
 jest.mock('../../src/utils/logger.js', () => ({
-  logger: { error: jest.fn() },
+  logger: {
+    error: jest.fn(),
+    log: jest.fn(),
+    info: jest.fn(),
+    warn: jest.fn(),
+    debug: jest.fn(),
+  },
 }));
 const db = prisma as unknown as {
   user: { findUnique: jest.Mock };
@@ -181,6 +187,7 @@ it('returns only own overlap, overnight and cross-week shifts with recorded/inac
   });
   const options = db.shift.findMany.mock.calls[0][0];
   expect(options.where).toEqual({
+    cancelledAt: null,
     employeeId: 3,
     startsAt: { lt: new Date('2026-11-22T22:00:00Z') },
     endsAt: { gt: new Date('2026-11-15T22:00:00Z') },
