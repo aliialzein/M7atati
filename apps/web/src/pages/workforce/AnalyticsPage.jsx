@@ -4,34 +4,26 @@ import { query } from "../../api/client.js";
 import { useResource } from "../../api/hooks.js";
 import {
   Card,
+  Button,
   DateFields,
   Resource,
   Table,
   Title,
 } from "../../components/ui.jsx";
 import { humanize } from "../../lib/format.js";
-import {
-  attendanceRangeError,
-  beirutLocal,
-  reportInstant,
-} from "../../lib/attendance-report.js";
+import { historicalRangeError } from "../../lib/attendance-report.js";
 import { useAuth } from "../../features/auth/AuthProvider.jsx";
 import { BranchWorkspace } from "../../features/stations/BranchWorkspace.jsx";
 
 function StationAnalytics({ station, user }) {
   const [filters, setFilters] = useState({ from: "", to: "" });
-  const invalid = attendanceRangeError(
-    filters.from,
-    filters.to,
-    new Date(),
-    "Analytics",
-  );
+  const invalid = historicalRangeError(filters.from, filters.to);
   const result = useResource(
     invalid
       ? null
       : query(`${branchPath(user, station.id)}/analytics`, {
-          from: reportInstant(filters.from),
-          to: reportInstant(filters.to),
+          from: filters.from,
+          to: filters.to,
         }),
   );
   return (
@@ -40,12 +32,15 @@ function StationAnalytics({ station, user }) {
       <Card title="Reporting period">
         <div className="filters">
           <DateFields
-            max={beirutLocal()}
+            historical
             {...filters}
             onChange={(key, value) =>
               setFilters((current) => ({ ...current, [key]: value }))
             }
           />
+          <Button onClick={() => setFilters({ from: "", to: "" })}>
+            Clear dates
+          </Button>
         </div>
         {invalid && (
           <p className="notice error" role="alert">

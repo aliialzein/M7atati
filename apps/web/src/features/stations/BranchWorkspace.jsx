@@ -1,3 +1,4 @@
+import { BreadcrumbEntity } from "../../components/Breadcrumbs.jsx";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { query } from "../../api/client.js";
@@ -66,7 +67,7 @@ function ExecutiveBranch({ title, returnTo, children }) {
           actions={(station) => (
             <Button
               to={query(returnTo, { branch: station.id })}
-              aria-label={`View ${title.toLowerCase()} for ${station.name}`}
+              aria-label={`View branch ${station.name}: ${title.toLowerCase()}`}
             >
               View branch
             </Button>
@@ -74,12 +75,27 @@ function ExecutiveBranch({ title, returnTo, children }) {
         />
       </>
     );
+  if (!branch.data)
+    return (
+      <>
+        <Title title={title} />
+        <Resource result={branch}>{() => null}</Resource>
+        <Button to={returnTo}>All branches</Button>
+      </>
+    );
   return (
     <>
       <div className="branch-toolbar">
         <Button to={returnTo}>← All branches</Button>
       </div>
-      <Resource result={branch}>{({ station }) => children(station)}</Resource>
+      <Resource result={branch}>
+        {({ station }) => (
+          <>
+            <BreadcrumbEntity kind="station" label={station.name} />
+            {children(station)}
+          </>
+        )}
+      </Resource>
     </>
   );
 }

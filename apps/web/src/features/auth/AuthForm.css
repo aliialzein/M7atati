@@ -4,7 +4,7 @@
   --surface-muted: #f6f3f1;
   --chip: #f0edeb;
   --border: #e5e2e0;
-  --border-input: rgba(192, 200, 196, 0.6);
+  --border-input: #858e88;
   --text: #1c1c1b;
   --text-muted: #615e58;
   --text-label: #404945;
@@ -286,5 +286,18 @@
   }
   .card {
     padding: 24px;
+  }
+}
+
+.signin .input {
+  min-height: 44px;
+}
+.signin .icon-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 520px) {
+  .signin .input {
+    font-size: 16px;
   }
 }

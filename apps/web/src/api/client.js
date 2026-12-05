@@ -1,3 +1,4 @@
+import { reportDiagnostic } from "../lib/diagnostics.js";
 const base = (import.meta.env?.VITE_API_ORIGIN || "").replace(/\/+$/, "");
 const safeMethods = new Set(["GET", "HEAD"]);
 let refreshing;
@@ -39,11 +40,20 @@ async function request(path, { method = "GET", body, signal, binary } = {}) {
   }
   if (!response.ok) {
     const payload = await response.json().catch(() => null);
-    throw new ApiError(
+    const requestId = response.headers?.get("X-Request-ID");
+    if (response.status >= 500)
+      reportDiagnostic("api.request.failed", {
+        status: response.status,
+        requestId,
+      });
+    const failure = new ApiError(
       response.status,
       payload?.message || `Request failed (${response.status}).`,
       Array.isArray(payload?.errors) ? payload.errors : [],
     );
+    if (typeof requestId === "string" && /^[0-9a-f-]{36}$/i.test(requestId))
+      failure.requestId = requestId;
+    throw failure;
   }
   if (response.status === 204) return undefined;
   return binary ? response.blob() : response.json();

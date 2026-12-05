@@ -68,7 +68,7 @@ export default function ChangePassword() {
             <Field label={label}>
               <input
                 name={key}
-                  disabled={action.pending}
+                disabled={action.pending}
                 data-password="true"
                 type={visible[key] ? "text" : "password"}
                 autoComplete={
@@ -98,7 +98,7 @@ export default function ChangePassword() {
           lowercase, a number and a symbol.
         </p>
         {validation && <p role="alert">{validation}</p>}
-        <Button primary type="submit" disabled={action.pending}>
+        <Button primary type="submit" pending={action.pending}>
           {action.pending ? "Changing password…" : "Change password"}
         </Button>
       </form>

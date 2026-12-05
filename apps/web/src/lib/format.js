@@ -2,6 +2,7 @@ export const iso = (value) => (value ? new Date(value).toISOString() : "");
 export const dateTime = (value) =>
   value
     ? new Intl.DateTimeFormat(undefined, {
+        timeZone: "Asia/Beirut",
         dateStyle: "medium",
         timeStyle: "short",
       }).format(new Date(value))

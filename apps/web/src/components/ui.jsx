@@ -1,3 +1,6 @@
+import { Children, cloneElement, isValidElement, useId, useState } from "react";
+import { statusTone, columnAlignment } from "../lib/presentation.js";
+import { beirutToday } from "../lib/attendance-report.js";
 import { Link } from "react-router-dom";
 
 export function Title({ title, description, children }) {
@@ -11,9 +14,16 @@ export function Title({ title, description, children }) {
     </header>
   );
 }
-export function Card({ title, description, action, children, className = "" }) {
+export function Card({
+  title,
+  description,
+  action,
+  children,
+  className = "",
+  ...props
+}) {
   return (
-    <section className={`panel ${className}`}>
+    <section className={`panel ${className}`} {...props}>
       {title && (
         <header className="panel-header">
           <div>
@@ -27,37 +37,128 @@ export function Card({ title, description, action, children, className = "" }) {
     </section>
   );
 }
-export function Button({ children, to, primary, className = "", ...props }) {
-  const style = `button-ui${primary ? " primary" : ""} ${className}`;
+export function Button(buttonProps) {
+  const {
+    children,
+    to,
+    primary,
+    danger,
+    pending,
+    className = "",
+    ...props
+  } = buttonProps;
+  const reserveProgress = Object.hasOwn(buttonProps, "pending");
+  const style = `button-ui${primary ? " primary" : ""}${danger ? " danger" : ""} ${className}`;
+  const disabled = props.disabled || pending;
   return to ? (
-    <Link className={style} to={to} {...props}>
+    <Link
+      className={style}
+      to={to}
+      {...props}
+      aria-disabled={disabled || undefined}
+      tabIndex={disabled ? -1 : props.tabIndex}
+      onClick={(event) => {
+        if (disabled) event.preventDefault();
+        else props.onClick?.(event);
+      }}
+    >
       {children}
     </Link>
   ) : (
-    <button type="button" className={style} {...props}>
+    <button
+      type="button"
+      className={style}
+      {...props}
+      disabled={disabled}
+      aria-busy={pending || undefined}
+    >
+      {reserveProgress && (
+        <span
+          className={pending ? "loading-dot" : "loading-placeholder"}
+          aria-hidden="true"
+        />
+      )}
       {children}
     </button>
   );
 }
-export function Field({ label, children, help }) {
+export function Field({ label, children, help, error }) {
+  const generated = useId();
+  const [nativeError, setNativeError] = useState("");
+  const controls = Children.toArray(children);
+  const control = controls.find(
+    (child) =>
+      isValidElement(child) &&
+      ["input", "select", "textarea", "output"].includes(child.type),
+  );
+  const id = control?.props.id || generated;
+  const message = error || nativeError;
+  const described =
+    [
+      control?.props["aria-describedby"],
+      help ? `${id}-help` : null,
+      message ? `${id}-error` : null,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
   return (
-    <label className="field-ui">
-      <span>{label}</span>
-      {children}
-      {help && <small>{help}</small>}
+    <label className="field-ui" htmlFor={id}>
+      <span>
+        {label}
+        {control?.props.required && (
+          <span aria-hidden="true" className="required-indicator">
+            {" "}
+            *
+          </span>
+        )}
+      </span>
+      {controls.map((child) =>
+        child === control
+          ? cloneElement(child, {
+              id,
+              "aria-describedby": described,
+              "aria-invalid": message ? true : child.props["aria-invalid"],
+              onInvalid: (event) => {
+                setNativeError(event.currentTarget.validationMessage);
+                child.props.onInvalid?.(event);
+              },
+              onChange: (event) => {
+                setNativeError("");
+                child.props.onChange?.(event);
+              },
+            })
+          : child,
+      )}
+      {help && <small id={`${id}-help`}>{help}</small>}
+      {message && (
+        <small className="field-error" id={`${id}-error`} role="alert">
+          {message}
+        </small>
+      )}
     </label>
   );
 }
 export function Badge({ children, tone = "" }) {
-  return <span className={`badge ${tone}`}>{children}</span>;
+  return (
+    <span className={`badge ${tone || statusTone(children)}`}>{children}</span>
+  );
 }
 export function Status({ action }) {
   return (
     <>
       {action.error && (
-        <p className="notice error" role="alert">
-          {action.error.message}
-        </p>
+        <div className="notice error" role="alert">
+          {typeof action.error === "string"
+            ? action.error
+            : action.error.message}
+          {action.error.errors?.length > 0 && (
+            <ul>
+              {action.error.errors.map((error, index) => (
+                <li key={index}>{error.message}</li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
       {action.success && (
         <p className="notice success" role="status">
@@ -68,23 +169,48 @@ export function Status({ action }) {
   );
 }
 export function Resource({ result, children }) {
-  if (result.loading)
+  const hasData = result.data !== undefined && result.data !== null;
+  return (
+    <div className="resource" aria-busy={!!result.loading}>
+      {result.loading && !hasData && (
+        <p className="notice loading-state" role="status">
+          <span className="loading-dot" aria-hidden="true" /> Loading?
+        </p>
+      )}
+      {result.error && (
+        <div className="notice error" role="alert">
+          <p>{result.error.message}</p>
+          {hasData && (
+            <p>
+              Showing the last loaded information. Refresh before taking action.
+            </p>
+          )}
+          <Button onClick={result.reload} disabled={result.loading}>
+            Try again
+          </Button>
+        </div>
+      )}
+      {hasData ? children(result.data) : null}
+      {result.loading && hasData && (
+        <p className="refresh-state" role="status">
+          Refreshing information?
+        </p>
+      )}
+    </div>
+  );
+}
+export function Table({
+  columns,
+  rows,
+  empty = "No records found. Try adjusting or clearing the filters.",
+  caption,
+}) {
+  if (!rows.length)
     return (
-      <p className="notice" role="status">
-        Loading…
+      <p className="empty" role="status">
+        {empty}
       </p>
     );
-  if (result.error)
-    return (
-      <div className="notice error" role="alert">
-        <p>{result.error.message}</p>
-        <Button onClick={result.reload}>Retry</Button>
-      </div>
-    );
-  return result.data ? children(result.data) : null;
-}
-export function Table({ columns, rows, empty = "No records found." }) {
-  if (!rows.length) return <p className="empty">{empty}</p>;
   return (
     <div
       className="table-wrap"
@@ -93,10 +219,13 @@ export function Table({ columns, rows, empty = "No records found." }) {
       aria-label={`${columns[0]} table`}
     >
       <table>
+        <caption className="sr-only">
+          {caption || `${columns[0]} records`}
+        </caption>
         <thead>
           <tr>
             {columns.map((column) => (
-              <th key={column} scope="col">
+              <th key={column} scope="col" className={columnAlignment(column)}>
                 {column}
               </th>
             ))}
@@ -106,7 +235,12 @@ export function Table({ columns, rows, empty = "No records found." }) {
           {rows.map(({ id, cells }) => (
             <tr key={id}>
               {cells.map((cell, index) => (
-                <td key={columns[index]}>{cell}</td>
+                <td
+                  key={columns[index]}
+                  className={columnAlignment(columns[index])}
+                >
+                  {cell}
+                </td>
               ))}
             </tr>
           ))}
@@ -118,12 +252,16 @@ export function Table({ columns, rows, empty = "No records found." }) {
 export function Pagination({ data, page, setPage }) {
   if (!data || (data.totalPages <= 1 && page === 1)) return null;
   return (
-    <div className="pagination">
+    <nav className="pagination" aria-label="Pagination">
       <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
         Previous
       </Button>
       <span>
-        Page {page} of {Math.max(1, data.totalPages)}
+        {data.totalPages === 0
+          ? "No matching records"
+          : page > data.totalPages
+            ? `Page ${page} ? ${data.totalPages} pages available`
+            : `Page ${page} of ${data.totalPages}`}
       </span>
       <Button
         disabled={page >= data.totalPages}
@@ -131,26 +269,31 @@ export function Pagination({ data, page, setPage }) {
       >
         Next
       </Button>
-    </div>
+    </nav>
   );
 }
-export function DateFields({ from, to, onChange, max }) {
+export function DateFields({ from, to, onChange, max, historical = false }) {
+  const upper = historical ? beirutToday() : max;
+  const endLabel = historical
+    ? "To (inclusive, Beirut)"
+    : "To (exclusive, Beirut)";
   return (
     <>
-      <Field label="From">
+      <Field label="From (Beirut)">
         <input
           aria-label="From"
-          type="datetime-local"
-          max={max}
+          type={historical ? "date" : "datetime-local"}
+          max={to && (!upper || to < upper) ? to : upper}
           value={from}
           onChange={(event) => onChange("from", event.target.value)}
         />
       </Field>
-      <Field label="To (exclusive)">
+      <Field label={endLabel}>
         <input
-          aria-label="To (exclusive)"
-          type="datetime-local"
-          max={max}
+          aria-label={endLabel}
+          type={historical ? "date" : "datetime-local"}
+          min={from || undefined}
+          max={upper}
           value={to}
           onChange={(event) => onChange("to", event.target.value)}
         />

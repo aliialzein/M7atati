@@ -13,14 +13,14 @@ import {
   Table,
   Title,
 } from "../../components/ui.jsx";
-import { dateTime, iso } from "../../lib/format.js";
+import { dateTime } from "../../lib/format.js";
 import { downloadFile } from "../../lib/download.js";
 import {
-  attendanceRangeError,
-  beirutLocal,
+  historicalRangeError,
   reportInstant,
 } from "../../lib/attendance-report.js";
 
+import { workRangeError } from "./hr.js";
 export function WorkRecords({ kind, station }) {
   const isShift = kind === "shifts";
   const [filters, setFilters] = useState({
@@ -31,17 +31,15 @@ export function WorkRecords({ kind, station }) {
   });
   const [page, setPage] = useState(1);
   const action = useAction();
-  const invalid = station
-    ? attendanceRangeError(filters.from, filters.to)
-    : filters.from && filters.to && filters.from >= filters.to
-      ? "The end date must be after the start date."
-      : "";
+  const invalid = isShift
+    ? workRangeError(filters.from, filters.to)
+    : historicalRangeError(filters.from, filters.to);
   const path = station
     ? `/manager/stations/${station.id}/attendance`
     : `/${kind}`;
   const search = {
-    from: station ? reportInstant(filters.from) : iso(filters.from),
-    to: station ? reportInstant(filters.to) : iso(filters.to),
+    from: isShift ? reportInstant(filters.from) : filters.from,
+    to: isShift ? reportInstant(filters.to) : filters.to,
     employeeId: filters.employeeId,
     ...(station ? {} : { stationId: filters.stationId }),
   };
@@ -53,7 +51,7 @@ export function WorkRecords({ kind, station }) {
     setFilters((current) => ({ ...current, [key]: value }));
   }
   function exportRecords(format) {
-    if (station && attendanceRangeError(filters.from, filters.to)) return;
+    if (invalid) return;
     action.run(async () =>
       downloadFile(
         await api(query(`${path}/export`, { ...search, format }), {
@@ -74,11 +72,7 @@ export function WorkRecords({ kind, station }) {
       />
       <Card title={isShift ? "Shift records" : "Attendance records"}>
         <div className="filters">
-          <DateFields
-            {...filters}
-            onChange={change}
-            max={station ? beirutLocal() : undefined}
-          />
+          <DateFields {...filters} onChange={change} historical={!isShift} />
           {station && <p className="muted">Report times use Asia/Beirut.</p>}
           <Field label="Employee ID">
             <input
@@ -102,6 +96,14 @@ export function WorkRecords({ kind, station }) {
               />
             </Field>
           )}
+          <Button
+            onClick={() => {
+              setFilters({ from: "", to: "", employeeId: "", stationId: "" });
+              setPage(1);
+            }}
+          >
+            Clear filters
+          </Button>
         </div>
         {station && (
           <div className="actions export-actions">

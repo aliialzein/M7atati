@@ -1,3 +1,4 @@
+import ConfirmAction from "../../components/ConfirmAction.jsx";
 import { useState } from "react";
 import { api } from "../../api/client.js";
 import { useAction, useResource } from "../../api/hooks.js";
@@ -53,7 +54,10 @@ export function Pumps({ station }) {
 export function StationForm({ station, refresh }) {
   const action = useAction();
   return (
-    <Card title={station ? "Edit station" : "Create station"}>
+    <Card
+      id={station ? undefined : "create-station"}
+      title={station ? "Edit station" : "Create station"}
+    >
       <form
         className="form-grid"
         onSubmit={(event) => {
@@ -119,7 +123,7 @@ export function StationForm({ station, refresh }) {
           />
         </Field>
         <div className="actions">
-          <Button primary type="submit" disabled={action.pending}>
+          <Button primary type="submit" pending={action.pending}>
             {station ? "Save station" : "Create station"}
           </Button>
         </div>
@@ -182,13 +186,24 @@ export function StationAdmin({ station, refresh, user }) {
               ))}
             </datalist>
           )}
-          <Button type="submit" disabled={action.pending}>
+          <Button type="submit" pending={action.pending}>
             Save manager assignment
           </Button>
         </form>
-        <Button
-          disabled={action.pending}
-          onClick={() =>
+        <ConfirmAction
+          action={action}
+          danger={station.isActive}
+          title={
+            station.isActive
+              ? `Deactivate ${station.name}?`
+              : `Activate ${station.name}?`
+          }
+          description={
+            station.isActive
+              ? "New operations at this station will be unavailable. Existing history is preserved; active work may prevent deactivation."
+              : "This makes the station available for authorized operations again."
+          }
+          onConfirm={() =>
             action.run(
               async () => {
                 await api(`/stations/${station.id}/status`, {
@@ -202,7 +217,7 @@ export function StationAdmin({ station, refresh, user }) {
           }
         >
           {station.isActive ? "Deactivate station" : "Activate station"}
-        </Button>
+        </ConfirmAction>
         <Status action={action} />
       </Card>
     </>
