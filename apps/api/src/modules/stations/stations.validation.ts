@@ -1,4 +1,9 @@
 import { z } from 'zod';
+import {
+  directorySearch,
+  pageQuery,
+  limitQuery,
+} from '../../utils/query.validation.js';
 
 const positiveInteger = z
   .string()
@@ -44,15 +49,21 @@ export const stationManagerSchema = z
   .strict();
 export const listStationsSchema = z
   .object({
-    page: positiveInteger.refine((value) => value <= 1000000).default('1'),
-    limit: positiveInteger.refine((value) => value <= 100).default('20'),
-    search: z.string().trim().min(1).max(128).optional(),
+    page: pageQuery,
+    limit: limitQuery,
+    search: directorySearch.optional(),
+    managerId: positiveInteger.optional(),
+    unassigned: z.literal('true').optional(),
     isActive: z
       .enum(['true', 'false'])
       .transform((value) => value === 'true')
       .optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) => !(value.managerId && value.unassigned),
+    'Choose a manager or unassigned, not both',
+  );
 
 export type CreateStationInput = z.infer<typeof createStationSchema>;
 export type UpdateStationInput = z.infer<typeof updateStationSchema>;

@@ -1,3 +1,4 @@
+import { logger } from '../../utils/logger.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 
 import { prisma } from '../../database/prisma.js';
@@ -66,13 +67,25 @@ export const usersRepository = {
         });
       } catch (error) {
         if (hasCode(error, 'P2034')) {
-          if (attempt < 2) continue;
-          throw new HttpError('Concurrent update; retry request', 409);
+          if (attempt < 2) {
+            logger.debug('Retrying database transaction', {
+              event: 'database.transaction.retry',
+              attempt: attempt + 1,
+            });
+            continue;
+          }
+          throw new HttpError('Concurrent update; retry request', 409, {
+            cause: error,
+          });
         }
         if (hasCode(error, 'P2002'))
-          throw new HttpError('Email already registered', 409);
+          throw new HttpError('Email already registered', 409, {
+            cause: error,
+          });
         if (hasCode(error, 'P2003') || hasCode(error, 'P2025')) {
-          throw new HttpError('Related record changed; retry request', 409);
+          throw new HttpError('Related record changed; retry request', 409, {
+            cause: error,
+          });
         }
         throw error;
       }
@@ -134,11 +147,23 @@ export const usersRepository = {
         select: { id: true },
       }),
       tx.shift.findFirst({
-        where: { employeeId, stationId, endsAt: { gt: at } },
+        where: { employeeId, stationId, cancelledAt: null, endsAt: { gt: at } },
         select: { id: true },
       }),
     ]);
-    return attendance !== null || shift !== null;
+    if (shift) {
+      logger.warn('Transfer blocked by schedule', {
+        event: 'shifts.transfer_conflict',
+        employeeId,
+        stationId,
+        shiftId: shift.id,
+      });
+      throw new HttpError(
+        `Employee has ongoing or future shift #${shift.id} at station #${stationId}; resolve it before changing assignment or active status`,
+        409,
+      );
+    }
+    return attendance !== null;
   },
   create(
     input: {

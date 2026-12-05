@@ -1,3 +1,4 @@
+import { logCommitted } from '../../utils/log-operation.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { AuthContext, UserProfile } from '../auth/auth.types.js';
 import { stationScope } from '../../utils/accessScope.js';
@@ -38,36 +39,51 @@ export class StationsService {
   }
 
   async setManager(context: AuthContext, id: number, managerId: number | null) {
-    return this.repository.transaction(async (tx) => {
-      const actor = await this.repository.assignmentUser(context.user.id, tx);
-      if (!actor?.isActive) throw new HttpError('Unauthenticated', 401);
-      if (
-        actor.role.name !== 'ADMIN' ||
-        !actor.role.permissions.some(
-          ({ permission }) => permission.key === 'stations.update',
+    let replayed = false;
+    return this.repository
+      .transaction(async (tx) => {
+        replayed = false;
+        const actor = await this.repository.assignmentUser(context.user.id, tx);
+        if (!actor?.isActive) throw new HttpError('Unauthenticated', 401);
+        if (
+          actor.role.name !== 'ADMIN' ||
+          !actor.role.permissions.some(
+            ({ permission }) => permission.key === 'stations.update',
+          )
         )
-      )
-        throw new HttpError('Insufficient permissions', 403);
+          throw new HttpError('Insufficient permissions', 403);
 
-      // User -> station matches existing lifecycle and cash/fulfillment ordering.
-      // Holding the candidate row lock keeps eligibility valid through commit.
-      if (managerId !== null) await this.repository.lockManager(managerId, tx);
-      await this.repository.lockStation(id, tx);
-      const station = await this.requireStation(id, tx);
-      if (managerId !== null) {
-        const manager = await this.repository.assignmentUser(managerId, tx);
-        if (!manager) throw new HttpError('Manager not found', 404);
-        if (!manager.isActive || manager.role.name !== 'MANAGER')
-          throw new HttpError('User must be an active MANAGER', 409);
-        const owned = await this.repository.ownedStation(managerId, tx);
-        if (owned && owned.id !== id)
-          throw new HttpError('Manager already owns another station', 409);
-      }
-      if (station.managerId === managerId) return managedStation(station);
-      return managedStation(
-        await this.repository.update(id, { managerId }, tx),
+        // User -> station matches existing lifecycle and cash/fulfillment ordering.
+        // Holding the candidate row lock keeps eligibility valid through commit.
+        if (managerId !== null)
+          await this.repository.lockManager(managerId, tx);
+        await this.repository.lockStation(id, tx);
+        const station = await this.requireStation(id, tx);
+        if (managerId !== null) {
+          const manager = await this.repository.assignmentUser(managerId, tx);
+          if (!manager) throw new HttpError('Manager not found', 404);
+          if (!manager.isActive || manager.role.name !== 'MANAGER')
+            throw new HttpError('User must be an active MANAGER', 409);
+          const owned = await this.repository.ownedStation(managerId, tx);
+          if (owned && owned.id !== id)
+            throw new HttpError('Manager already owns another station', 409);
+        }
+        if (station.managerId === managerId) {
+          replayed = true;
+          return managedStation(station);
+        }
+        return managedStation(
+          await this.repository.update(id, { managerId }, tx),
+        );
+      })
+      .then((result) =>
+        logCommitted(
+          result,
+          'stations.manager_assignment',
+          { stationId: id, actorId: context.user.id, managerId },
+          replayed,
+        ),
       );
-    });
   }
 
   async managed(actor: UserProfile) {
@@ -92,18 +108,26 @@ export class StationsService {
     return { stations: (await this.repository.picker()).map(pickerStation) };
   }
   async create(input: CreateStationInput) {
-    return managedStation(await this.repository.create(input));
+    const station = managedStation(await this.repository.create(input));
+    return logCommitted(station, 'stations.create', { stationId: station.id });
   }
   async list(input: ListStationsInput) {
     const where: Prisma.StationWhereInput = {
       ...(input.isActive !== undefined ? { isActive: input.isActive } : {}),
+      ...(input.managerId !== undefined
+        ? { managerId: input.managerId }
+        : input.unassigned
+          ? { managerId: null }
+          : {}),
       ...(input.search
-        ? {
-            OR: [
-              { name: { contains: input.search, mode: 'insensitive' } },
-              { address: { contains: input.search, mode: 'insensitive' } },
-            ],
-          }
+        ? /^\d+$/.test(input.search)
+          ? { id: Number(input.search) }
+          : {
+              OR: [
+                { name: { contains: input.search, mode: 'insensitive' } },
+                { address: { contains: input.search, mode: 'insensitive' } },
+              ],
+            }
         : {}),
     };
     return this.repository.transaction(async (tx) => {
@@ -125,43 +149,63 @@ export class StationsService {
     );
   }
   async update(id: number, input: UpdateStationInput) {
-    return this.repository.transaction(async (tx) => {
-      const station = await this.requireStation(id, tx);
-      // Validate the resulting pair inside the same retryable transaction as the write.
-      coordinatesSchema.parse({
-        latitude:
-          input.latitude === undefined
-            ? station.latitude === null
-              ? null
-              : Number(station.latitude)
-            : input.latitude,
-        longitude:
-          input.longitude === undefined
-            ? station.longitude === null
-              ? null
-              : Number(station.longitude)
-            : input.longitude,
-      });
-      return managedStation(await this.repository.update(id, input, tx));
-    });
+    return this.repository
+      .transaction(async (tx) => {
+        const station = await this.requireStation(id, tx);
+        // Validate the resulting pair inside the same retryable transaction as the write.
+        coordinatesSchema.parse({
+          latitude:
+            input.latitude === undefined
+              ? station.latitude === null
+                ? null
+                : Number(station.latitude)
+              : input.latitude,
+          longitude:
+            input.longitude === undefined
+              ? station.longitude === null
+                ? null
+                : Number(station.longitude)
+              : input.longitude,
+        });
+        return managedStation(await this.repository.update(id, input, tx));
+      })
+      .then((result) =>
+        logCommitted(result, 'stations.update', { stationId: id }, false),
+      );
   }
   async setStatus(id: number, isActive: boolean) {
-    return this.repository.transaction(async (tx) => {
-      await this.repository.lockStation(id, tx);
-      const station = await this.requireStation(id, tx);
-      // Check even an already-inactive legacy station; reactivation must remain
-      // available to recover it, but deactivation cannot acknowledge active work.
-      // Cash confirmation and fulfillment hold FOR SHARE on this same station
-      // through their order/payment/event commit. FOR UPDATE above plus the
-      // Serializable retry prevents checking an obsolete pre-payment snapshot.
-      if (!isActive && (await this.repository.hasBlockingOrder(id, tx)))
-        throw new HttpError(
-          'Station has active orders; complete them before deactivating the station',
-          409,
+    let replayed = false;
+    return this.repository
+      .transaction(async (tx) => {
+        replayed = false;
+        await this.repository.lockStation(id, tx);
+        const station = await this.requireStation(id, tx);
+        // Check even an already-inactive legacy station; reactivation must remain
+        // available to recover it, but deactivation cannot acknowledge active work.
+        // Cash confirmation and fulfillment hold FOR SHARE on this same station
+        // through their order/payment/event commit. FOR UPDATE above plus the
+        // Serializable retry prevents checking an obsolete pre-payment snapshot.
+        if (!isActive && (await this.repository.hasBlockingOrder(id, tx)))
+          throw new HttpError(
+            'Station has active orders; complete them before deactivating the station',
+            409,
+          );
+        if (station.isActive === isActive) {
+          replayed = true;
+          return managedStation(station);
+        }
+        return managedStation(
+          await this.repository.update(id, { isActive }, tx),
         );
-      if (station.isActive === isActive) return managedStation(station);
-      return managedStation(await this.repository.update(id, { isActive }, tx));
-    });
+      })
+      .then((result) =>
+        logCommitted(
+          result,
+          'stations.status',
+          { stationId: id, isActive },
+          replayed,
+        ),
+      );
   }
 }
 export const stationsService = new StationsService();

@@ -2,6 +2,11 @@ import { z } from 'zod';
 
 import { registerSchema } from '../auth/auth.validation.js';
 import { roles } from './users.types.js';
+import {
+  directorySearch,
+  pageQuery,
+  limitQuery,
+} from '../../utils/query.validation.js';
 
 const positiveInteger = z
   .string()
@@ -13,17 +18,22 @@ const role = z.enum(roles);
 
 export const listUsersSchema = z
   .object({
-    page: positiveInteger.refine((value) => value <= 1000000).default('1'),
-    limit: positiveInteger.refine((value) => value <= 100).default('20'),
-    search: z.string().trim().min(1).max(128).optional(),
+    page: pageQuery,
+    limit: limitQuery,
+    search: directorySearch.optional(),
     role: role.optional(),
     stationId: positiveInteger.optional(),
+    unassigned: z.literal('true').optional(),
     isActive: z
       .enum(['true', 'false'])
       .transform((value) => value === 'true')
       .optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) => !(value.stationId && value.unassigned),
+    'Choose a station or unassigned, not both',
+  );
 
 const stationId = z.number().int().positive().max(2147483647).nullable();
 export const createUserSchema = registerSchema

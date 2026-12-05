@@ -1,3 +1,4 @@
+import { logger } from '../../utils/logger.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../database/prisma.js';
 import { HttpError } from '../../types/http-error.js';
@@ -68,6 +69,15 @@ export const stationsRepository = {
     await tx.$queryRaw`SELECT id FROM stations WHERE id = ${id} FOR UPDATE`;
   },
   async hasBlockingOrder(stationId: number, tx: Prisma.TransactionClient) {
+    const scheduled = await tx.shift.findFirst({
+      where: { stationId, cancelledAt: null, endsAt: { gt: new Date() } },
+      select: { id: true },
+    });
+    if (scheduled)
+      throw new HttpError(
+        `Station has ongoing or future shift #${scheduled.id}; resolve schedules before deactivation`,
+        409,
+      );
     return (
       (await tx.fuelOrder.findFirst({
         where: {
@@ -117,13 +127,23 @@ export const stationsRepository = {
             (meta?.code === '40001' ||
               meta?.driverAdapterError?.cause?.originalCode === '40001');
           if (error.code === 'P2034' || rawSerializationFailure) {
-            if (attempt < 2) continue;
-            throw new HttpError('Concurrent update; retry request', 409);
+            if (attempt < 2) {
+              logger.debug('Retrying database transaction', {
+                event: 'database.transaction.retry',
+                attempt: attempt + 1,
+              });
+              continue;
+            }
+            throw new HttpError('Concurrent update; retry request', 409, {
+              cause: error,
+            });
           }
           if (error.code === 'P2025')
-            throw new HttpError('Station not found', 404);
+            throw new HttpError('Station not found', 404, { cause: error });
           if (error.code === 'P2002')
-            throw new HttpError('Manager already owns another station', 409);
+            throw new HttpError('Manager already owns another station', 409, {
+              cause: error,
+            });
         }
         throw error;
       }
