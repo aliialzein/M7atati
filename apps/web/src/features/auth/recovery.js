@@ -16,13 +16,20 @@ export function takeRecoveryToken(browser) {
 }
 export const validRecoveryToken = (token) => /^[0-9a-f]{64}$/.test(token);
 export function subscribeRecoveryLinks(browser, receive) {
-  const capture=()=>{
-    const url=new URL(browser.location.href);
-    if(new URLSearchParams(url.hash.slice(1)).has('token')||url.searchParams.has('token')) receive(takeRecoveryToken(browser));
+  const capture = () => {
+    const url = new URL(browser.location.href);
+    if (
+      new URLSearchParams(url.hash.slice(1)).has("token") ||
+      url.searchParams.has("token")
+    )
+      receive(takeRecoveryToken(browser));
   };
-  browser.addEventListener('hashchange',capture);
-  browser.addEventListener('popstate',capture);
-  return()=>{browser.removeEventListener('hashchange',capture);browser.removeEventListener('popstate',capture);};
+  browser.addEventListener("hashchange", capture);
+  browser.addEventListener("popstate", capture);
+  return () => {
+    browser.removeEventListener("hashchange", capture);
+    browser.removeEventListener("popstate", capture);
+  };
 }
 export const recoveryPasswordError = (password, confirmPassword) =>
   registrationError({

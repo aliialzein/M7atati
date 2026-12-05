@@ -62,7 +62,10 @@ export default function App() {
       <Route path="/login" element={<SignInPage />} />
       <Route path="/register" element={<AuthForm registerMode />} />
       <Route path="/forgot-password" element={<RecoveryPage key="forgot" />} />
-      <Route path="/reset-password" element={<RecoveryPage reset key="reset" />} />
+      <Route
+        path="/reset-password"
+        element={<RecoveryPage reset key="reset" />}
+      />
       <Route element={<Require />}>
         <Route element={<Layout />}>
           <Route path="/home" element={<HomePage />} />

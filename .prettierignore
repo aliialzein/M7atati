@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+outputs/
+backups/
+qa/work/
+.cleanup-review/
+apps/api/src/generated/prisma/
+apps/api/docs/qa-test-data.md
+package-lock.json
+apps/api/package-lock.json
+apps/web/package-lock.json

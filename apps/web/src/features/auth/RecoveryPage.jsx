@@ -19,7 +19,7 @@ export default function RecoveryPage({ reset = false }) {
     [validation, setValidation] = useState(""),
     [done, setDone] = useState(false),
     [success, setSuccess] = useState("");
-  const revision=useRef(0);
+  const revision = useRef(0);
   const state = useResource("/auth/recovery-status", { publicRead: true }),
     action = useAction();
   useEffect(() => {
@@ -34,7 +34,7 @@ export default function RecoveryPage({ reset = false }) {
     };
     // Email links can change only the fragment of an already-open reset page.
     // Such navigation does not remount the component or rerun its initializer.
-    return subscribeRecoveryLinks(window,capture);
+    return subscribeRecoveryLinks(window, capture);
   }, [reset]);
   const title = reset ? "Reset password" : "Forgot password";
   return (
@@ -98,36 +98,38 @@ export default function RecoveryPage({ reset = false }) {
                           (reset && !validRecoveryToken(token))
                         )
                           return;
-                        const submittedRevision=revision.current;
-                        action.run(
-                          async () => {
-                            await api(
-                              reset
-                                ? "/auth/reset-password"
-                                : "/auth/forgot-password",
-                              {
-                                method: "POST",
-                                public: true,
-                                body: reset
-                                  ? { token, password: fields.password }
-                                  : {
-                                      email: fields.email.trim().toLowerCase(),
-                                    },
-                              },
+                        const submittedRevision = revision.current;
+                        action.run(async () => {
+                          await api(
+                            reset
+                              ? "/auth/reset-password"
+                              : "/auth/forgot-password",
+                            {
+                              method: "POST",
+                              public: true,
+                              body: reset
+                                ? { token, password: fields.password }
+                                : {
+                                    email: fields.email.trim().toLowerCase(),
+                                  },
+                            },
+                          );
+                          if (submittedRevision !== revision.current) return;
+                          setDone(true);
+                          setSuccess(
+                            reset
+                              ? "Password reset. Sign in with your new password."
+                              : "If an eligible account exists for this email address, password reset instructions will be sent.",
+                          );
+                          if (reset) {
+                            setToken("");
+                            window.dispatchEvent(
+                              new CustomEvent("smartstation-session", {
+                                detail: null,
+                              }),
                             );
-                            if(submittedRevision!==revision.current) return;
-                            setDone(true);
-                            setSuccess(reset ? "Password reset. Sign in with your new password." : "If an eligible account exists for this email address, password reset instructions will be sent.");
-                            if (reset) {
-                              setToken("");
-                              window.dispatchEvent(
-                                new CustomEvent("smartstation-session", {
-                                  detail: null,
-                                }),
-                              );
-                            }
-                          },
-                        );
+                          }
+                        });
                       }}
                     >
                       {reset ? (
@@ -200,7 +202,11 @@ export default function RecoveryPage({ reset = false }) {
               )}
             </Resource>
             <Status action={action} />
-            {success && <p role="status" className="notice success">{success}</p>}
+            {success && (
+              <p role="status" className="notice success">
+                {success}
+              </p>
+            )}
             <p>
               <Link to="/login" onClick={() => setToken("")}>
                 Return to Login

@@ -26,7 +26,7 @@ export async function provisionHrShiftPermissions(database: PrismaClient) {
     // HR account editing is expressly forbidden. Remove only this obsolete HR
     // grant; role policy already rejects it, even if a stale grant is present.
     await tx.rolePermission.deleteMany({
-      where: {roleId: role.id, permission: {key: 'users.update'}},
+      where: { roleId: role.id, permission: { key: 'users.update' } },
     });
   });
 }

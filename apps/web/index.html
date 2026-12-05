@@ -7,10 +7,11 @@
     <meta name="referrer" content="no-referrer" />
     <script>
       // Recovery must not load external font resources, including query-link fallbacks.
-      if (location.pathname !== '/reset-password') {
-        const font = document.createElement('link');
-        font.rel = 'stylesheet';
-        font.href = 'https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap';
+      if (location.pathname !== "/reset-password") {
+        const font = document.createElement("link");
+        font.rel = "stylesheet";
+        font.href =
+          "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap";
         document.head.appendChild(font);
       }
     </script>

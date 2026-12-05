@@ -13,11 +13,11 @@ affiliation. Unknown/unmanaged stations and orders from another station return 4
 Historical listing/detail remain available on inactive owned stations; new cash
 confirmation requires an active station. Responses use no-store.
 
-| Method | Path | Contract |
-| --- | --- | --- |
-| GET | `/api/manager/stations/:stationId/orders` | 200 `{dataSource:"database",stationId,orders,pagination}` |
-| GET | `/api/manager/stations/:stationId/orders/:orderId` | 200 `{dataSource:"database",stationId,order}` |
-| POST | `/api/manager/stations/:stationId/orders/:orderId/confirm-cash` | 201 new / 200 replay `{dataSource:"database",stationId,order,payment,replayed}` |
+| Method | Path                                                            | Contract                                                                        |
+| ------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| GET    | `/api/manager/stations/:stationId/orders`                       | 200 `{dataSource:"database",stationId,orders,pagination}`                       |
+| GET    | `/api/manager/stations/:stationId/orders/:orderId`              | 200 `{dataSource:"database",stationId,order}`                                   |
+| POST   | `/api/manager/stations/:stationId/orders/:orderId/confirm-cash` | 201 new / 200 replay `{dataSource:"database",stationId,order,payment,replayed}` |
 
 IDs are positive int32 database IDs, not UUIDs or synthetic station-derived IDs.
 Listing accepts optional page (default1,max1000000), limit (default20,max100),
@@ -39,7 +39,7 @@ quote credentials are excluded. There is no currency filter or revenue total.
 Cash requires allowed Origin/CSRF and the strict body:
 
 ```json
-{"amountMinor":249,"currency":"USD","pumpId":7}
+{ "amountMinor": 249, "currency": "USD", "pumpId": 7 }
 ```
 
 Amount/currency must match the order exactly. A new confirmation requires an

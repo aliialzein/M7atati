@@ -17,7 +17,10 @@ const permissionDefinitions = [
   { key: 'users.read', description: 'View users' },
   { key: 'users.create', description: 'Create users' },
   { key: 'users.update', description: 'Update users' },
-  { key: 'employees.transfer', description: 'Transfer employees between stations' },
+  {
+    key: 'employees.transfer',
+    description: 'Transfer employees between stations',
+  },
 
   { key: 'devices.read', description: 'View registered devices' },
   { key: 'devices.manage', description: 'Manage registered devices' },
@@ -25,7 +28,10 @@ const permissionDefinitions = [
   { key: 'attendance.read', description: 'View attendance records' },
   { key: 'shifts.read', description: 'View scheduled shifts' },
   { key: 'attendance.manage', description: 'Manage attendance records' },
-  { key: 'attendance.self.write', description: 'Check in and out of own attendance' },
+  {
+    key: 'attendance.self.write',
+    description: 'Check in and out of own attendance',
+  },
 
   { key: 'orders.read', description: 'View orders' },
   { key: 'orders.create', description: 'Create orders' },
@@ -94,36 +100,40 @@ const rolePermissions: Record<string, string[]> = {
     'attendance.manage',
   ],
 
-  SECURITY: [
-    'devices.read',
-    'safety.read',
-    'safety.manage',
-    'traffic.read',
-  ],
+  SECURITY: ['devices.read', 'safety.read', 'safety.manage', 'traffic.read'],
 
-  CUSTOMER: [
-    'orders.read',
-    'orders.create',
-    'orders.cancel',
-  ],
+  CUSTOMER: ['orders.read', 'orders.create', 'orders.cancel'],
 };
 
 // Existing attendance provisioning grants MANAGER attendance.read only.
 // Analytics additionally requires reports.read and orders.read, already above.
 export async function seedFoundation(tx: Prisma.TransactionClient) {
   for (const definition of roleDefinitions) {
-    await tx.role.upsert({ where: { name: definition.name }, update: {}, create: definition });
+    await tx.role.upsert({
+      where: { name: definition.name },
+      update: {},
+      create: definition,
+    });
   }
   for (const definition of permissionDefinitions) {
-    await tx.permission.upsert({ where: { key: definition.key }, update: {}, create: definition });
+    await tx.permission.upsert({
+      where: { key: definition.key },
+      update: {},
+      create: definition,
+    });
   }
   for (const [name, keys] of Object.entries(rolePermissions)) {
     const role = await tx.role.findUniqueOrThrow({ where: { name } });
     for (const key of keys) {
-      const permission = await tx.permission.findUniqueOrThrow({ where: { key } });
+      const permission = await tx.permission.findUniqueOrThrow({
+        where: { key },
+      });
       await tx.rolePermission.upsert({
-        where: { roleId_permissionId: { roleId: role.id, permissionId: permission.id } },
-        update: {}, create: { roleId: role.id, permissionId: permission.id },
+        where: {
+          roleId_permissionId: { roleId: role.id, permissionId: permission.id },
+        },
+        update: {},
+        create: { roleId: role.id, permissionId: permission.id },
       });
     }
   }
@@ -131,21 +141,37 @@ export async function seedFoundation(tx: Prisma.TransactionClient) {
 
 export async function verifyFoundation(tx: Prisma.TransactionClient) {
   for (const [name, keys] of Object.entries(rolePermissions)) {
-    const role = await tx.role.findUniqueOrThrow({ where: { name }, include: { permissions: { include: { permission: true } } } });
-    const actual = new Set(role.permissions.map(p => p.permission.key));
-    if (!keys.every(key => actual.has(key))) throw new Error(`QA foundation grants missing for ${name}`);
+    const role = await tx.role.findUniqueOrThrow({
+      where: { name },
+      include: { permissions: { include: { permission: true } } },
+    });
+    const actual = new Set(role.permissions.map((p) => p.permission.key));
+    if (!keys.every((key) => actual.has(key)))
+      throw new Error(`QA foundation grants missing for ${name}`);
   }
 }
 
 export async function foundationPlan(tx: Prisma.TransactionClient) {
-  const roles = await tx.role.findMany({ include: { permissions: { include: { permission: true } } } });
+  const roles = await tx.role.findMany({
+    include: { permissions: { include: { permission: true } } },
+  });
   const permissions = await tx.permission.findMany({ select: { key: true } });
   return {
-    missingRoles: roleDefinitions.filter(r => !roles.some(row => row.name === r.name)).map(r => r.name),
-    missingPermissions: permissionDefinitions.filter(p => !permissions.some(row => row.key === p.key)).map(p => p.key),
+    missingRoles: roleDefinitions
+      .filter((r) => !roles.some((row) => row.name === r.name))
+      .map((r) => r.name),
+    missingPermissions: permissionDefinitions
+      .filter((p) => !permissions.some((row) => row.key === p.key))
+      .map((p) => p.key),
     missingGrants: Object.entries(rolePermissions).flatMap(([name, keys]) => {
-      const actual = new Set(roles.find(r => r.name === name)?.permissions.map(p => p.permission.key) ?? []);
-      return keys.filter(key => !actual.has(key)).map(key => `${name}:${key}`);
+      const actual = new Set(
+        roles
+          .find((r) => r.name === name)
+          ?.permissions.map((p) => p.permission.key) ?? [],
+      );
+      return keys
+        .filter((key) => !actual.has(key))
+        .map((key) => `${name}:${key}`);
     }),
   };
 }

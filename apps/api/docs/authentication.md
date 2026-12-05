@@ -100,7 +100,15 @@ added field is `user.permissions`; existing fields and cookie contracts remain.
 For example, the previous profile shape:
 
 ```json
-{"user":{"id":21,"name":"Manager","email":"manager@example.invalid","role":"MANAGER","stationId":null}}
+{
+  "user": {
+    "id": 21,
+    "name": "Manager",
+    "email": "manager@example.invalid",
+    "role": "MANAGER",
+    "stationId": null
+  }
+}
 ```
 
 now includes the currently granted keys:
@@ -126,13 +134,13 @@ including ADMIN. Keys are preserved exactly, deduplicated, and sorted using
 JavaScript's default lexicographic string order. Only strings are returned;
 permission IDs, role IDs, join records and permission descriptions are excluded.
 
-| Endpoint | Permission-bearing success |
-| --- | --- |
-| `POST /api/auth/register` | 201 `{ user }`, CUSTOMER grants, initial cookies |
-| `POST /api/auth/login` | 200 `{ user }`, current grants, session cookies |
-| `POST /api/auth/refresh` | 200 `{ user }`, current grants, rotated cookies |
-| `GET /api/auth/me` | 200 `{ user }`, current grants, access cookie required |
-| `POST /api/auth/logout` | Unchanged 204, no user body |
+| Endpoint                  | Permission-bearing success                             |
+| ------------------------- | ------------------------------------------------------ |
+| `POST /api/auth/register` | 201 `{ user }`, CUSTOMER grants, initial cookies       |
+| `POST /api/auth/login`    | 200 `{ user }`, current grants, session cookies        |
+| `POST /api/auth/refresh`  | 200 `{ user }`, current grants, rotated cookies        |
+| `GET /api/auth/me`        | 200 `{ user }`, current grants, access cookie required |
+| `POST /api/auth/logout`   | Unchanged 204, no user body                            |
 
 The profile/current-session restoration endpoint is `/api/auth/me`; no new
 session or permissions endpoint is added. Public registration remains CUSTOMER
@@ -160,7 +168,9 @@ Frontend usage is limited to presentation, for example:
 
 ```tsx
 const canConfirmCash = user.permissions.includes('payments.manage');
-return canConfirmCash ? <button onClick={confirmCash}>Confirm cash</button> : null;
+return canConfirmCash ? (
+  <button onClick={confirmCash}>Confirm cash</button>
+) : null;
 ```
 
 Hiding a button is not authorization. Treat the array as a UI hint, reload `/me`

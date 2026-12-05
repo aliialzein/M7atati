@@ -19,16 +19,16 @@ permission. ADMIN has no permission bypass. Unsafe requests also require an
 allowed Origin and `X-CSRF-Protection: 1`, as described in `authentication.md`.
 All station responses use `Cache-Control: no-store`.
 
-| Method | Path                       | Permission        | Success                         |
-| ------ | -------------------------- | ----------------- | ------------------------------- |
-| POST   | `/api/stations`            | `stations.create` | 201, `{ station }`              |
-| GET    | `/api/stations`            | `stations.read`   | 200, `{ stations, pagination }` |
-| GET    | `/api/stations/:id`        | `stations.read`   | 200, `{ station }`              |
-| PATCH  | `/api/stations/:id`        | `stations.update` | 200, `{ station }`              |
-| PATCH  | `/api/stations/:id/status` | `stations.update` | 200, `{ station }`              |
-| PATCH  | `/api/stations/:id/manager` | `stations.update` | 200, `{ station }`             |
-| GET    | `/api/stations/picker`     | Public, no login  | 200, `{ stations }`             |
-| GET    | `/api/stations/:id/pumps` | ADMIN `stations.read` or owning MANAGER `payments.manage` | 200, `{ pumps }` |
+| Method | Path                        | Permission                                                | Success                         |
+| ------ | --------------------------- | --------------------------------------------------------- | ------------------------------- |
+| POST   | `/api/stations`             | `stations.create`                                         | 201, `{ station }`              |
+| GET    | `/api/stations`             | `stations.read`                                           | 200, `{ stations, pagination }` |
+| GET    | `/api/stations/:id`         | `stations.read`                                           | 200, `{ station }`              |
+| PATCH  | `/api/stations/:id`         | `stations.update`                                         | 200, `{ station }`              |
+| PATCH  | `/api/stations/:id/status`  | `stations.update`                                         | 200, `{ station }`              |
+| PATCH  | `/api/stations/:id/manager` | `stations.update`                                         | 200, `{ station }`              |
+| GET    | `/api/stations/picker`      | Public, no login                                          | 200, `{ stations }`             |
+| GET    | `/api/stations/:id/pumps`   | ADMIN `stations.read` or owning MANAGER `payments.manage` | 200, `{ pumps }`                |
 
 ## Payloads and responses
 
@@ -95,7 +95,7 @@ behavior.
 
 Historical Task 05 scenario (runner removed):
 
-*Historical runner commands removed: the referenced PostgreSQL tooling is no longer available.*
+_Historical runner commands removed: the referenced PostgreSQL tooling is no longer available._
 
 The removed scenario checked real station relations, ordering, lookup read preservation,
 non-IDLE exclusion, cash/claim/completion, unpaid legacy reservations, terminal
@@ -123,7 +123,7 @@ the new database as its process-local DATABASE_URL.
 
 From repository root the workflow executed:
 
-*Historical runner commands removed: the referenced PostgreSQL tooling is no longer available.*
+_Historical runner commands removed: the referenced PostgreSQL tooling is no longer available._
 
 Before deployment: 0 applied/13 pending, no conflicts. After deployment and on
 the final verifier run: all 13 applied with matching checksums, none pending,
@@ -200,15 +200,15 @@ Replacing a station's current owner with a different eligible, unassigned manage
 revokes the former owner's access on subsequent requests. Existing in-flight
 read transactions may finish using their earlier snapshot.
 
-| Status | Error message / condition |
-| --- | --- |
-| 400 | `Invalid request` for malformed input |
-| 401 | `Unauthenticated` |
-| 403 | `Insufficient permissions`, or existing CSRF error |
-| 404 | `Station not found` or `Manager not found` |
-| 409 | `User must be an active MANAGER` |
-| 409 | `Manager already owns another station` |
-| 409 | Existing `Concurrent update; retry request` after exhausted retries |
+| Status | Error message / condition                                           |
+| ------ | ------------------------------------------------------------------- |
+| 400    | `Invalid request` for malformed input                               |
+| 401    | `Unauthenticated`                                                   |
+| 403    | `Insufficient permissions`, or existing CSRF error                  |
+| 404    | `Station not found` or `Manager not found`                          |
+| 409    | `User must be an active MANAGER`                                    |
+| 409    | `Manager already owns another station`                              |
+| 409    | Existing `Concurrent update; retry request` after exhausted retries |
 
 All errors retain `{ "message": "..." }`. Rejections preserve ownership and other
 relationships. Candidate-user `FOR UPDATE` precedes station `FOR UPDATE`, sharing
@@ -238,7 +238,7 @@ The retired verifier allowlist checked the 13 migrations present at acceptance.
 Historical standalone acceptance was separate from the pre-existing Stage 9
 HTTP 500. It did not run Stage 9 or establish its eventual correction:
 
-*Historical runner commands removed: the referenced PostgreSQL tooling is no longer available.*
+_Historical runner commands removed: the referenced PostgreSQL tooling is no longer available._
 
 The removed preflight reported duplicate/ineligible owners, migration history and
 separate order-data conflicts using read-only queries. Historical verification
@@ -390,7 +390,9 @@ Task 02 deactivation policy: any IN_PROGRESS order, or a PENDING order with a
 CONFIRMED payment whose capturedMinor is positive, blocks deactivation with 409:
 
 ```json
-{ "message": "Station has active orders; complete them before deactivating the station" }
+{
+  "message": "Station has active orders; complete them before deactivating the station"
+}
 ```
 
 This uses the currently implemented payment convention; no new payment statuses,
@@ -513,7 +515,7 @@ for these write tests; the full seed was not run.
 To repeat this isolated verification from repository root using the existing local
 development connection (requires local database-creation privileges):
 
-*Historical runner commands removed: the referenced PostgreSQL tooling is no longer available.*
+_Historical runner commands removed: the referenced PostgreSQL tooling is no longer available._
 
 The harness refuses nonlocal targets, a source database other than `m7atati`,
 non-development configuration and an unexpected repository migration set. It

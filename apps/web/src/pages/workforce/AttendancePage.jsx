@@ -7,7 +7,8 @@ import HrWorkRecords from "../../features/workforce/HrWorkRecords.jsx";
 
 export default function AttendancePage() {
   const { user } = useAuth();
-  if (user.role === "HR") return <HrWorkRecords kind="attendance" key={user.id} />;
+  if (user.role === "HR")
+    return <HrWorkRecords kind="attendance" key={user.id} />;
   if (user.role === "EMPLOYEE")
     return <EmployeeAttendance key={employeeScope(user)} />;
   if (user.role === "MANAGER")
