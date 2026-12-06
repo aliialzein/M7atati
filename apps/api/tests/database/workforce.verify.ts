@@ -102,7 +102,7 @@ try {
   const { businessToday, calendarBoundary } =
     await import('../../src/utils/query.validation.js');
   const { operationalDashboard } =
-    await import('../../src/modules/analytics/dashboard.service.js');
+    await import('../../src/modules/analytics/analytics.service.js');
   const get = (path: string, u = f.hr) =>
     request(app)
       .get('/api' + path)
@@ -560,6 +560,9 @@ try {
     ).stationId === f.station.id,
   );
   if (process.argv.includes('--browser')) {
+    // Use the preceding Sunday (still future because day is today + 8).
+    // The API checks above reserve day + 6 through day + 8 for another shift.
+    const browserSunday = day.subtract({ days: day.dayOfWeek });
     // Leave one eligible unassigned order and deterministic browser names in this
     // disposable schema; never seed the clean public development baseline.
     await prisma.fuelOrder.update({
@@ -617,8 +620,10 @@ try {
         employee: f.employee.email,
         employeeId: f.employee.id,
         stationId: f.station.id,
-        week: monday,
-        day: day.toString(),
+        week: browserSunday.subtract({ days: 6 }).toString(),
+        // The browser creates an overnight shift and asserts it also appears
+        // next week. Always choose Sunday, independent of the execution date.
+        day: browserSunday.toString(),
         pendingId: pending.id,
       }),
     );

@@ -12,6 +12,7 @@ import {
   historicalTo,
   validateHistoricalRange,
 } from '../../utils/query.validation.js';
+
 export { historicalReportRange } from '../../utils/query.validation.js';
 export const scheduleStationsSchema = z
   .object({
@@ -115,3 +116,17 @@ export const employeeCheckInSchema = z
   })
   .strict();
 export const emptyAttendanceInput = z.object({}).strict();
+
+// Shift mutation validation
+
+const times = { startsAt: timestamp, endsAt: timestamp };
+const range = (v: { startsAt: Date; endsAt: Date }) => v.endsAt > v.startsAt;
+export const createShiftSchema = z
+  .object({
+    employeeId: z.number().int().positive().max(2147483647),
+    stationId: z.number().int().positive().max(2147483647),
+    ...times,
+  })
+  .strict()
+  .refine(range);
+export const updateShiftSchema = z.object(times).strict().refine(range);

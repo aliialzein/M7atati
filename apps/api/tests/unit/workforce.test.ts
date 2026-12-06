@@ -3,10 +3,8 @@ import {
   listWorkRecordsSchema,
   shiftWeekBounds,
 } from '../../src/modules/attendance/attendance.validation.js';
-import {
-  createShiftSchema,
-  saveShift,
-} from '../../src/modules/attendance/shift-management.js';
+import { createShiftSchema } from '../../src/modules/attendance/attendance.validation.js';
+import { saveShift } from '../../src/modules/attendance/attendance.service.js';
 const actor = {
   user: {
     id: 1,

@@ -7,16 +7,14 @@ import { positiveInteger } from '../../utils/query.validation.js';
 import { HttpError } from '../../types/http-error.js';
 import { attendanceController } from './attendance.controller.js';
 import {
-  createShiftSchema,
-  updateShiftSchema,
   saveShift,
-} from './shift-management.js';
-import {
   attendanceService,
   employeeAttendanceService,
   employeeShiftsService,
 } from './attendance.service.js';
 import {
+  createShiftSchema,
+  updateShiftSchema,
   listWorkRecordsSchema,
   scheduleStationsSchema,
   employeeCheckInSchema,

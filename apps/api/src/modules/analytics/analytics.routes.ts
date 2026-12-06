@@ -3,11 +3,10 @@ import { authenticate } from '../../middleware/authenticate.js';
 import { authorize } from '../../middleware/authorize.js';
 import { HttpError } from '../../types/http-error.js';
 import { analyticsController } from './analytics.controller.js';
-import { operationalDashboard } from './dashboard.service.js';
+import { operationalDashboard } from './analytics.service.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { positiveInteger } from '../../utils/query.validation.js';
-import { z } from 'zod';
-const emptySchema = z.object({}).strict();
+import { emptySchema } from './analytics.validation.js';
 
 export const managerAnalyticsRouter = Router();
 managerAnalyticsRouter.get(

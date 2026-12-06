@@ -9,3 +9,5 @@ export const stationAnalyticsSchema = z
   .strict()
   .superRefine(validateHistoricalRange);
 export type StationAnalyticsInput = z.infer<typeof stationAnalyticsSchema>;
+
+export const emptySchema = z.object({}).strict();
