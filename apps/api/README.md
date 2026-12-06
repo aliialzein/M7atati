@@ -10,6 +10,62 @@ Install dependencies with `npm ci` at the repository root using Node 24+ and npm
 
 Customer ordering, Stripe sandbox setup, delivery demonstrations, fulfillment rules and test commands: [order/payment workflow](docs/stripe-payments.md).
 
+## Backend module organization
+
+Domain modules use one canonical file per applicable responsibility:
+`<module>.controller.ts`, `.service.ts`, `.repository.ts`, `.routes.ts`,
+`.validation.ts` and `.types.ts`. Multiple named exports preserve independent
+operations and dependency injection; a routes file may export several routers.
+Small lookup modules such as `fuel-types` do not need artificial service or type
+layers. Analytics infers its response types and keeps request types with validation.
+
+Authentication, password changes and recovery now share `auth.service.ts`.
+`auth.repository.ts` owns authentication, password replacement and recovery
+persistence; `RecoveryStore` lives in `auth.types.ts`. Pricing-policy operations
+share `fuel-prices.service.ts` with reference and selling-price operations. The
+manager operational dashboard shares `analytics.service.ts` with historical
+station analytics, and its query batch lives in `analytics.repository.ts` using
+the caller's existing repeatable-read transaction. HR shift mutations share
+`attendance.service.ts`; their schemas live in `attendance.validation.ts`.
+Business decisions and lock ordering remain within the existing transaction
+callbacks, including pricing and shift mutations.
+
+Superseded source paths, relative to `src/modules/`:
+
+| Previous file                           | Canonical destination                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------------------ |
+| `auth/password-change.service.ts`       | `auth/auth.service.ts`; persistence in `auth/auth.repository.ts`                     |
+| `auth/recovery.service.ts`              | `auth/auth.service.ts`                                                               |
+| `auth/recovery.repository.ts`           | `auth/auth.repository.ts`; `RecoveryStore` in `auth/auth.types.ts`                   |
+| `fuel-prices/pricing-policy.service.ts` | `fuel-prices/fuel-prices.service.ts`                                                 |
+| `analytics/dashboard.service.ts`        | `analytics/analytics.service.ts`; query batch in `analytics/analytics.repository.ts` |
+| `attendance/shift-management.ts`        | `attendance/attendance.service.ts`; schemas in `attendance/attendance.validation.ts` |
+
+Specialized components remain separate for distinct technical responsibilities:
+
+- Auth: `password.service.ts` (bcrypt), `token.service.ts` (JWT and token hashing),
+  `recovery.mail.ts` (mail transport), `recovery.config.ts` (recovery configuration).
+- Fuel prices: `oilapi.provider.ts` (provider transport and normalization),
+  `pricing.scheduler.ts` (timers, overlap prevention and shutdown). The scheduler
+  consumes the canonical service; consolidation does not enable synchronization.
+- Attendance: `attendance.query.ts` (shared history predicates),
+  `attendance.reports.ts` (CSV/PDF generation).
+- Users: `users.policy.ts` (role-assignment authorization).
+- Orders: `orders.pricing.ts` (exact money/volume calculations),
+  `orders.guest-access.ts` (guest access security), `orders.demo.ts` (pure fixtures
+  still exercised by dedicated tests; not production order storage).
+- Payments retains its existing `stripe.service.ts`, `stripe.repository.ts` and
+  `stripe.routes.ts` names as its single implementations of those layers.
+  `stripe.adapter.ts` creates provider request parameters, `stripe.config.ts`
+  owns provider configuration, `stripe-recovery.ts` independently inspects and
+  reconciles uncertain provider outcomes, and `payment-eligibility.ts` is a shared
+  order/payment eligibility policy. Recovery's deferred service imports remain
+  intentional; no compatibility re-export files are needed.
+
+This organization changes no endpoints, DTOs, permissions, database models or
+payment rules. Global analytics pipelines, maps, geolocation and allocation remain
+future work. No migration or dependency change is needed.
+
 ## Current implementation guides
 
 - [Historical dates and Beirut timezone rules](docs/date-handling-audit.md)
