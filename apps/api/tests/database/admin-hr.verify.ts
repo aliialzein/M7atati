@@ -38,7 +38,7 @@ const { FuelPricesService, sellingPricesService } =
 const { fuelPricesRepository } =
   await import('../../src/modules/fuel-prices/fuel-prices.repository.js');
 const { pricingPolicyService } =
-  await import('../../src/modules/fuel-prices/pricing-policy.service.js');
+  await import('../../src/modules/fuel-prices/fuel-prices.service.js');
 const { orderCreationService } =
   await import('../../src/modules/orders/orders.service.js');
 const { usersService } =

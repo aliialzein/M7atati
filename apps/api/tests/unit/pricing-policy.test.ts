@@ -1,5 +1,5 @@
 jest.mock('../../src/database/prisma.js', () => ({ prisma: {} }));
-import { automaticPrice } from '../../src/modules/fuel-prices/pricing-policy.service.js';
+import { automaticPrice } from '../../src/modules/fuel-prices/fuel-prices.service.js';
 import { pricingPolicySchema } from '../../src/modules/fuel-prices/fuel-prices.validation.js';
 it.each([
   ['100', 1000, 110],

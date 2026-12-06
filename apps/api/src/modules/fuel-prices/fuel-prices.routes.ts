@@ -5,8 +5,10 @@ import { authorize } from '../../middleware/authorize.js';
 import { HttpError } from '../../types/http-error.js';
 import { fuelPricesController } from './fuel-prices.controller.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { sellingPricesService } from './fuel-prices.service.js';
-import { pricingPolicyService } from './pricing-policy.service.js';
+import {
+  sellingPricesService,
+  pricingPolicyService,
+} from './fuel-prices.service.js';
 import {
   sellingPriceSchema,
   sellingPriceQuery,
