@@ -1,7 +1,5 @@
-import {
-  PasswordChangeService,
-  passwordChangeRepository,
-} from '../../src/modules/auth/password-change.service.js';
+import { PasswordChangeService } from '../../src/modules/auth/auth.service.js';
+import { passwordChangeRepository } from '../../src/modules/auth/auth.repository.js';
 import { changePasswordSchema } from '../../src/modules/auth/auth.validation.js';
 import { prisma } from '../../src/database/prisma.js';
 import type { AuthContext } from '../../src/modules/auth/auth.types.js';

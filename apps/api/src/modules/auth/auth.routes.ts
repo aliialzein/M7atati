@@ -5,7 +5,7 @@ import { authenticate } from '../../middleware/authenticate.js';
 import { HttpError } from '../../types/http-error.js';
 import { authController } from './auth.controller.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { recoveryService } from './recovery.service.js';
+import { recoveryService } from './auth.service.js';
 import { recoveryConfig } from './recovery.config.js';
 import {
   forgotPasswordSchema,

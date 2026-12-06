@@ -58,3 +58,14 @@ export function userProfile(user: AuthUser): AuthenticatedUserProfile {
     ].sort(),
   };
 }
+
+export interface RecoveryStore {
+  issue(
+    email: string,
+    digest: string,
+    expires: Date,
+    deliver: () => Promise<void>,
+    now: Date,
+  ): Promise<boolean>;
+  redeem(digest: string, passwordHash: string, now: Date): Promise<void>;
+}

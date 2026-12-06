@@ -3,11 +3,12 @@ import { app } from '../../src/app.js';
 import { prisma } from '../../src/database/prisma.js';
 import { tokenService } from '../../src/modules/auth/token.service.js';
 import { ACCESS_COOKIE } from '../../src/modules/auth/auth.types.js';
-import { passwordChangeService } from '../../src/modules/auth/password-change.service.js';
+import { passwordChangeService } from '../../src/modules/auth/auth.service.js';
 jest.mock('../../src/database/prisma.js', () => ({
   prisma: { user: { findUnique: jest.fn() } },
 }));
-jest.mock('../../src/modules/auth/password-change.service.js', () => ({
+jest.mock('../../src/modules/auth/auth.service.js', () => ({
+  ...jest.requireActual('../../src/modules/auth/auth.service.js'),
   passwordChangeService: {
     change: jest.fn(async () => ({
       message: 'Password changed. Sign in with your new password.',

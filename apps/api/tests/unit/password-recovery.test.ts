@@ -2,8 +2,8 @@ import {
   RecoveryService,
   RECOVERY_MESSAGE,
   recoveryDigest,
-} from '../../src/modules/auth/recovery.service.js';
-import type { RecoveryStore } from '../../src/modules/auth/recovery.repository.js';
+} from '../../src/modules/auth/auth.service.js';
+import type { RecoveryStore } from '../../src/modules/auth/auth.types.js';
 import type { RecoveryConfig } from '../../src/modules/auth/recovery.config.js';
 import { recoveryConfig } from '../../src/modules/auth/recovery.config.js';
 import { recoveryMail } from '../../src/modules/auth/recovery.mail.js';
@@ -14,7 +14,7 @@ import {
 } from '../../src/modules/auth/auth.validation.js';
 import { HttpError } from '../../src/types/http-error.js';
 import { prisma } from '../../src/database/prisma.js';
-import { recoveryRepository } from '../../src/modules/auth/recovery.repository.js';
+import { recoveryRepository } from '../../src/modules/auth/auth.repository.js';
 jest.mock('../../src/database/prisma.js', () => ({
   prisma: { $transaction: jest.fn() },
 }));

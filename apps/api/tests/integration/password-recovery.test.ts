@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { app } from '../../src/app.js';
-import { recoveryService } from '../../src/modules/auth/recovery.service.js';
+import { recoveryService } from '../../src/modules/auth/auth.service.js';
 jest.mock('../../src/database/prisma.js', () => ({ prisma: {} }));
 jest.mock('../../src/utils/logger.js', () => ({
   logger: {
@@ -11,7 +11,8 @@ jest.mock('../../src/utils/logger.js', () => ({
     debug: jest.fn(),
   },
 }));
-jest.mock('../../src/modules/auth/recovery.service.js', () => ({
+jest.mock('../../src/modules/auth/auth.service.js', () => ({
+  ...jest.requireActual('../../src/modules/auth/auth.service.js'),
   recoveryService: {
     available: jest.fn(() => true),
     forgot: jest.fn(async () => ({

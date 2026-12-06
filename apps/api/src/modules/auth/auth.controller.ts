@@ -2,12 +2,14 @@ import type { CookieOptions, Request, Response } from 'express';
 
 import { env } from '../../config/env.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { authService } from './auth.service.js';
-import { passwordChangeService } from './password-change.service.js';
-import { changePasswordSchema } from './auth.validation.js';
+import { authService, passwordChangeService } from './auth.service.js';
 import type { AuthResult } from './auth.types.js';
 import { ACCESS_COOKIE, REFRESH_COOKIE } from './auth.types.js';
-import { loginSchema, registerSchema } from './auth.validation.js';
+import {
+  loginSchema,
+  registerSchema,
+  changePasswordSchema,
+} from './auth.validation.js';
 import {
   ACCESS_TOKEN_SECONDS,
   REFRESH_TOKEN_SECONDS,
